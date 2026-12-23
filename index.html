@@ -374,6 +374,104 @@ table.log-table th { color: var(--muted); font-size: 12px; text-transform: upper
 .reach-item .reach-dist { font-size: 16px; font-weight: 700; color: var(--primary); }
 .reach-item .reach-meta { font-size: 12px; color: var(--muted); }
 
+
+/* Stepped section wizard GUI */
+.wizard-shell {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.wizard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.wizard-title { margin: 0; font-size: 16px; font-weight: 600; }
+.wizard-step-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.wizard-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.wizard-pill {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wizard-pill.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.wizard-pill.done {
+  border-color: #86efac;
+  color: #166534;
+  background: var(--risk-low-bg);
+}
+.wizard-stage {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.wizard-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.wizard-review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+.wizard-review-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  font-size: 13px;
+}
+.wizard-review-card strong { display: block; margin-bottom: 4px; }
+.wizard-edit-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.wizard-confirm-banner {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--risk-low-bg);
+  border: 1px solid #86efac;
+  color: var(--risk-low-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 @media print {
   header, .warn-banner, #map, .btn-row, .mode-btn { display: none !important; }
   body { background: #fff; color: #000; }
@@ -1682,5 +1780,367 @@ $('clear-house').onclick = () => {
 renderHouseChecklist();
 
 </script>
+
+<script>
+/* --- STEPPED WIZARD + REVIEW & CONFIRM ON ALL TABS --- */
+(function initWizards() {
+  function buildWizard({ panelId, title, steps, onConfirm, confirmLabel = 'Confirm & Submit', getSummary }) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    const mainCard = panel.querySelector('.card');
+    if (!mainCard) return;
+
+    // Create wizard shell above the existing card (keeping card DOM intact so all IDs/listeners stay wired)
+    const shell = document.createElement('div');
+    shell.className = 'wizard-shell';
+    shell.id = panelId + '-wizard';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'wizard-header';
+    const h = document.createElement('h2');
+    h.className = 'wizard-title';
+    h.textContent = title;
+    const stepLbl = document.createElement('span');
+    stepLbl.className = 'wizard-step-label';
+    hdr.appendChild(h);
+    hdr.appendChild(stepLbl);
+    shell.appendChild(hdr);
+
+    const pills = document.createElement('div');
+    pills.className = 'wizard-pills';
+    shell.appendChild(pills);
+
+    const stage = document.createElement('div');
+    stage.className = 'wizard-stage';
+    shell.appendChild(stage);
+
+    const confirmBanner = document.createElement('div');
+    confirmBanner.className = 'wizard-confirm-banner';
+    confirmBanner.style.display = 'none';
+    shell.appendChild(confirmBanner);
+
+    const nav = document.createElement('div');
+    nav.className = 'wizard-nav';
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'btn btn-secondary';
+    prevBtn.textContent = 'Previous';
+
+    const navRight = document.createElement('div');
+    navRight.style.display = 'flex';
+    navRight.style.gap = '8px';
+    navRight.style.flexWrap = 'wrap';
+
+    const reviewBtn = document.createElement('button');
+    reviewBtn.type = 'button';
+    reviewBtn.className = 'btn btn-outline';
+    reviewBtn.textContent = 'Review Summary';
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'btn';
+    nextBtn.textContent = 'Next';
+
+    navRight.appendChild(reviewBtn);
+    navRight.appendChild(nextBtn);
+    nav.appendChild(prevBtn);
+    nav.appendChild(navRight);
+    shell.appendChild(nav);
+
+    // Hide the original card's bulky content while moving its elements into step containers
+    const totalSteps = steps.length + 1; // +1 for Review & Confirm
+    let current = 0;
+    let confirmed = false;
+
+    const stepContainers = steps.map(s => {
+      const box = document.createElement('div');
+      box.style.display = 'none';
+      const desc = document.createElement('p');
+      desc.className = 'subtitle';
+      desc.textContent = s.desc || '';
+      box.appendChild(desc);
+      return box;
+    });
+
+    const reviewContainer = document.createElement('div');
+    reviewContainer.style.display = 'none';
+
+    // Populate step containers by cloning/moving references safely:
+    // For Search Planner, we move form-grid groups into steps so existing IDs stay 100% intact.
+    steps.forEach((s, idx) => {
+      const box = stepContainers[idx];
+      if (typeof s.mount === 'function') {
+        s.mount(box, mainCard);
+      }
+      stage.appendChild(box);
+    });
+    stage.appendChild(reviewContainer);
+
+    // Hide original card now that its controls live inside the wizard stage
+    mainCard.style.display = 'none';
+
+    // Insert wizard shell at the top of the panel (for grid-2, span full width)
+    if (panel.querySelector('.grid-2')) {
+      const leftCol = panel.querySelector('.grid-2 > div:first-child');
+      if (leftCol) leftCol.insertBefore(shell, leftCol.firstChild);
+    } else {
+      panel.insertBefore(shell, panel.firstChild);
+    }
+
+    function renderReview() {
+      reviewContainer.textContent = '';
+      const p = document.createElement('p');
+      p.className = 'subtitle';
+      p.textContent = 'Review what you entered below. Click "Edit Section" on any card to jump back and change it, or confirm to proceed.';
+      reviewContainer.appendChild(p);
+
+      const grid = document.createElement('div');
+      grid.className = 'wizard-review-grid';
+      const items = getSummary ? getSummary() : steps.map((s, i) => ({
+        stepIndex: i,
+        title: s.label,
+        value: 'Ready for review'
+      }));
+
+      items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'wizard-review-card';
+        const st = document.createElement('strong');
+        st.textContent = it.title;
+        const val = document.createElement('div');
+        val.textContent = it.value || '—';
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'wizard-edit-link';
+        editBtn.textContent = 'Edit Section';
+        editBtn.onclick = () => goTo(it.stepIndex);
+        card.appendChild(st);
+        card.appendChild(val);
+        card.appendChild(editBtn);
+        grid.appendChild(card);
+      });
+      reviewContainer.appendChild(grid);
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(totalSteps - 1, idx));
+      stepContainers.forEach((b, i) => b.style.display = (current < steps.length && i === current) ? 'block' : 'none');
+      const isReview = current === steps.length;
+      reviewContainer.style.display = isReview ? 'block' : 'none';
+      if (isReview) renderReview();
+
+      pills.textContent = '';
+      steps.forEach((s, i) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'wizard-pill' + (i === current ? ' active' : (i < current ? ' done' : ''));
+        pill.textContent = `${i + 1}. ${s.label}`;
+        pill.onclick = () => goTo(i);
+        pills.appendChild(pill);
+      });
+      const revPill = document.createElement('button');
+      revPill.type = 'button';
+      revPill.className = 'wizard-pill' + (isReview ? ' active' : '');
+      revPill.textContent = `${totalSteps}. Review & Confirm`;
+      revPill.onclick = () => goTo(steps.length);
+      pills.appendChild(revPill);
+
+      stepLbl.textContent = isReview ? `Step ${totalSteps} of ${totalSteps}: Review & Confirm` : `Step ${current + 1} of ${totalSteps}: ${steps[current].label}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.textContent = isReview ? confirmLabel : 'Next';
+      stage.scrollTop = 0;
+    }
+
+    prevBtn.onclick = () => goTo(current - 1);
+    reviewBtn.onclick = () => goTo(steps.length);
+    nextBtn.onclick = () => {
+      if (current < steps.length) {
+        goTo(current + 1);
+      } else {
+        confirmed = true;
+        confirmBanner.style.display = 'block';
+        confirmBanner.textContent = `Confirmed at ${new Date().toLocaleTimeString('en-GB')}.`;
+        if (typeof onConfirm === 'function') onConfirm();
+      }
+    };
+
+    goTo(0);
+  }
+
+  function moveFields(box, card, ids) {
+    const fg = document.createElement('div');
+    fg.className = 'form-grid';
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const wrap = el.closest('.full-width') || el.parentElement;
+      if (wrap && wrap.parentElement === card.querySelector('.form-grid')) {
+        fg.appendChild(wrap);
+      }
+    });
+    box.appendChild(fg);
+  }
+
+  // 1. Search Planner Wizard
+  buildWizard({
+    panelId: 'tab-planner',
+    title: 'Search Planner — Step-by-Step Entry',
+    confirmLabel: 'Confirm & Create Search Plan',
+    steps: [
+      {
+        label: 'Subject & Setting',
+        desc: 'Select category, age, sex, and setting.',
+        mount: (box, card) => moveFields(box, card, ['cat', 'age', 'sex', 'land'])
+      },
+      {
+        label: 'Time Left',
+        desc: 'Enter exact time left or hours missing.',
+        mount: (box, card) => moveFields(box, card, ['hours', 'left-time'])
+      },
+      {
+        label: 'Access & Means',
+        desc: 'Record car, money, bus, phone, and medication.',
+        mount: (box, card) => moveFields(box, card, ['car', 'money', 'bus', 'phone', 'meds'])
+      },
+      {
+        label: 'LKP & Home',
+        desc: 'Set Last Known Point (and optional dementia home).',
+        mount: (box, card) => {
+          const dBox = document.getElementById('dementia-home-box');
+          if (dBox) box.appendChild(dBox);
+          moveFields(box, card, ['lkp-query', 'lat', 'lon']);
+        }
+      }
+    ],
+    getSummary: () => [
+      { stepIndex: 0, title: 'Subject & Setting', value: `Category: ${document.getElementById('cat')?.value || '—'}, Age: ${document.getElementById('age')?.value || '—'}, Sex: ${document.getElementById('sex')?.value || '—'}, Setting: ${document.getElementById('land')?.value || '—'}` },
+      { stepIndex: 1, title: 'Time Left', value: document.getElementById('left-time')?.value ? `Left: ${document.getElementById('left-time').value}` : `Hours: ${document.getElementById('hours')?.value || '—'}` },
+      { stepIndex: 2, title: 'Access & Means', value: `Car: ${document.getElementById('car')?.value}, Money: ${document.getElementById('money')?.value}, Bus: ${document.getElementById('bus')?.value}, Phone: ${document.getElementById('phone')?.value}, Meds: ${document.getElementById('meds')?.value}` },
+      { stepIndex: 3, title: 'LKP & Home', value: `LKP: ${document.getElementById('lat')?.value || '—'}, ${document.getElementById('lon')?.value || '—'}` }
+    ],
+    onConfirm: () => {
+      const goBtn = document.getElementById('go');
+      if (goBtn) goBtn.click();
+    }
+  });
+
+  // 2. Risk Generator Wizard
+  buildWizard({
+    panelId: 'tab-risk',
+    title: 'Risk Generator — Step-by-Step Assessment',
+    confirmLabel: 'Confirm & Generate Risk Rating',
+    steps: [
+      {
+        label: 'High-Risk Triggers',
+        desc: 'Tick any immediate life-safety factors.',
+        mount: (box, card) => {
+          const h3 = card.querySelectorAll('h3')[0];
+          const list = document.getElementById('risk-high-list');
+          if (h3) box.appendChild(h3);
+          if (list) box.appendChild(list);
+        }
+      },
+      {
+        label: 'Vulnerability Factors',
+        desc: 'Tick any contextual or vulnerability factors.',
+        mount: (box, card) => {
+          const h3 = card.querySelectorAll('h3')[1];
+          const list = document.getElementById('risk-mod-list');
+          if (h3) box.appendChild(h3);
+          if (list) box.appendChild(list);
+        }
+      },
+      {
+        label: 'Supervisor Note',
+        desc: 'Add an optional reviewer/supervisor rationale note.',
+        mount: (box, card) => {
+          const noteWrap = document.getElementById('risk-reviewer')?.parentElement;
+          if (noteWrap) box.appendChild(noteWrap);
+        }
+      }
+    ],
+    getSummary: () => {
+      const high = [...document.querySelectorAll('input[data-group="high"]:checked')].map(e => e.dataset.label);
+      const mod = [...document.querySelectorAll('input[data-group="mod"]:checked')].map(e => e.dataset.label);
+      return [
+        { stepIndex: 0, title: 'High-Risk Triggers', value: high.length ? high.join(', ') : 'None selected' },
+        { stepIndex: 1, title: 'Vulnerability Factors', value: mod.length ? mod.join(', ') : 'None selected' },
+        { stepIndex: 2, title: 'Supervisor Note', value: document.getElementById('risk-reviewer')?.value || 'None' }
+      ];
+    },
+    onConfirm: () => {
+      const calcBtn = document.getElementById('calc-risk');
+      if (calcBtn) calcBtn.click();
+    }
+  });
+
+  // 3. Prevention Interview Wizard
+  buildWizard({
+    panelId: 'tab-interview',
+    title: 'Prevention Interview — Step-by-Step Prompts',
+    confirmLabel: 'Confirm & Copy Summary',
+    steps: [
+      { label: 'Wellbeing & Safety', mount: (box, card) => { const c = document.getElementById('interview-container'); if (c) { [0,1,2].forEach(i => { if (c.children[0]) box.appendChild(c.children[0]); }); } } },
+      { label: 'Push & Pull', mount: (box, card) => { const c = document.getElementById('interview-container'); if (c) { [0,1,2].forEach(i => { if (c.children[0]) box.appendChild(c.children[0]); }); } } },
+      { label: 'Locations & Associates', mount: (box, card) => { const c = document.getElementById('interview-container'); if (c) { [0,1,2].forEach(i => { if (c.children[0]) box.appendChild(c.children[0]); }); } } },
+      { label: 'Online & Prevention', mount: (box, card) => { const c = document.getElementById('interview-container'); if (c) { while (c.firstChild) box.appendChild(c.firstChild); } } }
+    ],
+    getSummary: () => ['q1','q2','q3','q4','q5','q6','q7','q8'].map((id, i) => ({
+      stepIndex: Math.floor(i / 2),
+      title: `Question ${i + 1}`,
+      value: document.getElementById(id)?.value.trim() || '[No response]'
+    })),
+    onConfirm: () => {
+      const copyBtn = document.getElementById('copy-interview');
+      if (copyBtn) copyBtn.click();
+    }
+  });
+
+  // 4. Case Log Wizard
+  buildWizard({
+    panelId: 'tab-log',
+    title: 'Case Log — Step-by-Step Entry',
+    confirmLabel: 'Confirm & Add Episode',
+    steps: [
+      { label: 'Subject & Area', mount: (box, card) => moveFields(box, card, ['log-ref', 'log-area']) },
+      { label: 'Risk & RHI', mount: (box, card) => moveFields(box, card, ['log-risk', 'log-rhi']) }
+    ],
+    getSummary: () => [
+      { stepIndex: 0, title: 'Subject & Area', value: `Ref: ${document.getElementById('log-ref')?.value || 'DEMO-001'}, Area: ${document.getElementById('log-area')?.value || 'Unspecified'}` },
+      { stepIndex: 1, title: 'Risk & RHI', value: `Risk: ${document.getElementById('log-risk')?.value}, RHI: ${document.getElementById('log-rhi')?.value}` }
+    ],
+    onConfirm: () => {
+      const addBtn = document.getElementById('add-log-btn');
+      if (addBtn) addBtn.click();
+    }
+  });
+
+  // 5. House Search Wizard (group sections into 3 compact steps)
+  buildWizard({
+    panelId: 'tab-house',
+    title: 'House Search — Step-by-Step Checklist',
+    confirmLabel: 'Confirm & Copy Summary',
+    steps: [
+      { label: 'Premises & Clues', mount: (box) => { const c = document.getElementById('house-container'); if (c) { [0,1,2,3].forEach(() => { if (c.firstChild) box.appendChild(c.firstChild); }); } } },
+      { label: 'Health & Digital', mount: (box) => { const c = document.getElementById('house-container'); if (c) { [0,1,2,3].forEach(() => { if (c.firstChild) box.appendChild(c.firstChild); }); } } },
+      { label: 'Notes & Preservation', mount: (box) => { const c = document.getElementById('house-container'); if (c) { while (c.firstChild) box.appendChild(c.firstChild); } } }
+    ],
+    getSummary: () => {
+      const total = document.querySelectorAll('#tab-house input[type="checkbox"]').length;
+      const done = document.querySelectorAll('#tab-house input[type="checkbox"]:checked').length;
+      return [
+        { stepIndex: 0, title: 'Premises & Clues', value: 'Sections 1–2 checked' },
+        { stepIndex: 1, title: 'Health & Digital', value: 'Sections 3–4 checked' },
+        { stepIndex: 2, title: 'Notes & Preservation', value: `${done} of ${total} total items ticked` }
+      ];
+    },
+    onConfirm: () => {
+      const copyBtn = document.getElementById('copy-house');
+      if (copyBtn) copyBtn.click();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
