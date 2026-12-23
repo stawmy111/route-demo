@@ -625,6 +625,16 @@ body.night-mode .risk-sync-banner {
 
   <!-- TAB 1: SEARCH PLANNER -->
   <section id="tab-planner" class="tab-panel active">
+  <div id="planner-risk-card" class="card" style="margin-bottom:14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h2 style="margin:0 0 2px;">Indicative Risk Rating</h2>
+        <div id="planner-risk-sub" class="subtitle" style="margin:0;">Updates as you answer risk questions on the Search Planner.</div>
+      </div>
+      <span id="planner-risk-badge" class="ring-badge ring-0" style="font-size:14px;padding:7px 14px;">LOW (Pending)</span>
+    </div>
+    <div id="planner-risk-triggers" class="status-inline" style="margin-top:8px;"></div>
+  </div>
     <div class="grid-2">
       <div class="card">
         <h2>Case Parameters</h2>
@@ -661,23 +671,39 @@ body.night-mode .risk-sync-banner {
           </div>
           <div>
             <label for="car">Access to a car?</label>
-            <select id="car"><option>Unknown</option><option>Yes</option><option>No</option></select>
+            <select id="car"><option>Yes</option><option>No</option><option>Unknown</option></select>
           </div>
           <div>
             <label for="money">Money / bank card?</label>
-            <select id="money"><option>Unknown</option><option>Yes</option><option>No</option></select>
+            <select id="money"><option>Yes</option><option>No</option><option>Unknown</option></select>
           </div>
           <div>
             <label for="bus">Bus pass / public transport?</label>
-            <select id="bus"><option>Unknown</option><option>Yes</option><option>No</option></select>
+            <select id="bus"><option>Yes</option><option>No</option><option>Unknown</option></select>
           </div>
           <div>
             <label for="phone">Has a phone?</label>
-            <select id="phone"><option>Unknown</option><option>Yes</option><option>No</option></select>
+            <select id="phone"><option>Yes</option><option>No</option><option>Unknown</option></select>
           </div>
           <div class="full-width">
             <label for="meds">Needs medication?</label>
-            <select id="meds"><option>Unknown</option><option>Yes</option><option>No</option></select>
+            <select id="meds"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="weather-exp">Severe weather / poor clothing?</label>
+            <select id="weather-exp"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="out-of-char">Out of character / sudden?</label>
+            <select id="out-of-char"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="exploit-risk">Exploitation / third-party threat?</label>
+            <select id="exploit-risk"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="substance-risk">Alcohol / drugs / intoxication?</label>
+            <select id="substance-risk"><option>Yes</option><option>No</option><option>Unknown</option></select>
           </div>
 
           <div id="dementia-home-box" class="dementia-box full-width" style="display:none;">
@@ -1119,42 +1145,42 @@ $('left-time').addEventListener('change', updateLeftTimeStatus);
 $('left-time').addEventListener('input', updateLeftTimeStatus);
 
 function calcTravelReach(hrs, cat, hasBus, hasCar) {
-  // Average realistic UK speeds (accounting for pauses/stops/traffic)
   const walkSpeed = cat === 'dementia' ? 3.2 : (cat === 'child' ? 3.5 : 4.8);
-  const walkDist = hrs * walkSpeed;
-  const modes = [
+  const busNote = hasBus
+    ? 'Public transport confirmed/possible (~20 km/h avg incl. stops & waits).'
+    : 'Reference public transport reach (~20 km/h avg if boarded).';
+  const carNote = hasCar
+    ? 'Vehicle access confirmed/possible (~50 km/h mixed UK roads).'
+    : 'Reference driving reach (~50 km/h mixed UK roads if vehicle used).';
+  return [
     {
       id: 'walk',
       label: cat === 'dementia' ? 'Walking (Dementia pace)' : (cat === 'child' ? 'Walking (Child pace)' : 'Walking (Standard pace)'),
       speedKmh: walkSpeed,
-      distKm: walkDist,
+      distKm: hrs * walkSpeed,
       color: '#2563eb',
+      dashArray: '4,6',
       note: 'Continuous pace; real distance often lower with rests or disorientation.'
-    }
-  ];
-  if (hasBus) {
-    // Average UK urban/local bus door-to-door incl. waits/stops ~20 km/h
-    modes.push({
+    },
+    {
       id: 'bus',
-      label: 'Bus / Public Transport (avg)',
+      label: 'Public Transport / Bus',
       speedKmh: 20,
       distKm: hrs * 20,
       color: '#d97706',
-      note: 'Avg ~20 km/h including stops & wait time (intercity coaches higher).'
-    });
-  }
-  if (hasCar) {
-    // Average mixed UK road speed ~50 km/h
-    modes.push({
+      dashArray: '10,6',
+      note: busNote
+    },
+    {
       id: 'car',
-      label: 'Car / Vehicle (avg)',
+      label: 'Driving / Car',
       speedKmh: 50,
       distKm: hrs * 50,
       color: '#7c3aed',
-      note: 'Avg ~50 km/h mixed urban/rural roads (motorways up to ~110 km/h).'
-    });
-  }
-  return modes;
+      dashArray: '16,5,4,5',
+      note: carNote
+    }
+  ];
 }
 
 /* --- MAP SETUP --- */
@@ -1527,8 +1553,8 @@ $('go').onclick = async () => {
         L.circle([lat, lon], {
           radius: Math.min(m.distKm, 250) * 1000,
           color: m.color,
-          weight: 2,
-          dashArray: '6,6',
+          weight: 2.5,
+          dashArray: m.dashArray || '6,6',
           fillOpacity: 0.0
         }).bindTooltip(`${m.label}: ~${m.distKm.toFixed(1)} km${capped}`).addTo(layer);
 
@@ -1973,11 +1999,11 @@ renderHouseChecklist();
 </script>
 
 <script>
-/* --- SEARCH PLANNER WIZARD v3: STRICT VALIDATION, DRAFT SAVE, RISK SYNC, QUICK-TAP --- */
+/* --- SEARCH PLANNER WIZARD v4: QUICK-TAP ONLY, YES/NO/UNKNOWN ORDER, LIVE RISK RATING, EXTRA RISK Qs --- */
 (function initSearchPlannerWizard() {
   document.querySelectorAll('.wizard-shell').forEach(el => el.remove());
 
-  const DRAFT_KEY = 'mp_planner_draft_v3';
+  const DRAFT_KEY = 'mp_planner_draft_v4';
   const panel = document.getElementById('tab-planner');
   if (!panel) return;
   const grid2 = panel.querySelector('.grid-2');
@@ -1990,41 +2016,48 @@ renderHouseChecklist();
     const wrap = el.closest('.full-width') || el.parentElement || el;
     wrap.style.display = 'block';
     wrap.style.width = '100%';
-    el.style.display = '';
     el.style.width = '100%';
     return wrap;
   }
 
-  // Add quick-tap segmented buttons for Yes/No/Unknown selects
-  function attachSegmented(selectId) {
+  const ORDER_YNU = ['Yes', 'No', 'Unknown'];
+  function attachSegmentedYesNoUnknown(selectId) {
     const sel = document.getElementById(selectId);
     if (!sel) return;
-    sel.style.display = 'none';
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.id = sel.id;
+    hidden.value = '';
+    const parent = sel.parentElement;
+    sel.remove();
+    parent.appendChild(hidden);
+
     const grp = document.createElement('div');
     grp.className = 'seg-group';
-    const opts = [...sel.options];
-    const btns = opts.map(opt => {
+    const btns = ORDER_YNU.map(val => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'seg-btn' + (sel.value === opt.value ? ' active' : '');
-      b.textContent = opt.text;
+      b.className = 'seg-btn';
+      b.textContent = val;
+      b.dataset.val = val;
       b.onclick = () => {
-        sel.value = opt.value;
+        hidden.value = val;
         btns.forEach(x => x.classList.toggle('active', x === b));
-        sel.dispatchEvent(new Event('change'));
+        hidden.dispatchEvent(new Event('change'));
+        updatePlannerRiskLive();
         saveDraft();
         errBox.style.display = 'none';
       };
       grp.appendChild(b);
       return b;
     });
-    sel.addEventListener('change', () => {
-      btns.forEach((b, i) => b.classList.toggle('active', opts[i].value === sel.value));
+    hidden.addEventListener('change', () => {
+      btns.forEach(b => b.classList.toggle('active', b.dataset.val === hidden.value));
     });
-    sel.parentElement.appendChild(grp);
+    parent.appendChild(grp);
   }
 
-  ['car', 'money', 'bus', 'phone', 'meds'].forEach(attachSegmented);
+  ['car', 'money', 'bus', 'phone', 'meds', 'weather-exp', 'out-of-char', 'exploit-risk', 'substance-risk'].forEach(attachSegmentedYesNoUnknown);
 
   const shell = document.createElement('div');
   shell.className = 'wizard-shell';
@@ -2088,7 +2121,6 @@ renderHouseChecklist();
   nav.appendChild(nextBtn);
   shell.appendChild(nav);
 
-  // Small bar shown above map & results after finalising
   const editBar = document.createElement('div');
   editBar.className = 'wizard-confirm-banner';
   editBar.style.display = 'none';
@@ -2119,108 +2151,52 @@ renderHouseChecklist();
   editBar.appendChild(editRow);
 
   const qs = [
-    {
-      label: 'Missing Person Category',
-      hint: 'Choose the primary category, then click Next.',
-      focusId: 'cat',
-      nodes: [getFieldWrap('cat')],
+    { label: 'Missing Person Category', hint: 'Choose the primary category, then click Next.', focusId: 'cat', nodes: [getFieldWrap('cat')],
       validate: () => document.getElementById('cat')?.value ? null : 'Please select a category.',
-      summarize: () => document.getElementById('cat')?.selectedOptions?.[0]?.text || '—'
-    },
-    {
-      label: 'Age',
-      hint: 'Type age in years (required).',
-      focusId: 'age',
-      nodes: [getFieldWrap('age')],
-      validate: () => {
-        const v = Number(document.getElementById('age')?.value);
-        return (Number.isFinite(v) && v >= 1 && v <= 115) ? null : 'Please enter a valid age between 1 and 115.';
-      },
-      summarize: () => document.getElementById('age')?.value || 'Not set'
-    },
-    {
-      label: 'Sex',
-      hint: 'Select sex.',
-      focusId: 'sex',
-      nodes: [getFieldWrap('sex')],
+      summarize: () => document.getElementById('cat')?.selectedOptions?.[0]?.text || '—' },
+    { label: 'Age', hint: 'Type age in years (required).', focusId: 'age', nodes: [getFieldWrap('age')],
+      validate: () => { const v = Number(document.getElementById('age')?.value); return (Number.isFinite(v) && v >= 1 && v <= 115) ? null : 'Please enter a valid age between 1 and 115.'; },
+      summarize: () => document.getElementById('age')?.value || 'Not set' },
+    { label: 'Sex', hint: 'Select sex.', focusId: 'sex', nodes: [getFieldWrap('sex')],
       validate: () => document.getElementById('sex')?.value ? null : 'Please select sex.',
-      summarize: () => document.getElementById('sex')?.selectedOptions?.[0]?.text || '—'
-    },
-    {
-      label: 'Setting Last Seen',
-      hint: 'Town/city or farmland/countryside.',
-      focusId: 'land',
-      nodes: [getFieldWrap('land')],
+      summarize: () => document.getElementById('sex')?.selectedOptions?.[0]?.text || '—' },
+    { label: 'Setting Last Seen', hint: 'Town/city or farmland/countryside.', focusId: 'land', nodes: [getFieldWrap('land')],
       validate: () => document.getElementById('land')?.value ? null : 'Please select the setting last seen.',
-      summarize: () => document.getElementById('land')?.selectedOptions?.[0]?.text || '—'
-    },
-    {
-      label: 'Exact Date & Time Left / Last Seen',
-      hint: 'Required so travel reach can be calculated accurately.',
-      focusId: 'left-time',
-      nodes: [getFieldWrap('left-time')],
-      validate: () => {
-        const val = document.getElementById('left-time')?.value;
-        if (!val) return 'Please enter the exact date and time last seen.';
-        if (new Date(val).getTime() > Date.now() + 60000) return 'Selected date/time cannot be in the future.';
-        return null;
-      },
-      summarize: () => {
-        const v = document.getElementById('left-time')?.value;
-        return v ? new Date(v).toLocaleString('en-GB') : 'Not set';
-      }
-    },
-    {
-      label: 'Access to a Car?',
-      hint: 'Select an option to continue.',
-      nodes: [getFieldWrap('car')],
-      validate: () => document.getElementById('car')?.value ? null : 'Please choose Yes, No, or Unknown.',
-      summarize: () => document.getElementById('car')?.value || 'Unknown'
-    },
-    {
-      label: 'Money / Bank Card?',
-      hint: 'Select an option to continue.',
-      nodes: [getFieldWrap('money')],
-      validate: () => document.getElementById('money')?.value ? null : 'Please choose Yes, No, or Unknown.',
-      summarize: () => document.getElementById('money')?.value || 'Unknown'
-    },
-    {
-      label: 'Bus Pass / Public Transport?',
-      hint: 'Select an option to continue.',
-      nodes: [getFieldWrap('bus')],
-      validate: () => document.getElementById('bus')?.value ? null : 'Please choose Yes, No, or Unknown.',
-      summarize: () => document.getElementById('bus')?.value || 'Unknown'
-    },
-    {
-      label: 'Has a Phone?',
-      hint: 'Select an option to continue.',
-      nodes: [getFieldWrap('phone')],
-      validate: () => document.getElementById('phone')?.value ? null : 'Please choose Yes, No, or Unknown.',
-      summarize: () => document.getElementById('phone')?.value || 'Unknown'
-    },
-    {
-      label: 'Needs Medication?',
-      hint: 'Select an option to continue.',
-      nodes: [getFieldWrap('meds')],
-      validate: () => document.getElementById('meds')?.value ? null : 'Please choose Yes, No, or Unknown.',
-      summarize: () => document.getElementById('meds')?.value || 'Unknown'
-    },
-    {
-      label: 'Last Known Point (LKP)',
-      hint: 'Search a place/postcode and click Search, or enter latitude and longitude.',
-      focusId: 'lkp-query',
+      summarize: () => document.getElementById('land')?.selectedOptions?.[0]?.text || '—' },
+    { label: 'Exact Date & Time Left / Last Seen', hint: 'Required so travel reach can be calculated accurately.', focusId: 'left-time', nodes: [getFieldWrap('left-time')],
+      validate: () => { const val = document.getElementById('left-time')?.value; if (!val) return 'Please enter the exact date and time last seen.'; if (new Date(val).getTime() > Date.now() + 60000) return 'Selected date/time cannot be in the future.'; return null; },
+      summarize: () => { const v = document.getElementById('left-time')?.value; return v ? new Date(v).toLocaleString('en-GB') : 'Not set'; } },
+    { label: 'Access to a Car?', hint: 'Tap Yes, No, or Unknown.', nodes: [getFieldWrap('car')],
+      validate: () => document.getElementById('car')?.value ? null : 'Please tap Yes, No, or Unknown.',
+      summarize: () => document.getElementById('car')?.value || 'Not set' },
+    { label: 'Money / Bank Card?', hint: 'Tap Yes, No, or Unknown.', nodes: [getFieldWrap('money')],
+      validate: () => document.getElementById('money')?.value ? null : 'Please tap Yes, No, or Unknown.',
+      summarize: () => document.getElementById('money')?.value || 'Not set' },
+    { label: 'Bus Pass / Public Transport?', hint: 'Tap Yes, No, or Unknown.', nodes: [getFieldWrap('bus')],
+      validate: () => document.getElementById('bus')?.value ? null : 'Please tap Yes, No, or Unknown.',
+      summarize: () => document.getElementById('bus')?.value || 'Not set' },
+    { label: 'Has a Phone?', hint: 'Tap Yes, No, or Unknown.', nodes: [getFieldWrap('phone')],
+      validate: () => document.getElementById('phone')?.value ? null : 'Please tap Yes, No, or Unknown.',
+      summarize: () => document.getElementById('phone')?.value || 'Not set' },
+    { label: 'Needs Medication?', hint: 'Risk factor: tap Yes, No, or Unknown.', nodes: [getFieldWrap('meds')],
+      validate: () => document.getElementById('meds')?.value ? null : 'Please tap Yes, No, or Unknown.',
+      summarize: () => document.getElementById('meds')?.value || 'Not set' },
+    { label: 'Severe Weather / Inadequate Clothing?', hint: 'Risk factor: cold, heat, rain, or darkness.', nodes: [getFieldWrap('weather-exp')],
+      validate: () => document.getElementById('weather-exp')?.value ? null : 'Please tap Yes, No, or Unknown.',
+      summarize: () => document.getElementById('weather-exp')?.value || 'Not set' },
+    { label: 'Behaviour Out of Character / Sudden?', hint: 'Risk factor: unusual disappearance for this person.', nodes: [getFieldWrap('out-of-char')],
+      validate: () => document.getElementById('out-of-char')?.value ? null : 'Please tap Yes, No, or Unknown.',
+      summarize: () => document.getElementById('out-of-char')?.value || 'Not set' },
+    { label: 'Exploitation / Third-Party Threat?', hint: 'Risk factor: CSE/CCE, coercion, or domestic/third-party harm.', nodes: [getFieldWrap('exploit-risk')],
+      validate: () => document.getElementById('exploit-risk')?.value ? null : 'Please tap Yes, No, or Unknown.',
+      summarize: () => document.getElementById('exploit-risk')?.value || 'Not set' },
+    { label: 'Alcohol, Drugs or Intoxication Risk?', hint: 'Risk factor: impaired judgement or overdose risk.', nodes: [getFieldWrap('substance-risk')],
+      validate: () => document.getElementById('substance-risk')?.value ? null : 'Please tap Yes, No, or Unknown.',
+      summarize: () => document.getElementById('substance-risk')?.value || 'Not set' },
+    { label: 'Last Known Point (LKP)', hint: 'Search a place/postcode and click Search, or enter latitude and longitude.', focusId: 'lkp-query',
       nodes: [getFieldWrap('lkp-query'), getFieldWrap('lat'), getFieldWrap('lon'), document.getElementById('dementia-home-box')],
-      validate: () => {
-        const lat = parseFloat(document.getElementById('lat')?.value);
-        const lon = parseFloat(document.getElementById('lon')?.value);
-        return (Number.isFinite(lat) && Number.isFinite(lon)) ? null : 'Please set the Last Known Point (search a location or enter latitude & longitude).';
-      },
-      summarize: () => {
-        const lat = document.getElementById('lat')?.value || '';
-        const lon = document.getElementById('lon')?.value || '';
-        return (lat && lon) ? `${lat}, ${lon}` : (document.getElementById('lkp-query')?.value || 'Not set');
-      }
-    }
+      validate: () => { const lat = parseFloat(document.getElementById('lat')?.value); const lon = parseFloat(document.getElementById('lon')?.value); return (Number.isFinite(lat) && Number.isFinite(lon)) ? null : 'Please set the Last Known Point.'; },
+      summarize: () => { const lat = document.getElementById('lat')?.value || ''; const lon = document.getElementById('lon')?.value || ''; return (lat && lon) ? `${lat}, ${lon}` : (document.getElementById('lkp-query')?.value || 'Not set'); } }
   ];
 
   const reviewIdx = qs.length;
@@ -2262,8 +2238,8 @@ renderHouseChecklist();
   formCard.style.display = 'none';
   grid2.style.display = 'none';
 
-  // --- DRAFT SAVE / RESTORE ---
-  const fieldIds = ['cat','age','sex','land','left-time','car','money','bus','phone','meds','lkp-query','lat','lon','home-query','home-lat','home-lon'];
+  const fieldIds = ['cat','age','sex','land','left-time','car','money','bus','phone','meds','weather-exp','out-of-char','exploit-risk','substance-risk','lkp-query','lat','lon','home-query','home-lat','home-lon'];
+
   function saveDraft() {
     const data = { current };
     fieldIds.forEach(id => {
@@ -2272,6 +2248,7 @@ renderHouseChecklist();
     });
     localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
   }
+
   function loadDraft() {
     try {
       const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
@@ -2285,15 +2262,12 @@ renderHouseChecklist();
       });
       if (typeof updateLeftTimeStatus === 'function') updateLeftTimeStatus();
       const lat = parseFloat(d.lat), lon = parseFloat(d.lon);
-      if (Number.isFinite(lat) && Number.isFinite(lon) && typeof placeLKP === 'function') {
-        placeLKP(lat, lon);
-      }
+      if (Number.isFinite(lat) && Number.isFinite(lon) && typeof placeLKP === 'function') placeLKP(lat, lon);
       const hlat = parseFloat(d['home-lat']), hlon = parseFloat(d['home-lon']);
-      if (Number.isFinite(hlat) && Number.isFinite(hlon) && typeof placeHome === 'function') {
-        placeHome(hlat, hlon, 'Home Address');
-      }
+      if (Number.isFinite(hlat) && Number.isFinite(hlon) && typeof placeHome === 'function') placeHome(hlat, hlon, 'Home Address');
     } catch {}
   }
+
   function resetAll() {
     localStorage.removeItem(DRAFT_KEY);
     fieldIds.forEach(id => {
@@ -2311,66 +2285,101 @@ renderHouseChecklist();
     grid2.style.display = 'none';
     grid2.classList.remove('finalised-view');
     shell.style.display = 'block';
+    updatePlannerRiskLive();
     goTo(0);
   }
   resetDraftBtn.onclick = resetAll;
   newCaseBtn2.onclick = resetAll;
 
-  fieldIds.forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('input', () => { errBox.style.display = 'none'; saveDraft(); });
-    el.addEventListener('change', () => { errBox.style.display = 'none'; saveDraft(); });
-    if (el.tagName === 'INPUT') {
-      el.addEventListener('keydown', e => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          if (id === 'lkp-query') {
-            document.getElementById('find-lkp-btn')?.click();
-          } else if (id === 'home-query') {
-            document.getElementById('find-home-btn')?.click();
-          } else {
-            nextBtn.click();
-          }
-        }
-      });
-    }
-  });
-
-  // --- AUTO-FEED INITIAL ANSWERS INTO RISK GENERATOR ---
-  function syncAnswersToRiskGenerator() {
+  function computePlannerRisk() {
     const cat = document.getElementById('cat')?.value;
     const age = Number(document.getElementById('age')?.value);
     const meds = document.getElementById('meds')?.value;
     const phone = document.getElementById('phone')?.value;
     const money = document.getElementById('money')?.value;
+    const weather = document.getElementById('weather-exp')?.value;
+    const outChar = document.getElementById('out-of-char')?.value;
+    const exploit = document.getElementById('exploit-risk')?.value;
+    const substance = document.getElementById('substance-risk')?.value;
 
-    const triggered = [];
-    function setCheck(id, val, label) {
-      const cb = document.getElementById(id);
-      if (cb && val) {
-        cb.checked = true;
-        triggered.push(label);
-      }
-    }
-    setCheck('rf_suicide', cat === 'despondent', 'Despondent / suicide risk');
-    setCheck('rf_dementia', cat === 'dementia', 'Dementia category');
-    setCheck('rf_child_young', Number.isFinite(age) && age > 0 && age <= 10, `Young child (age ${age})`);
-    setCheck('rf_meds', meds === 'Yes', 'Needs medication');
-    setCheck('rf_mental', cat === 'psych', 'Mental illness category');
-    setCheck('rf_nofunds', phone === 'No' && money === 'No', 'No phone and no money');
+    const highTriggers = [];
+    const modTriggers = [];
+
+    if (cat === 'despondent') highTriggers.push('Despondent / suicide risk');
+    if (cat === 'dementia') highTriggers.push('Dementia category');
+    if (Number.isFinite(age) && age > 0 && age <= 10) highTriggers.push(`Young child (age ${age})`);
+    if (meds === 'Yes') highTriggers.push('Needs medication');
+    if (weather === 'Yes') highTriggers.push('Severe weather / poor clothing');
+    if (exploit === 'Yes') highTriggers.push('Exploitation / third-party threat');
+
+    if (cat === 'psych') modTriggers.push('Mental illness category');
+    if (outChar === 'Yes') modTriggers.push('Out of character / sudden');
+    if (substance === 'Yes') modTriggers.push('Alcohol / drugs / intoxication');
+    if (phone === 'No' && money === 'No') modTriggers.push('No phone and no money');
+
+    const evalRes = typeof evaluateRisk === 'function' ? evaluateRisk(highTriggers.length, modTriggers.length) : { level: 'low', title: 'LOW RISK' };
+    return { highTriggers, modTriggers, evalRes };
+  }
+
+  function updatePlannerRiskLive() {
+    const { highTriggers, modTriggers, evalRes } = computePlannerRisk();
+    const badge = document.getElementById('planner-risk-badge');
+    const sub = document.getElementById('planner-risk-sub');
+    const trig = document.getElementById('planner-risk-triggers');
+    if (!badge) return;
+
+    badge.className = 'ring-badge ' + (evalRes.level === 'high' ? 'ring-2' : (evalRes.level === 'medium' ? 'ring-1' : 'ring-0'));
+    badge.textContent = evalRes.title;
+    if (sub) sub.textContent = evalRes.desc || 'Indicative rating from Search Planner answers.';
+    const all = [...highTriggers, ...modTriggers];
+    if (trig) trig.textContent = all.length ? `Active triggers (${all.length}): ${all.join(' · ')}` : 'No risk triggers selected yet.';
+  }
+
+  function syncAnswersToRiskGenerator() {
+    const { highTriggers, modTriggers } = computePlannerRisk();
+    const setCheck = (id, cond) => { const cb = document.getElementById(id); if (cb && cond) cb.checked = true; };
+
+    setCheck('rf_suicide', highTriggers.some(t => t.includes('Despondent')));
+    setCheck('rf_dementia', highTriggers.some(t => t.includes('Dementia')));
+    setCheck('rf_child_young', highTriggers.some(t => t.includes('Young child')));
+    setCheck('rf_meds', highTriggers.some(t => t.includes('Needs medication')));
+    setCheck('rf_weather', highTriggers.some(t => t.includes('Severe weather')));
+    setCheck('rf_thirdparty', highTriggers.some(t => t.includes('Exploitation')));
+    setCheck('rf_mental', modTriggers.some(t => t.includes('Mental illness')));
+    setCheck('rf_character', modTriggers.some(t => t.includes('Out of character')));
+    setCheck('rf_substance', modTriggers.some(t => t.includes('Alcohol')));
+    setCheck('rf_nofunds', modTriggers.some(t => t.includes('No phone')));
 
     const banner = document.getElementById('risk-sync-banner');
+    const all = [...highTriggers, ...modTriggers];
     if (banner) {
-      if (triggered.length) {
+      if (all.length) {
         banner.style.display = 'block';
-        banner.textContent = `Pre-filled from Search Planner answers: ${triggered.join(', ')}. Review and add any extra factors below.`;
+        banner.textContent = `Pre-filled from Search Planner answers: ${all.join(', ')}. Review and add any extra factors below.`;
       } else {
         banner.style.display = 'none';
       }
     }
+    updatePlannerRiskLive();
     document.getElementById('calc-risk')?.click();
   }
+
+  fieldIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => { errBox.style.display = 'none'; updatePlannerRiskLive(); saveDraft(); });
+    el.addEventListener('change', () => { errBox.style.display = 'none'; updatePlannerRiskLive(); saveDraft(); });
+    if (el.tagName === 'INPUT' && el.type !== 'hidden') {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (id === 'lkp-query') document.getElementById('find-lkp-btn')?.click();
+          else if (id === 'home-query') document.getElementById('find-home-btn')?.click();
+          else nextBtn.click();
+        }
+      });
+    }
+  });
 
   function renderReview() {
     reviewBox.textContent = '';
@@ -2393,9 +2402,7 @@ renderHouseChecklist();
       edit.className = 'wizard-edit-link';
       edit.textContent = 'Edit Section';
       edit.onclick = () => goTo(idx);
-      card.appendChild(st);
-      card.appendChild(val);
-      card.appendChild(edit);
+      card.appendChild(st); card.appendChild(val); card.appendChild(edit);
       grid.appendChild(card);
     });
     reviewBox.appendChild(grid);
@@ -2433,9 +2440,8 @@ renderHouseChecklist();
     nextBtn.textContent = isRev ? 'Finalise & Show Map / Plan' : (current === qs.length - 1 ? 'Go to Review Page' : 'Next');
     stage.scrollTop = 0;
 
-    if (!isRev && qs[current].focusId) {
-      setTimeout(() => document.getElementById(qs[current].focusId)?.focus(), 60);
-    }
+    if (!isRev && qs[current].focusId) setTimeout(() => document.getElementById(qs[current].focusId)?.focus(), 60);
+    updatePlannerRiskLive();
     saveDraft();
   }
 
@@ -2443,11 +2449,7 @@ renderHouseChecklist();
   nextBtn.onclick = () => {
     if (current < reviewIdx) {
       const err = qs[current].validate ? qs[current].validate() : null;
-      if (err) {
-        errBox.textContent = err;
-        errBox.style.display = 'block';
-        return;
-      }
+      if (err) { errBox.textContent = err; errBox.style.display = 'block'; return; }
       goTo(current + 1);
     } else {
       syncAnswersToRiskGenerator();
@@ -2456,9 +2458,7 @@ renderHouseChecklist();
       editMsg.textContent = 'Finalised at ' + new Date().toLocaleTimeString('en-GB') + '. Risk rating pre-filled & search plan below:';
       grid2.classList.add('finalised-view');
       grid2.style.display = 'block';
-      if (typeof map !== 'undefined' && map) {
-        setTimeout(() => map.invalidateSize(), 150);
-      }
+      if (typeof map !== 'undefined' && map) setTimeout(() => map.invalidateSize(), 150);
       document.getElementById('go')?.click();
       editBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -2473,6 +2473,7 @@ renderHouseChecklist();
   };
 
   loadDraft();
+  updatePlannerRiskLive();
   goTo(0);
 })();
 </script>
