@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Missing Person Search &amp; Risk Planner (v2)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Missing Person Search &amp; Risk Planner</h1>
+      <div class="brand-right">
+        <span class="badge-proto">Prototype v2 &bull; Not for live cases</span>
+        <button id="night-toggle" class="mode-btn" type="button" aria-pressed="false">Night Mode</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="App sections">
+      <button class="tab-btn active" role="tab" data-tab="planner" aria-selected="true">Search Planner</button>
+      <button class="tab-btn" role="tab" data-tab="bus" aria-selected="false">Bus Routes <span id="bus-count" class="tab-count">0</span></button>
+      <button class="tab-btn" role="tab" data-tab="vulnerabilities" aria-selected="false">Vulnerabilities Guide</button>
+      <button class="tab-btn" role="tab" data-tab="risk" aria-selected="false">Risk Generator</button>
+      <button class="tab-btn" role="tab" data-tab="interview" aria-selected="false">Prevention Interview</button>
+      <button class="tab-btn" role="tab" data-tab="log" aria-selected="false">Case Log <span id="log-count" class="tab-count">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="warn-banner">
+    <strong>Prototype only — do not enter real personal or operational data.</strong> Data is kept locally in your browser only. Map, routing, and weather lookups use public OpenStreetMap / OSRM / Open-Meteo APIs.
+  </div>
+
+  <!-- TAB 1: SEARCH PLANNER -->
+  <section id="tab-planner" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Case Parameters</h2>
+        <p class="subtitle">Distance rings based on the UK Missing Person Behaviour Study (2011).</p>
+
+        <div class="form-grid">
+          <div class="full-width">
+            <label for="cat">Missing Person Category</label>
+            <select id="cat">
+              <option value="child">Child (1 to 16)</option>
+              <option value="dementia">Dementia</option>
+              <option value="despondent">Despondent / suicide risk</option>
+              <option value="psych">Mental illness</option>
+              <option value="learning">Learning disability</option>
+              <option value="adult">Adult, lone walker</option>
+            </select>
+          </div>
+          <div>
+            <label for="age">Age</label>
+            <input id="age" type="number" min="1" max="110" inputmode="numeric" placeholder="e.g. 76">
+          </div>
+          <div>
+            <label for="sex">Sex</label>
+            <select id="sex"><option value="m">Male</option><option value="f">Female</option></select>
+          </div>
+          <div>
+            <label for="land">Setting Last Seen</label>
+            <select id="land"><option value="urban">Town or city</option><option value="rural">Farmland or countryside</option></select>
+          </div>
+          <div>
+            <label for="hours">Hours Missing</label>
+            <input id="hours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 2">
+          </div>
+          <div>
+            <label for="car">Access to a car?</label>
+            <select id="car"><option>Unknown</option><option>Yes</option><option>No</option></select>
+          </div>
+          <div>
+            <label for="money">Money / bank card?</label>
+            <select id="money"><option>Unknown</option><option>Yes</option><option>No</option></select>
+          </div>
+          <div>
+            <label for="bus">Bus pass / public transport?</label>
+            <select id="bus"><option>Unknown</option><option>Yes</option><option>No</option></select>
+          </div>
+          <div>
+            <label for="phone">Has a phone?</label>
+            <select id="phone"><option>Unknown</option><option>Yes</option><option>No</option></select>
+          </div>
+          <div class="full-width">
+            <label for="meds">Needs medication?</label>
+            <select id="meds"><option>Unknown</option><option>Yes</option><option>No</option></select>
+          </div>
+
+          <div id="dementia-home-box" class="dementia-box full-width" style="display:none;">
+            <h3>Dementia: Home Address &amp; Pedestrian Route</h3>
+            <label for="home-query">Home address or postcode</label>
+            <div class="input-group">
+              <input id="home-query" type="text" placeholder="e.g. BS1 5AH or Clifton Down">
+              <button type="button" class="btn btn-outline" id="find-home-btn">Find</button>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-outline" id="pick-home-map-btn">Pick Home on Map</button>
+              <button type="button" class="btn btn-outline" id="clear-home-btn">Clear Home</button>
+            </div>
+            <input id="home-lat" type="hidden">
+            <input id="home-lon" type="hidden">
+            <div id="home-status" class="status-inline"></div>
+            <div id="home-eta" class="eta-box" style="display:none;"></div>
+          </div>
+
+          <div class="full-width">
+            <label for="lkp-query">Search Last Known Location (address, street, postcode)</label>
+            <div class="input-group">
+              <input id="lkp-query" type="text" placeholder="e.g. Bristol Cathedral or SW1A 1AA">
+              <button type="button" class="btn btn-outline" id="find-lkp-btn">Search</button>
+            </div>
+            <div id="lkp-status" class="status-inline"></div>
+          </div>
+
+          <div>
+            <label for="lat">Latitude (LKP)</label>
+            <input id="lat" type="text" inputmode="decimal" placeholder="Tap map or search">
+          </div>
+          <div>
+            <label for="lon">Longitude (west negative)</label>
+            <input id="lon" type="text" placeholder="Tap map or search">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="go" class="btn" style="width:100%">Create Search Plan</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Last Known Point (LKP) Map &amp; Conditions</h2>
+          <p class="subtitle">Search a place above, or tap the map to set the LKP. Live weather &amp; daylight context loads automatically.</p>
+          <div id="map" role="application" aria-label="Interactive search map"></div>
+          <div class="map-legend">
+            <span><i class="dot" style="background:#dc2626"></i>Last Known Point</span>
+            <span><i class="dot" style="background:#16a34a"></i>Home (Dementia)</span>
+            <span><i class="dot" style="background:#d97706"></i>Detected Bus Stop</span>
+            <span><i class="dot" style="background:#2563eb"></i>Other POI</span>
+          </div>
+          <div id="weather-strip" class="weather-strip" style="display:none;"></div>
+        </div>
+        <div id="out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BUS ROUTES -->
+  <section id="tab-bus" class="tab-panel">
+    <div class="card">
+      <h2>Detected Bus Stops, Route Relations &amp; Schedules</h2>
+      <p class="subtitle" id="bus-summary">Run a search in <strong>Search Planner</strong> to detect bus stops and nearby OSM route relations.</p>
+      <div id="bus-grid" class="bus-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: VULNERABILITIES -->
+  <section id="tab-vulnerabilities" class="tab-panel">
+    <div class="card">
+      <h2>Mental Health &amp; Vulnerability Reference</h2>
+      <p class="subtitle">Overview of common missing person profiles, typical behaviours, key risks, and search considerations.</p>
+      <div class="vuln-grid" id="vuln-container"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: RISK GENERATOR -->
+  <section id="tab-risk" class="tab-panel">
+    <div class="card">
+      <h2>Missing Person Risk Assessment Generator</h2>
+      <p class="subtitle">Indicative UK College of Policing APP-style rating with timestamped audit rationale. Never replaces supervisor sign-off.</p>
+
+      <h3>Immediate &amp; Life-Safety Factors (High-Risk Triggers)</h3>
+      <div class="risk-check-list" id="risk-high-list"></div>
+
+      <h3>Vulnerability &amp; Contextual Factors</h3>
+      <div class="risk-check-list" id="risk-mod-list"></div>
+
+      <div class="full-width" style="margin-top:12px;">
+        <label for="risk-reviewer">Reviewer / Supervisor Rationale Note (optional)</label>
+        <input id="risk-reviewer" type="text" placeholder="e.g. Training ID / Sgt review note (no real names)">
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="calc-risk">Generate Risk Rating &amp; Audit Log</button>
+        <button type="button" class="btn btn-secondary" id="reset-risk">Reset Factors</button>
+      </div>
+      <div id="risk-output"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: PREVENTION INTERVIEW -->
+  <section id="tab-interview" class="tab-panel">
+    <div class="card">
+      <h2>Prevention / Return Home Interview (Repeat Missing)</h2>
+      <p class="subtitle">Structured Safe &amp; Well / Return Home Interview prompts used in the UK after locating a repeat missing person.</p>
+      <div id="interview-container"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="copy-interview">Copy Summary to Clipboard</button>
+        <button type="button" class="btn btn-secondary" id="clear-interview">Clear Form</button>
+        <span id="copy-toast" class="toast"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: CASE LOG (REPEAT MISSING PATTERN TRACKING) -->
+  <section id="tab-log" class="tab-panel">
+    <div class="card">
+      <h2>Synthetic / Local Repeat-Missing Case Log</h2>
+      <p class="subtitle">Stores demo episodes locally in your browser (`localStorage`) to track frequency, common LKP areas, and RHI completion. Clear anytime.</p>
+      <div class="form-grid">
+        <div>
+          <label for="log-ref">Demo Subject Ref</label>
+          <input id="log-ref" type="text" placeholder="e.g. DEMO-001">
+        </div>
+        <div>
+          <label for="log-area">LKP Area / Suburb</label>
+          <input id="log-area" type="text" placeholder="e.g. City Centre">
+        </div>
+        <div>
+          <label for="log-risk">Risk Tier</label>
+          <select id="log-risk"><option>High</option><option>Medium</option><option>Low</option></select>
+        </div>
+        <div>
+          <label for="log-rhi">RHI Completed?</label>
+          <select id="log-rhi"><option>Yes</option><option>No</option><option>Pending</option></select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="add-log-btn">Add Episode</button>
+        <button type="button" class="btn btn-secondary" id="clear-log-btn">Clear Local Log</button>
+      </div>
+      <div id="log-stats" class="status-inline" style="margin-top:12px;"></div>
+      <table class="log-table" aria-label="Logged episodes">
+        <thead><tr><th>Timestamp</th><th>Ref</th><th>Area</th><th>Risk</th><th>RHI</th></tr></thead>
+        <tbody id="log-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
