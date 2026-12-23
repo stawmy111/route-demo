@@ -1234,6 +1234,11 @@ $('add-log-btn').onclick = () => {
   });
   localStorage.setItem(LOG_KEY, JSON.stringify(items));
   
+renderLog();
+};
+$('clear-log-btn').onclick = () => { localStorage.removeItem(LOG_KEY); renderLog(); };
+renderLog();
+
 /* --- HOUSE SEARCH CHECKLIST --- */
 const houseSearchSections = [
   {
@@ -1378,10 +1383,6 @@ $('clear-house').onclick = () => {
 };
 renderHouseChecklist();
 
-renderLog();
-};
-$('clear-log-btn').onclick = () => { localStorage.removeItem(LOG_KEY); renderLog(); };
-renderLog();
 </script>
 </body>
 </html>
