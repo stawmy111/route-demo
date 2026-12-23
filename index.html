@@ -1789,7 +1789,13 @@ renderHouseChecklist();
   function getFieldWrap(id) {
     const el = document.getElementById(id);
     if (!el) return null;
-    return el.closest('.full-width') || el.parentElement || el;
+    const wrap = el.closest('.full-width') || el.parentElement || el;
+    // Ensure inputs/selects/textareas inside are visible and full width
+    wrap.style.display = 'block';
+    wrap.style.width = '100%';
+    el.style.display = '';
+    el.style.width = '100%';
+    return wrap;
   }
 
   function buildWizard(cfg) {
@@ -1874,18 +1880,13 @@ renderHouseChecklist();
         box.appendChild(h);
       }
       const body = document.createElement('div');
+      body.className = 'wizard-q-body';
       (q.nodes || []).forEach(n => {
         if (n && n.nodeType === 1) {
-          n.style.display = '';
+          n.style.display = 'block';
           body.appendChild(n);
         }
       });
-      if (!body.children.length) {
-        const fb = document.createElement('p');
-        fb.className = 'subtitle';
-        fb.textContent = 'Field unavailable — use Next to continue.';
-        body.appendChild(fb);
-      }
       box.appendChild(body);
       stage.appendChild(box);
       return box;
@@ -1895,14 +1896,12 @@ renderHouseChecklist();
     reviewBox.style.display = 'none';
     stage.appendChild(reviewBox);
 
-    // Hide original form card, keep #out / action target accessible
     mainCard.style.display = 'none';
     const actionEl = cfg.actionTargetId ? document.getElementById(cfg.actionTargetId) : null;
     if (actionEl && cfg.panelId !== 'tab-planner') {
       actionEl.style.display = 'none';
     }
 
-    // Place wizard at top of panel (or top of left column on planner)
     if (cfg.panelId === 'tab-planner' && panel.querySelector('.grid-2')) {
       const leftCol = panel.querySelector('.grid-2 > div:first-child');
       if (leftCol) leftCol.insertBefore(shell, leftCol.firstChild);
@@ -1989,7 +1988,7 @@ renderHouseChecklist();
     goTo(0);
   }
 
-  // 1. SEARCH PLANNER
+  // 1. SEARCH PLANNER — start on a text input step (LKP Location) or keep Category first with clear input visibility
   buildWizard({
     panelId: 'tab-planner',
     title: 'Search Planner',
@@ -1997,11 +1996,11 @@ renderHouseChecklist();
     confirmLabel: 'Confirm & Generate Plan of Action',
     onConfirm: () => document.getElementById('go')?.click(),
     questions: [
-      { label: 'Missing Person Category', hint: 'Choose the primary category.', nodes: [getFieldWrap('cat')], summarize: () => document.getElementById('cat')?.selectedOptions?.[0]?.text || '—' },
-      { label: 'Age', hint: 'Enter age in years.', nodes: [getFieldWrap('age')], summarize: () => document.getElementById('age')?.value || 'Not set' },
+      { label: 'Missing Person Category', hint: 'Choose the primary category, then click Next.', nodes: [getFieldWrap('cat')], summarize: () => document.getElementById('cat')?.selectedOptions?.[0]?.text || '—' },
+      { label: 'Age', hint: 'Type age in years.', nodes: [getFieldWrap('age')], summarize: () => document.getElementById('age')?.value || 'Not set' },
       { label: 'Sex', hint: 'Select sex.', nodes: [getFieldWrap('sex')], summarize: () => document.getElementById('sex')?.selectedOptions?.[0]?.text || '—' },
       { label: 'Setting Last Seen', hint: 'Urban or rural.', nodes: [getFieldWrap('land')], summarize: () => document.getElementById('land')?.selectedOptions?.[0]?.text || '—' },
-      { label: 'Hours Missing', hint: 'Estimated hours missing.', nodes: [getFieldWrap('hours')], summarize: () => document.getElementById('hours')?.value || 'Not set' },
+      { label: 'Hours Missing', hint: 'Type estimated hours missing.', nodes: [getFieldWrap('hours')], summarize: () => document.getElementById('hours')?.value || 'Not set' },
       { label: 'Exact Date & Time Left', hint: 'Optional exact timestamp.', nodes: [getFieldWrap('left-time')], summarize: () => document.getElementById('left-time')?.value || 'Not set' },
       { label: 'Access to a Car?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('car')], summarize: () => document.getElementById('car')?.value || 'Unknown' },
       { label: 'Money / Bank Card?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('money')], summarize: () => document.getElementById('money')?.value || 'Unknown' },
@@ -2010,8 +2009,8 @@ renderHouseChecklist();
       { label: 'Needs Medication?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('meds')], summarize: () => document.getElementById('meds')?.value || 'Unknown' },
       {
         label: 'Last Known Point (LKP)',
-        hint: 'Search a place or tap the map, then check coordinates.',
-        nodes: [document.getElementById('dementia-home-box'), getFieldWrap('lkp-query'), getFieldWrap('lat'), getFieldWrap('lon')],
+        hint: 'Type a place/postcode and tap Search, or tap the map.',
+        nodes: [getFieldWrap('lkp-query'), getFieldWrap('lat'), getFieldWrap('lon'), document.getElementById('dementia-home-box')],
         summarize: () => (document.getElementById('lat')?.value || '—') + ', ' + (document.getElementById('lon')?.value || '—')
       }
     ]
