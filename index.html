@@ -197,6 +197,11 @@ textarea { resize: vertical; min-height: 70px; }
 .weather-pill { font-weight: 600; }
 
 #map { height: 460px; border-radius: 10px; border: 1px solid var(--border); background: #e2e8f0; }
+
+.ring-swatch { display: inline-block; width: 16px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; }
+.ring-swatch.dashed { border-top-style: dashed; }
+.map-legend-dynamic { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--text); }
+
 .map-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
 .ring-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
@@ -517,7 +522,10 @@ table.log-table th { color: var(--muted); font-size: 12px; text-transform: upper
             <span><i class="dot" style="background:#16a34a"></i>Home (Dementia)</span>
             <span><i class="dot" style="background:#d97706"></i>Detected Bus Stop</span>
             <span><i class="dot" style="background:#2563eb"></i>Other POI</span>
+            <span><i class="ring-swatch" style="border-color:#16a34a"></i>Solid = Grampian rings (inner/mid/outer)</span>
+            <span><i class="ring-swatch dashed" style="border-color:#2563eb"></i>Dashed = Travel reach (walk / bus / car)</span>
           </div>
+          <div id="map-ring-key" class="map-legend-dynamic" style="display:none;"></div>
           <div id="weather-strip" class="weather-strip" style="display:none;"></div>
         </div>
         <div id="out" aria-live="polite"></div>
@@ -1241,17 +1249,38 @@ $('go').onclick = async () => {
     placeLKP(lat, lon);
     layer.clearLayers();
     const cols = ['#16a34a', '#d97706', '#dc2626'];
-    const circles = r.map(([p, d], i) => L.circle([lat, lon], { radius: d * 1000, color: cols[i], weight: 2, fillOpacity: 0.04 }).bindTooltip(`${p}% (${d} km)`).addTo(layer));
+    const circles = r.map(([p, d], i) => L.circle([lat, lon], { radius: d * 1000, color: cols[i], weight: 2, fillOpacity: 0.04 }).bindTooltip(`Grampian ${p}% ring: ${d} km`).addTo(layer));
+
+    const keyEl = $('map-ring-key');
+    if (keyEl) {
+      keyEl.textContent = '';
+      keyEl.style.display = 'flex';
+      r.forEach(([p, d], i) => {
+        const item = add(keyEl, 'span', '');
+        const sw = add(item, 'i', '', 'ring-swatch');
+        sw.style.borderColor = cols[i];
+        item.appendChild(document.createTextNode(`${p}% found within ${d} km`));
+      });
+    }
+
     if (elapsedHrs > 0) {
       const reachModes = calcTravelReach(elapsedHrs, cat, hasBus, hasCar);
       reachModes.forEach(m => {
+        const capped = m.distKm > 250 ? ' (capped at 250 km on map)' : '';
         L.circle([lat, lon], {
           radius: Math.min(m.distKm, 250) * 1000,
           color: m.color,
           weight: 2,
           dashArray: '6,6',
           fillOpacity: 0.0
-        }).bindTooltip(`${m.label}: ~${m.distKm.toFixed(1)} km`).addTo(layer);
+        }).bindTooltip(`${m.label}: ~${m.distKm.toFixed(1)} km${capped}`).addTo(layer);
+
+        if (keyEl) {
+          const item = add(keyEl, 'span', '');
+          const sw = add(item, 'i', '', 'ring-swatch dashed');
+          sw.style.borderColor = m.color;
+          item.appendChild(document.createTextNode(`${m.label}: ~${m.distKm.toFixed(1)} km${capped}`));
+        }
       });
     }
     map.fitBounds(circles[1].getBounds());
