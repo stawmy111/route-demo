@@ -478,6 +478,121 @@ table.log-table th { color: var(--muted); font-size: 12px; text-transform: upper
   .card { box-shadow: none; border: 1px solid #ccc; }
 }
 
+
+/* --- v3 ENHANCEMENTS --- */
+.seg-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.seg-btn {
+  flex: 1 1 80px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.seg-btn:hover { border-color: var(--primary); }
+.seg-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.wizard-error {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--risk-high-bg);
+  border: 1px solid var(--risk-high-border);
+  color: var(--risk-high-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.wizard-prog-wrap {
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.wizard-prog-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  transition: width 0.2s ease;
+}
+.poi-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+}
+.poi-pill-unchecked { color: var(--muted); }
+.poi-pill-progress { color: #92400e; }
+.poi-pill-cleared { color: #166534; }
+.cache-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #075985;
+  margin-left: 6px;
+}
+.risk-sync-banner {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1e3a8a;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+body.night-mode .risk-sync-banner {
+  background: #172554;
+  border-color: #1d4ed8;
+  color: #bfdbfe;
+}
+.grid-2.finalised-view {
+  grid-template-columns: 1fr !important;
+  display: block !important;
+}
+.bus-live-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.bus-live-box code {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  background: var(--surface-alt);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.modal-inline-info {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
 </style>
 </head>
 <body>
@@ -539,13 +654,9 @@ table.log-table th { color: var(--muted); font-size: 12px; text-transform: upper
             <label for="land">Setting Last Seen</label>
             <select id="land"><option value="urban">Town or city</option><option value="rural">Farmland or countryside</option></select>
           </div>
-          <div>
-            <label for="hours">Hours Missing (auto-filled if time set)</label>
-            <input id="hours" type="number" min="0" step="0.25" inputmode="decimal" placeholder="e.g. 2">
-          </div>
           <div class="full-width">
-            <label for="left-time">Exact Date &amp; Time Left / Last Seen (optional)</label>
-            <input id="left-time" type="datetime-local">
+            <label for="left-time">Exact Date &amp; Time Left / Last Seen</label>
+            <input id="left-time" type="datetime-local" required>
             <div id="left-time-status" class="status-inline"></div>
           </div>
           <div>
@@ -676,6 +787,7 @@ table.log-table th { color: var(--muted); font-size: 12px; text-transform: upper
     <div class="card">
       <h2>Missing Person Risk Assessment Generator</h2>
       <p class="subtitle">Indicative UK College of Policing APP-style rating with timestamped audit rationale. Never replaces supervisor sign-off.</p>
+      <div id="risk-sync-banner" class="risk-sync-banner" style="display:none;"></div>
 
       <h3>Immediate &amp; Life-Safety Factors (High-Risk Triggers)</h3>
       <div class="risk-check-list" id="risk-high-list"></div>
@@ -986,8 +1098,7 @@ function getElapsedHours() {
       return diffHrs > 0 ? diffHrs : 0;
     }
   }
-  const h = parseFloat($('hours').value);
-  return Number.isFinite(h) && h > 0 ? h : 0;
+  return 0;
 }
 
 function updateLeftTimeStatus() {
@@ -1002,7 +1113,6 @@ function updateLeftTimeStatus() {
     return;
   }
   const hrs = diffMins / 60;
-  $('hours').value = hrs.toFixed(2);
   st.textContent = `Elapsed since last seen: ${formatMins(diffMins)} (${hrs.toFixed(2)} hrs)`;
 }
 $('left-time').addEventListener('change', updateLeftTimeStatus);
@@ -1216,8 +1326,13 @@ $('find-home-btn').onclick = async () => {
 };
 
 /* --- RESILIENT OVERPASS FETCH WITH MIRRORS & CACHE --- */
+let lastOverpassFromCache = false;
 async function fetchOverpass(queryStr, cacheKey) {
-  if (overpassCache.has(cacheKey)) return overpassCache.get(cacheKey);
+  if (overpassCache.has(cacheKey)) {
+    lastOverpassFromCache = true;
+    return overpassCache.get(cacheKey);
+  }
+  lastOverpassFromCache = false;
   let lastErr;
   const errors = [];
   for (const endpoint of OVERPASS_ENDPOINTS) {
@@ -1273,27 +1388,71 @@ function renderBusTab(stops, relationRefsByNode) {
     $('bus-summary').textContent = 'No bus stops were returned inside the search radius.';
     return;
   }
-  $('bus-summary').textContent = `${stops.length} bus stop(s) detected. Static OSM route hints are shown separately from live Traveline/Maps timetable lookups.`;
+  $('bus-summary').textContent = `${stops.length} bus stop(s) detected. Tap "Live Bus Times" on any stop to open live departures (by ATCO/NaPTAN code, SMS code 84268, or stop map).`;
   stops.forEach(s => {
     const card = add(grid, 'div', '', 'bus-card');
     add(card, 'h3', `${s.name} (${s.distKm.toFixed(2)} km)`);
     const walkMins = (s.distKm * 1.25 / 4.5) * 60;
     add(card, 'div', `Est. walk from LKP: ~${formatMins(walkMins)} · ${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`, 'subtitle');
 
+    const atco = s.tags['naptan:AtcoCode'] || s.tags['ref:atco'] || '';
+    const sms = s.tags['naptan:NaptanCode'] || s.tags['ref:sms'] || '';
+
     const pills = add(card, 'div', '', 'route-pills');
     const relRefs = [...(relationRefsByNode.get(s.id) || [])];
     const tags = [];
     if (relRefs.length) tags.push(`Route relations: ${relRefs.join(', ')}`);
     if (s.tags.route_ref) tags.push(`Stop refs: ${s.tags.route_ref}`);
-    if (s.tags.network) tags.push(`Network: ${s.tags.network}`);
     if (s.tags.operator) tags.push(`Operator: ${s.tags.operator}`);
-    if (!tags.length) tags.push('No static route tags — check live timetable');
+    if (atco) tags.push(`ATCO: ${atco}`);
+    if (!tags.length) tags.push('No static route tags — check live board');
     tags.forEach(t => add(pills, 'span', t, 'route-pill'));
 
+    const liveBtn = add(card, 'button', 'Live Bus Times', 'btn btn-outline');
+    liveBtn.type = 'button';
+    const liveBox = add(card, 'div', '', 'bus-live-box');
+    liveBox.style.display = 'none';
+
+    liveBtn.onclick = () => {
+      const open = liveBox.style.display === 'none';
+      liveBox.style.display = open ? 'block' : 'none';
+      if (!open) return;
+      liveBox.innerHTML = '';
+      if (atco) {
+        const line1 = add(liveBox, 'div', '');
+        line1.innerHTML = `<strong>ATCO / NaPTAN Code:</strong> <code>${atco}</code>`;
+        const bLinks = add(liveBox, 'div', '', 'bus-links');
+        bLinks.style.marginTop = '6px';
+        const tr = add(bLinks, 'a', 'Live Departures (TransitRadar)');
+        tr.href = `https://transitradar.co.uk/buses?q=${encodeURIComponent(atco)}`;
+        tr.target = '_blank'; tr.rel = 'noopener';
+        const osmStop = add(bLinks, 'a', 'UK Bus Stop Finder');
+        osmStop.href = `https://openstreetmap.tools/uk-bus-stops/?naptan=${encodeURIComponent(atco)}`;
+        osmStop.target = '_blank'; osmStop.rel = 'noopener';
+      } else {
+        const line1 = add(liveBox, 'div', 'No ATCO code mapped on this OSM node.');
+        const bLinks = add(liveBox, 'div', '', 'bus-links');
+        bLinks.style.marginTop = '6px';
+        const osmStop = add(bLinks, 'a', 'Find ATCO & Routes Nearby');
+        osmStop.href = `https://openstreetmap.tools/uk-bus-stops/?lat=${s.lat.toFixed(5)}&lon=${s.lon.toFixed(5)}`;
+        osmStop.target = '_blank'; osmStop.rel = 'noopener';
+      }
+      if (sms) {
+        const smsEl = add(liveBox, 'div', '');
+        smsEl.style.marginTop = '4px';
+        smsEl.innerHTML = `<strong>SMS Live Times:</strong> Text <code>${sms}</code> to <strong>84268</strong> (Traveline)`;
+      } else {
+        const trvEl = add(liveBox, 'div', '');
+        trvEl.style.marginTop = '4px';
+        trvEl.innerHTML = `Tip: <a href="https://www.traveline.info/" target="_blank" rel="noopener">Open Traveline UK Live &rarr;</a>`;
+      }
+    };
+
     const links = add(card, 'div', '', 'bus-links');
+    links.style.marginTop = '10px';
     const gMap = add(links, 'a', 'Google Maps'); gMap.href = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`; gMap.target = '_blank'; gMap.rel = 'noopener';
     const aMap = add(links, 'a', 'Apple Maps'); aMap.href = `https://maps.apple.com/?q=${s.lat},${s.lon}`; aMap.target = '_blank'; aMap.rel = 'noopener';
-    const trv = add(links, 'a', 'Traveline UK Live'); trv.href = 'https://www.traveline.info/'; trv.target = '_blank'; trv.rel = 'noopener';
+    const trv = add(links, 'a', 'Traveline UK'); trv.href = 'https://www.traveline.info/'; trv.target = '_blank'; trv.rel = 'noopener';
   });
 }
 
@@ -1307,7 +1466,7 @@ $('go').onclick = async () => {
     add(out, 'div', 'Tap the map or search a location first.', 'warn-banner');
     return;
   }
-  const cat = $('cat').value, age = +$('age').value, h = $('hours').value;
+  const cat = $('cat').value, age = +$('age').value;
   const r = rings(cat, $('land').value, $('sex').value);
 
   const summaryCard = add(out, 'div', '', 'card');
@@ -1393,7 +1552,13 @@ $('go').onclick = async () => {
   currentBriefingItems = [];
   try {
     const els = await fetchOverpass(query, cacheKey);
-    status.textContent = `Points of interest within ${radius / 1000} km. Update sector status as teams search.`;
+    status.innerHTML = `Points of interest within ${radius / 1000} km. Update sector status as teams search.` + (lastOverpassFromCache ? ' <span class="cache-badge">Cached result</span>' : '');
+    const poiBar = add(placesCard, 'div', '', 'poi-summary-bar');
+    function updatePoiBar() {
+      const counts = { Unchecked: 0, 'In progress': 0, Cleared: 0 };
+      currentBriefingItems.forEach(i => { counts[i.status] = (counts[i.status] || 0) + 1; });
+      poiBar.innerHTML = `<span class="poi-pill-unchecked">Unchecked: ${counts.Unchecked}</span> · <span class="poi-pill-progress">In progress: ${counts['In progress']}</span> · <span class="poi-pill-cleared">Cleared: ${counts.Cleared}</span>`;
+    }
 
     const relationRefsByNode = new Map();
     els.filter(e => e.type === 'relation' && e.tags?.route === 'bus').forEach(rel => {
@@ -1463,7 +1628,7 @@ $('go').onclick = async () => {
         const whyEl = add(placesCard, 'span', `Why check: ${whyText}`, 'poi-why');
 
         const item = { sector: kinds[k].name, name: f.n, dist: f.d.toFixed(2), status: 'Unchecked', why: whyText };
-        sel.onchange = () => { item.status = sel.value; };
+        sel.onchange = () => { item.status = sel.value; updatePoiBar(); };
         currentBriefingItems.push(item);
 
         if (map) {
@@ -1473,7 +1638,33 @@ $('go').onclick = async () => {
     });
 
     const btnRow = add(placesCard, 'div', '', 'btn-row');
+    updatePoiBar();
     const copyBtn = add(btnRow, 'button', 'Copy Search Briefing', 'btn btn-secondary');
+    const dlBtn = add(btnRow, 'button', 'Download Case Snapshot (JSON)', 'btn btn-secondary');
+    dlBtn.onclick = () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        planner: {
+          category: cat, age: $('age').value, sex: $('sex').value, land: $('land').value,
+          leftTime: $('left-time').value, car: $('car').value, money: $('money').value,
+          bus: $('bus').value, phone: $('phone').value, meds: $('meds').value,
+          lkp: { lat, lon }, rings: r
+        },
+        riskChecked: {
+          high: [...document.querySelectorAll('input[data-group="high"]:checked')].map(el => el.dataset.label),
+          mod: [...document.querySelectorAll('input[data-group="mod"]:checked')].map(el => el.dataset.label)
+        },
+        houseSearch: loadHsState(),
+        sectors: currentBriefingItems
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mp-case-snapshot-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
     const printBtn = add(btnRow, 'button', 'Print Briefing', 'btn btn-secondary');
     const toast = add(btnRow, 'span', '', 'toast');
 
@@ -1495,7 +1686,7 @@ $('go').onclick = async () => {
     printBtn.onclick = () => window.print();
   } catch (err) {
     const detail = err?.message ? ` (${err.message})` : '';
-    status.textContent = `All Overpass mirrors timed out or failed${detail}. Distance rings still apply — try clicking Create Search Plan again in a moment.`;
+    status.innerHTML = `All Overpass mirrors timed out or failed${detail}. Distance rings still apply — try again in a moment or inspect directly: <a href="https://www.openstreetmap.org/#map=15/${lat}/${lon}" target="_blank" rel="noopener">Open in OpenStreetMap &rarr;</a> · <a href="https://maps.apple.com/?ll=${lat},${lon}" target="_blank" rel="noopener">Apple Maps &rarr;</a>`;
   }
   $('go').disabled = false;
 };
@@ -1782,10 +1973,11 @@ renderHouseChecklist();
 </script>
 
 <script>
-/* --- SEARCH PLANNER ONLY: ONE-QUESTION-AT-A-TIME WIZARD -> REVIEW -> MAP & PLAN --- */
+/* --- SEARCH PLANNER WIZARD v3: STRICT VALIDATION, DRAFT SAVE, RISK SYNC, QUICK-TAP --- */
 (function initSearchPlannerWizard() {
   document.querySelectorAll('.wizard-shell').forEach(el => el.remove());
 
+  const DRAFT_KEY = 'mp_planner_draft_v3';
   const panel = document.getElementById('tab-planner');
   if (!panel) return;
   const grid2 = panel.querySelector('.grid-2');
@@ -1803,6 +1995,37 @@ renderHouseChecklist();
     return wrap;
   }
 
+  // Add quick-tap segmented buttons for Yes/No/Unknown selects
+  function attachSegmented(selectId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    sel.style.display = 'none';
+    const grp = document.createElement('div');
+    grp.className = 'seg-group';
+    const opts = [...sel.options];
+    const btns = opts.map(opt => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'seg-btn' + (sel.value === opt.value ? ' active' : '');
+      b.textContent = opt.text;
+      b.onclick = () => {
+        sel.value = opt.value;
+        btns.forEach(x => x.classList.toggle('active', x === b));
+        sel.dispatchEvent(new Event('change'));
+        saveDraft();
+        errBox.style.display = 'none';
+      };
+      grp.appendChild(b);
+      return b;
+    });
+    sel.addEventListener('change', () => {
+      btns.forEach((b, i) => b.classList.toggle('active', opts[i].value === sel.value));
+    });
+    sel.parentElement.appendChild(grp);
+  }
+
+  ['car', 'money', 'bus', 'phone', 'meds'].forEach(attachSegmented);
+
   const shell = document.createElement('div');
   shell.className = 'wizard-shell';
   shell.id = 'tab-planner-wizard';
@@ -1812,11 +2035,28 @@ renderHouseChecklist();
   const titleEl = document.createElement('h2');
   titleEl.className = 'wizard-title';
   titleEl.textContent = 'Search Planner';
+  const rightHdr = document.createElement('div');
+  rightHdr.style.display = 'flex';
+  rightHdr.style.alignItems = 'center';
+  rightHdr.style.gap = '10px';
   const stepLbl = document.createElement('span');
   stepLbl.className = 'wizard-step-label';
+  const resetDraftBtn = document.createElement('button');
+  resetDraftBtn.type = 'button';
+  resetDraftBtn.className = 'btn btn-outline';
+  resetDraftBtn.textContent = 'New / Reset Case';
+  rightHdr.appendChild(stepLbl);
+  rightHdr.appendChild(resetDraftBtn);
   hdr.appendChild(titleEl);
-  hdr.appendChild(stepLbl);
+  hdr.appendChild(rightHdr);
   shell.appendChild(hdr);
+
+  const progWrap = document.createElement('div');
+  progWrap.className = 'wizard-prog-wrap';
+  const progFill = document.createElement('div');
+  progFill.className = 'wizard-prog-fill';
+  progWrap.appendChild(progFill);
+  shell.appendChild(progWrap);
 
   const pills = document.createElement('div');
   pills.className = 'wizard-pills';
@@ -1826,6 +2066,11 @@ renderHouseChecklist();
   stage.className = 'wizard-stage';
   shell.appendChild(stage);
 
+  const errBox = document.createElement('div');
+  errBox.className = 'wizard-error';
+  errBox.style.display = 'none';
+  shell.appendChild(errBox);
+
   const nav = document.createElement('div');
   nav.className = 'wizard-nav';
 
@@ -1834,25 +2079,13 @@ renderHouseChecklist();
   backBtn.className = 'btn btn-secondary';
   backBtn.textContent = 'Back';
 
-  const rightNav = document.createElement('div');
-  rightNav.style.display = 'flex';
-  rightNav.style.gap = '8px';
-  rightNav.style.flexWrap = 'wrap';
-
-  const reviewBtn = document.createElement('button');
-  reviewBtn.type = 'button';
-  reviewBtn.className = 'btn btn-outline';
-  reviewBtn.textContent = 'Review Page';
-
   const nextBtn = document.createElement('button');
   nextBtn.type = 'button';
   nextBtn.className = 'btn';
   nextBtn.textContent = 'Next';
 
-  rightNav.appendChild(reviewBtn);
-  rightNav.appendChild(nextBtn);
   nav.appendChild(backBtn);
-  nav.appendChild(rightNav);
+  nav.appendChild(nextBtn);
   shell.appendChild(nav);
 
   // Small bar shown above map & results after finalising
@@ -1860,7 +2093,6 @@ renderHouseChecklist();
   editBar.className = 'wizard-confirm-banner';
   editBar.style.display = 'none';
   editBar.style.marginBottom = '16px';
-  editBar.style.display = 'none';
   const editRow = document.createElement('div');
   editRow.style.display = 'flex';
   editRow.style.alignItems = 'center';
@@ -1869,30 +2101,120 @@ renderHouseChecklist();
   editRow.style.gap = '10px';
   const editMsg = document.createElement('span');
   editMsg.textContent = 'Search plan finalised.';
+  const editBtnGrp = document.createElement('div');
+  editBtnGrp.style.display = 'flex';
+  editBtnGrp.style.gap = '8px';
   const editAnswersBtn = document.createElement('button');
   editAnswersBtn.type = 'button';
   editAnswersBtn.className = 'btn btn-outline';
   editAnswersBtn.textContent = 'Edit Answers';
+  const newCaseBtn2 = document.createElement('button');
+  newCaseBtn2.type = 'button';
+  newCaseBtn2.className = 'btn btn-outline';
+  newCaseBtn2.textContent = 'New Case';
+  editBtnGrp.appendChild(editAnswersBtn);
+  editBtnGrp.appendChild(newCaseBtn2);
   editRow.appendChild(editMsg);
-  editRow.appendChild(editAnswersBtn);
+  editRow.appendChild(editBtnGrp);
   editBar.appendChild(editRow);
 
   const qs = [
-    { label: 'Missing Person Category', hint: 'Choose the primary category, then click Next.', nodes: [getFieldWrap('cat')], summarize: () => document.getElementById('cat')?.selectedOptions?.[0]?.text || '—' },
-    { label: 'Age', hint: 'Type age in years.', nodes: [getFieldWrap('age')], summarize: () => document.getElementById('age')?.value || 'Not set' },
-    { label: 'Sex', hint: 'Select sex.', nodes: [getFieldWrap('sex')], summarize: () => document.getElementById('sex')?.selectedOptions?.[0]?.text || '—' },
-    { label: 'Setting Last Seen', hint: 'Urban or rural.', nodes: [getFieldWrap('land')], summarize: () => document.getElementById('land')?.selectedOptions?.[0]?.text || '—' },
-    { label: 'Hours Missing', hint: 'Type estimated hours missing.', nodes: [getFieldWrap('hours')], summarize: () => document.getElementById('hours')?.value || 'Not set' },
-    { label: 'Exact Date & Time Left', hint: 'Optional exact timestamp.', nodes: [getFieldWrap('left-time')], summarize: () => document.getElementById('left-time')?.value || 'Not set' },
-    { label: 'Access to a Car?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('car')], summarize: () => document.getElementById('car')?.value || 'Unknown' },
-    { label: 'Money / Bank Card?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('money')], summarize: () => document.getElementById('money')?.value || 'Unknown' },
-    { label: 'Bus Pass / Transport?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('bus')], summarize: () => document.getElementById('bus')?.value || 'Unknown' },
-    { label: 'Has a Phone?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('phone')], summarize: () => document.getElementById('phone')?.value || 'Unknown' },
-    { label: 'Needs Medication?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('meds')], summarize: () => document.getElementById('meds')?.value || 'Unknown' },
+    {
+      label: 'Missing Person Category',
+      hint: 'Choose the primary category, then click Next.',
+      focusId: 'cat',
+      nodes: [getFieldWrap('cat')],
+      validate: () => document.getElementById('cat')?.value ? null : 'Please select a category.',
+      summarize: () => document.getElementById('cat')?.selectedOptions?.[0]?.text || '—'
+    },
+    {
+      label: 'Age',
+      hint: 'Type age in years (required).',
+      focusId: 'age',
+      nodes: [getFieldWrap('age')],
+      validate: () => {
+        const v = Number(document.getElementById('age')?.value);
+        return (Number.isFinite(v) && v >= 1 && v <= 115) ? null : 'Please enter a valid age between 1 and 115.';
+      },
+      summarize: () => document.getElementById('age')?.value || 'Not set'
+    },
+    {
+      label: 'Sex',
+      hint: 'Select sex.',
+      focusId: 'sex',
+      nodes: [getFieldWrap('sex')],
+      validate: () => document.getElementById('sex')?.value ? null : 'Please select sex.',
+      summarize: () => document.getElementById('sex')?.selectedOptions?.[0]?.text || '—'
+    },
+    {
+      label: 'Setting Last Seen',
+      hint: 'Town/city or farmland/countryside.',
+      focusId: 'land',
+      nodes: [getFieldWrap('land')],
+      validate: () => document.getElementById('land')?.value ? null : 'Please select the setting last seen.',
+      summarize: () => document.getElementById('land')?.selectedOptions?.[0]?.text || '—'
+    },
+    {
+      label: 'Exact Date & Time Left / Last Seen',
+      hint: 'Required so travel reach can be calculated accurately.',
+      focusId: 'left-time',
+      nodes: [getFieldWrap('left-time')],
+      validate: () => {
+        const val = document.getElementById('left-time')?.value;
+        if (!val) return 'Please enter the exact date and time last seen.';
+        if (new Date(val).getTime() > Date.now() + 60000) return 'Selected date/time cannot be in the future.';
+        return null;
+      },
+      summarize: () => {
+        const v = document.getElementById('left-time')?.value;
+        return v ? new Date(v).toLocaleString('en-GB') : 'Not set';
+      }
+    },
+    {
+      label: 'Access to a Car?',
+      hint: 'Select an option to continue.',
+      nodes: [getFieldWrap('car')],
+      validate: () => document.getElementById('car')?.value ? null : 'Please choose Yes, No, or Unknown.',
+      summarize: () => document.getElementById('car')?.value || 'Unknown'
+    },
+    {
+      label: 'Money / Bank Card?',
+      hint: 'Select an option to continue.',
+      nodes: [getFieldWrap('money')],
+      validate: () => document.getElementById('money')?.value ? null : 'Please choose Yes, No, or Unknown.',
+      summarize: () => document.getElementById('money')?.value || 'Unknown'
+    },
+    {
+      label: 'Bus Pass / Public Transport?',
+      hint: 'Select an option to continue.',
+      nodes: [getFieldWrap('bus')],
+      validate: () => document.getElementById('bus')?.value ? null : 'Please choose Yes, No, or Unknown.',
+      summarize: () => document.getElementById('bus')?.value || 'Unknown'
+    },
+    {
+      label: 'Has a Phone?',
+      hint: 'Select an option to continue.',
+      nodes: [getFieldWrap('phone')],
+      validate: () => document.getElementById('phone')?.value ? null : 'Please choose Yes, No, or Unknown.',
+      summarize: () => document.getElementById('phone')?.value || 'Unknown'
+    },
+    {
+      label: 'Needs Medication?',
+      hint: 'Select an option to continue.',
+      nodes: [getFieldWrap('meds')],
+      validate: () => document.getElementById('meds')?.value ? null : 'Please choose Yes, No, or Unknown.',
+      summarize: () => document.getElementById('meds')?.value || 'Unknown'
+    },
     {
       label: 'Last Known Point (LKP)',
-      hint: 'Type a place or postcode and tap Search, or enter coordinates.',
+      hint: 'Search a place/postcode and click Search, or enter latitude and longitude.',
+      focusId: 'lkp-query',
       nodes: [getFieldWrap('lkp-query'), getFieldWrap('lat'), getFieldWrap('lon'), document.getElementById('dementia-home-box')],
+      validate: () => {
+        const lat = parseFloat(document.getElementById('lat')?.value);
+        const lon = parseFloat(document.getElementById('lon')?.value);
+        return (Number.isFinite(lat) && Number.isFinite(lon)) ? null : 'Please set the Last Known Point (search a location or enter latitude & longitude).';
+      },
       summarize: () => {
         const lat = document.getElementById('lat')?.value || '';
         const lon = document.getElementById('lon')?.value || '';
@@ -1935,20 +2257,126 @@ renderHouseChecklist();
   reviewBox.style.display = 'none';
   stage.appendChild(reviewBox);
 
-  // Insert wizard & edit bar directly inside #tab-planner BEFORE .grid-2 (NOT inside the hidden .card!)
   panel.insertBefore(editBar, grid2);
   panel.insertBefore(shell, editBar);
-
-  // Keep the old form card hidden since its inputs moved into the wizard,
-  // and hide the entire .grid-2 (map + locations) until finalised.
   formCard.style.display = 'none';
   grid2.style.display = 'none';
+
+  // --- DRAFT SAVE / RESTORE ---
+  const fieldIds = ['cat','age','sex','land','left-time','car','money','bus','phone','meds','lkp-query','lat','lon','home-query','home-lat','home-lon'];
+  function saveDraft() {
+    const data = { current };
+    fieldIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+  }
+  function loadDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (!d) return;
+      fieldIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && d[id] !== undefined) {
+          el.value = d[id];
+          el.dispatchEvent(new Event('change'));
+        }
+      });
+      if (typeof updateLeftTimeStatus === 'function') updateLeftTimeStatus();
+      const lat = parseFloat(d.lat), lon = parseFloat(d.lon);
+      if (Number.isFinite(lat) && Number.isFinite(lon) && typeof placeLKP === 'function') {
+        placeLKP(lat, lon);
+      }
+      const hlat = parseFloat(d['home-lat']), hlon = parseFloat(d['home-lon']);
+      if (Number.isFinite(hlat) && Number.isFinite(hlon) && typeof placeHome === 'function') {
+        placeHome(hlat, hlon, 'Home Address');
+      }
+    } catch {}
+  }
+  function resetAll() {
+    localStorage.removeItem(DRAFT_KEY);
+    fieldIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.tagName === 'SELECT') el.selectedIndex = 0;
+      else el.value = '';
+      el.dispatchEvent(new Event('change'));
+    });
+    document.getElementById('out').textContent = '';
+    document.getElementById('left-time-status').textContent = '';
+    document.getElementById('lkp-status').textContent = '';
+    if (typeof clearHome === 'function') clearHome();
+    editBar.style.display = 'none';
+    grid2.style.display = 'none';
+    grid2.classList.remove('finalised-view');
+    shell.style.display = 'block';
+    goTo(0);
+  }
+  resetDraftBtn.onclick = resetAll;
+  newCaseBtn2.onclick = resetAll;
+
+  fieldIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => { errBox.style.display = 'none'; saveDraft(); });
+    el.addEventListener('change', () => { errBox.style.display = 'none'; saveDraft(); });
+    if (el.tagName === 'INPUT') {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (id === 'lkp-query') {
+            document.getElementById('find-lkp-btn')?.click();
+          } else if (id === 'home-query') {
+            document.getElementById('find-home-btn')?.click();
+          } else {
+            nextBtn.click();
+          }
+        }
+      });
+    }
+  });
+
+  // --- AUTO-FEED INITIAL ANSWERS INTO RISK GENERATOR ---
+  function syncAnswersToRiskGenerator() {
+    const cat = document.getElementById('cat')?.value;
+    const age = Number(document.getElementById('age')?.value);
+    const meds = document.getElementById('meds')?.value;
+    const phone = document.getElementById('phone')?.value;
+    const money = document.getElementById('money')?.value;
+
+    const triggered = [];
+    function setCheck(id, val, label) {
+      const cb = document.getElementById(id);
+      if (cb && val) {
+        cb.checked = true;
+        triggered.push(label);
+      }
+    }
+    setCheck('rf_suicide', cat === 'despondent', 'Despondent / suicide risk');
+    setCheck('rf_dementia', cat === 'dementia', 'Dementia category');
+    setCheck('rf_child_young', Number.isFinite(age) && age > 0 && age <= 10, `Young child (age ${age})`);
+    setCheck('rf_meds', meds === 'Yes', 'Needs medication');
+    setCheck('rf_mental', cat === 'psych', 'Mental illness category');
+    setCheck('rf_nofunds', phone === 'No' && money === 'No', 'No phone and no money');
+
+    const banner = document.getElementById('risk-sync-banner');
+    if (banner) {
+      if (triggered.length) {
+        banner.style.display = 'block';
+        banner.textContent = `Pre-filled from Search Planner answers: ${triggered.join(', ')}. Review and add any extra factors below.`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+    document.getElementById('calc-risk')?.click();
+  }
 
   function renderReview() {
     reviewBox.textContent = '';
     const intro = document.createElement('p');
     intro.className = 'subtitle';
-    intro.textContent = 'Review your answers below. Click "Edit Section" to change anything, or click "Finalise & Show Map / Plan" to view the map and search locations.';
+    intro.textContent = 'Review your answers below. Click any question pill above or "Edit Section" to change an answer, then click "Finalise & Show Map / Plan".';
     reviewBox.appendChild(intro);
 
     const grid = document.createElement('div');
@@ -1975,10 +2403,13 @@ renderHouseChecklist();
 
   function goTo(idx) {
     current = Math.max(0, Math.min(reviewIdx, idx));
+    errBox.style.display = 'none';
     qBoxes.forEach((b, i) => { b.style.display = (current < reviewIdx && i === current) ? 'block' : 'none'; });
     const isRev = current === reviewIdx;
     reviewBox.style.display = isRev ? 'block' : 'none';
     if (isRev) renderReview();
+
+    progFill.style.width = isRev ? '100%' : `${Math.round(((current + 1) / qs.length) * 100)}%`;
 
     pills.style.display = isRev ? 'flex' : 'none';
     pills.textContent = '';
@@ -1999,21 +2430,31 @@ renderHouseChecklist();
 
     stepLbl.textContent = isRev ? 'Review Page' : ('Question ' + (current + 1) + ' of ' + qs.length);
     backBtn.disabled = current === 0;
-    reviewBtn.style.display = 'none';
     nextBtn.textContent = isRev ? 'Finalise & Show Map / Plan' : (current === qs.length - 1 ? 'Go to Review Page' : 'Next');
     stage.scrollTop = 0;
+
+    if (!isRev && qs[current].focusId) {
+      setTimeout(() => document.getElementById(qs[current].focusId)?.focus(), 60);
+    }
+    saveDraft();
   }
 
   backBtn.onclick = () => goTo(current - 1);
-  reviewBtn.onclick = () => goTo(reviewIdx);
   nextBtn.onclick = () => {
     if (current < reviewIdx) {
+      const err = qs[current].validate ? qs[current].validate() : null;
+      if (err) {
+        errBox.textContent = err;
+        errBox.style.display = 'block';
+        return;
+      }
       goTo(current + 1);
     } else {
-      // Finalise: hide wizard, show map & results (single-column full width)
+      syncAnswersToRiskGenerator();
       shell.style.display = 'none';
       editBar.style.display = 'block';
-      editMsg.textContent = 'Finalised at ' + new Date().toLocaleTimeString('en-GB') + '. Map & search plan below:';
+      editMsg.textContent = 'Finalised at ' + new Date().toLocaleTimeString('en-GB') + '. Risk rating pre-filled & search plan below:';
+      grid2.classList.add('finalised-view');
       grid2.style.display = 'block';
       if (typeof map !== 'undefined' && map) {
         setTimeout(() => map.invalidateSize(), 150);
@@ -2026,10 +2467,12 @@ renderHouseChecklist();
   editAnswersBtn.onclick = () => {
     editBar.style.display = 'none';
     grid2.style.display = 'none';
+    grid2.classList.remove('finalised-view');
     shell.style.display = 'block';
     goTo(reviewIdx);
   };
 
+  loadDraft();
   goTo(0);
 })();
 </script>
