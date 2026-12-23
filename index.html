@@ -1782,15 +1782,20 @@ renderHouseChecklist();
 </script>
 
 <script>
-/* --- ONE-QUESTION-AT-A-TIME WIZARD -> REVIEW -> PLAN OF ACTION --- */
-(function initOneByOneWizards() {
+/* --- SEARCH PLANNER ONLY: ONE-QUESTION-AT-A-TIME WIZARD -> REVIEW -> MAP & PLAN --- */
+(function initSearchPlannerWizard() {
   document.querySelectorAll('.wizard-shell').forEach(el => el.remove());
+
+  const panel = document.getElementById('tab-planner');
+  if (!panel) return;
+  const grid2 = panel.querySelector('.grid-2');
+  const formCard = grid2 ? grid2.querySelector('.card') : null;
+  if (!grid2 || !formCard) return;
 
   function getFieldWrap(id) {
     const el = document.getElementById(id);
     if (!el) return null;
     const wrap = el.closest('.full-width') || el.parentElement || el;
-    // Ensure inputs/selects/textareas inside are visible and full width
     wrap.style.display = 'block';
     wrap.style.width = '100%';
     el.style.display = '';
@@ -1798,325 +1803,233 @@ renderHouseChecklist();
     return wrap;
   }
 
-  function buildWizard(cfg) {
-    const panel = document.getElementById(cfg.panelId);
-    if (!panel) return;
-    const mainCard = panel.querySelector('.card');
-    if (!mainCard) return;
+  const shell = document.createElement('div');
+  shell.className = 'wizard-shell';
+  shell.id = 'tab-planner-wizard';
 
-    const shell = document.createElement('div');
-    shell.className = 'wizard-shell';
-    shell.id = cfg.panelId + '-wizard';
+  const hdr = document.createElement('div');
+  hdr.className = 'wizard-header';
+  const titleEl = document.createElement('h2');
+  titleEl.className = 'wizard-title';
+  titleEl.textContent = 'Search Planner';
+  const stepLbl = document.createElement('span');
+  stepLbl.className = 'wizard-step-label';
+  hdr.appendChild(titleEl);
+  hdr.appendChild(stepLbl);
+  shell.appendChild(hdr);
 
-    const hdr = document.createElement('div');
-    hdr.className = 'wizard-header';
-    const titleEl = document.createElement('h2');
-    titleEl.className = 'wizard-title';
-    titleEl.textContent = cfg.title;
-    const stepLbl = document.createElement('span');
-    stepLbl.className = 'wizard-step-label';
-    hdr.appendChild(titleEl);
-    hdr.appendChild(stepLbl);
-    shell.appendChild(hdr);
+  const pills = document.createElement('div');
+  pills.className = 'wizard-pills';
+  shell.appendChild(pills);
 
-    const pills = document.createElement('div');
-    pills.className = 'wizard-pills';
-    shell.appendChild(pills);
+  const stage = document.createElement('div');
+  stage.className = 'wizard-stage';
+  shell.appendChild(stage);
 
-    const stage = document.createElement('div');
-    stage.className = 'wizard-stage';
-    shell.appendChild(stage);
+  const nav = document.createElement('div');
+  nav.className = 'wizard-nav';
 
-    const banner = document.createElement('div');
-    banner.className = 'wizard-confirm-banner';
-    banner.style.display = 'none';
-    shell.appendChild(banner);
+  const backBtn = document.createElement('button');
+  backBtn.type = 'button';
+  backBtn.className = 'btn btn-secondary';
+  backBtn.textContent = 'Back';
 
-    const nav = document.createElement('div');
-    nav.className = 'wizard-nav';
+  const rightNav = document.createElement('div');
+  rightNav.style.display = 'flex';
+  rightNav.style.gap = '8px';
+  rightNav.style.flexWrap = 'wrap';
 
-    const backBtn = document.createElement('button');
-    backBtn.type = 'button';
-    backBtn.className = 'btn btn-secondary';
-    backBtn.textContent = 'Back';
+  const reviewBtn = document.createElement('button');
+  reviewBtn.type = 'button';
+  reviewBtn.className = 'btn btn-outline';
+  reviewBtn.textContent = 'Review Page';
 
-    const rightNav = document.createElement('div');
-    rightNav.style.display = 'flex';
-    rightNav.style.gap = '8px';
-    rightNav.style.flexWrap = 'wrap';
+  const nextBtn = document.createElement('button');
+  nextBtn.type = 'button';
+  nextBtn.className = 'btn';
+  nextBtn.textContent = 'Next';
 
-    const reviewBtn = document.createElement('button');
-    reviewBtn.type = 'button';
-    reviewBtn.className = 'btn btn-outline';
-    reviewBtn.textContent = 'Review Page';
+  rightNav.appendChild(reviewBtn);
+  rightNav.appendChild(nextBtn);
+  nav.appendChild(backBtn);
+  nav.appendChild(rightNav);
+  shell.appendChild(nav);
 
-    const nextBtn = document.createElement('button');
-    nextBtn.type = 'button';
-    nextBtn.className = 'btn';
-    nextBtn.textContent = 'Next';
+  // Small bar shown above map & results after finalising
+  const editBar = document.createElement('div');
+  editBar.className = 'wizard-confirm-banner';
+  editBar.style.display = 'none';
+  editBar.style.marginBottom = '16px';
+  editBar.style.display = 'none';
+  const editRow = document.createElement('div');
+  editRow.style.display = 'flex';
+  editRow.style.alignItems = 'center';
+  editRow.style.justifyContent = 'space-between';
+  editRow.style.flexWrap = 'wrap';
+  editRow.style.gap = '10px';
+  const editMsg = document.createElement('span');
+  editMsg.textContent = 'Search plan finalised.';
+  const editAnswersBtn = document.createElement('button');
+  editAnswersBtn.type = 'button';
+  editAnswersBtn.className = 'btn btn-outline';
+  editAnswersBtn.textContent = 'Edit Answers';
+  editRow.appendChild(editMsg);
+  editRow.appendChild(editAnswersBtn);
+  editBar.appendChild(editRow);
 
-    rightNav.appendChild(reviewBtn);
-    rightNav.appendChild(nextBtn);
-    nav.appendChild(backBtn);
-    nav.appendChild(rightNav);
-    shell.appendChild(nav);
-
-    const qs = cfg.questions || [];
-    const reviewIdx = qs.length;
-    let current = 0;
-
-    const qBoxes = qs.map(q => {
-      const box = document.createElement('div');
-      box.className = 'wizard-q-card';
-      box.style.display = 'none';
-      const p = document.createElement('div');
-      p.className = 'q-prompt';
-      p.textContent = q.label;
-      box.appendChild(p);
-      if (q.hint) {
-        const h = document.createElement('div');
-        h.className = 'q-hint';
-        h.textContent = q.hint;
-        box.appendChild(h);
+  const qs = [
+    { label: 'Missing Person Category', hint: 'Choose the primary category, then click Next.', nodes: [getFieldWrap('cat')], summarize: () => document.getElementById('cat')?.selectedOptions?.[0]?.text || '—' },
+    { label: 'Age', hint: 'Type age in years.', nodes: [getFieldWrap('age')], summarize: () => document.getElementById('age')?.value || 'Not set' },
+    { label: 'Sex', hint: 'Select sex.', nodes: [getFieldWrap('sex')], summarize: () => document.getElementById('sex')?.selectedOptions?.[0]?.text || '—' },
+    { label: 'Setting Last Seen', hint: 'Urban or rural.', nodes: [getFieldWrap('land')], summarize: () => document.getElementById('land')?.selectedOptions?.[0]?.text || '—' },
+    { label: 'Hours Missing', hint: 'Type estimated hours missing.', nodes: [getFieldWrap('hours')], summarize: () => document.getElementById('hours')?.value || 'Not set' },
+    { label: 'Exact Date & Time Left', hint: 'Optional exact timestamp.', nodes: [getFieldWrap('left-time')], summarize: () => document.getElementById('left-time')?.value || 'Not set' },
+    { label: 'Access to a Car?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('car')], summarize: () => document.getElementById('car')?.value || 'Unknown' },
+    { label: 'Money / Bank Card?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('money')], summarize: () => document.getElementById('money')?.value || 'Unknown' },
+    { label: 'Bus Pass / Transport?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('bus')], summarize: () => document.getElementById('bus')?.value || 'Unknown' },
+    { label: 'Has a Phone?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('phone')], summarize: () => document.getElementById('phone')?.value || 'Unknown' },
+    { label: 'Needs Medication?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('meds')], summarize: () => document.getElementById('meds')?.value || 'Unknown' },
+    {
+      label: 'Last Known Point (LKP)',
+      hint: 'Type a place or postcode and tap Search, or enter coordinates.',
+      nodes: [getFieldWrap('lkp-query'), getFieldWrap('lat'), getFieldWrap('lon'), document.getElementById('dementia-home-box')],
+      summarize: () => {
+        const lat = document.getElementById('lat')?.value || '';
+        const lon = document.getElementById('lon')?.value || '';
+        return (lat && lon) ? `${lat}, ${lon}` : (document.getElementById('lkp-query')?.value || 'Not set');
       }
-      const body = document.createElement('div');
-      body.className = 'wizard-q-body';
-      (q.nodes || []).forEach(n => {
-        if (n && n.nodeType === 1) {
-          n.style.display = 'block';
-          body.appendChild(n);
-        }
-      });
-      box.appendChild(body);
-      stage.appendChild(box);
-      return box;
-    });
-
-    const reviewBox = document.createElement('div');
-    reviewBox.style.display = 'none';
-    stage.appendChild(reviewBox);
-
-    mainCard.style.display = 'none';
-    const actionEl = cfg.actionTargetId ? document.getElementById(cfg.actionTargetId) : null;
-    if (actionEl && cfg.panelId !== 'tab-planner') {
-      actionEl.style.display = 'none';
     }
+  ];
 
-    if (cfg.panelId === 'tab-planner' && panel.querySelector('.grid-2')) {
-      const leftCol = panel.querySelector('.grid-2 > div:first-child');
-      if (leftCol) leftCol.insertBefore(shell, leftCol.firstChild);
-      else panel.insertBefore(shell, panel.firstChild);
+  const reviewIdx = qs.length;
+  let current = 0;
+
+  const qBoxes = qs.map(q => {
+    const box = document.createElement('div');
+    box.className = 'wizard-q-card';
+    box.style.display = 'none';
+    const p = document.createElement('div');
+    p.className = 'q-prompt';
+    p.textContent = q.label;
+    box.appendChild(p);
+    if (q.hint) {
+      const h = document.createElement('div');
+      h.className = 'q-hint';
+      h.textContent = q.hint;
+      box.appendChild(h);
+    }
+    const body = document.createElement('div');
+    body.className = 'wizard-q-body';
+    (q.nodes || []).forEach(n => {
+      if (n && n.nodeType === 1) {
+        if (n.id !== 'dementia-home-box') n.style.display = 'block';
+        body.appendChild(n);
+      }
+    });
+    box.appendChild(body);
+    stage.appendChild(box);
+    return box;
+  });
+
+  const reviewBox = document.createElement('div');
+  reviewBox.style.display = 'none';
+  stage.appendChild(reviewBox);
+
+  // Insert wizard & edit bar directly inside #tab-planner BEFORE .grid-2 (NOT inside the hidden .card!)
+  panel.insertBefore(editBar, grid2);
+  panel.insertBefore(shell, editBar);
+
+  // Keep the old form card hidden since its inputs moved into the wizard,
+  // and hide the entire .grid-2 (map + locations) until finalised.
+  formCard.style.display = 'none';
+  grid2.style.display = 'none';
+
+  function renderReview() {
+    reviewBox.textContent = '';
+    const intro = document.createElement('p');
+    intro.className = 'subtitle';
+    intro.textContent = 'Review your answers below. Click "Edit Section" to change anything, or click "Finalise & Show Map / Plan" to view the map and search locations.';
+    reviewBox.appendChild(intro);
+
+    const grid = document.createElement('div');
+    grid.className = 'wizard-review-grid';
+    qs.forEach((q, idx) => {
+      const card = document.createElement('div');
+      card.className = 'wizard-review-card';
+      const st = document.createElement('strong');
+      st.textContent = (idx + 1) + '. ' + q.label;
+      const val = document.createElement('div');
+      val.textContent = q.summarize() || '—';
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'wizard-edit-link';
+      edit.textContent = 'Edit Section';
+      edit.onclick = () => goTo(idx);
+      card.appendChild(st);
+      card.appendChild(val);
+      card.appendChild(edit);
+      grid.appendChild(card);
+    });
+    reviewBox.appendChild(grid);
+  }
+
+  function goTo(idx) {
+    current = Math.max(0, Math.min(reviewIdx, idx));
+    qBoxes.forEach((b, i) => { b.style.display = (current < reviewIdx && i === current) ? 'block' : 'none'; });
+    const isRev = current === reviewIdx;
+    reviewBox.style.display = isRev ? 'block' : 'none';
+    if (isRev) renderReview();
+
+    pills.textContent = '';
+    qs.forEach((q, i) => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'wizard-pill' + (i === current ? ' active' : (i < current ? ' done' : ''));
+      pill.textContent = (i + 1) + '. ' + q.label;
+      pill.onclick = () => goTo(i);
+      pills.appendChild(pill);
+    });
+    const revPill = document.createElement('button');
+    revPill.type = 'button';
+    revPill.className = 'wizard-pill' + (isRev ? ' active' : '');
+    revPill.textContent = 'Review';
+    revPill.onclick = () => goTo(reviewIdx);
+    pills.appendChild(revPill);
+
+    stepLbl.textContent = isRev ? 'Review Page' : ('Question ' + (current + 1) + ' of ' + qs.length);
+    backBtn.disabled = current === 0;
+    reviewBtn.style.display = isRev ? 'none' : 'inline-flex';
+    nextBtn.textContent = isRev ? 'Finalise & Show Map / Plan' : (current === qs.length - 1 ? 'Go to Review Page' : 'Next');
+    stage.scrollTop = 0;
+  }
+
+  backBtn.onclick = () => goTo(current - 1);
+  reviewBtn.onclick = () => goTo(reviewIdx);
+  nextBtn.onclick = () => {
+    if (current < reviewIdx) {
+      goTo(current + 1);
     } else {
-      panel.insertBefore(shell, panel.firstChild);
-    }
-
-    function renderReview() {
-      reviewBox.textContent = '';
-      const intro = document.createElement('p');
-      intro.className = 'subtitle';
-      intro.textContent = 'Review page: verify each answer below. Click "Edit Section" to return to any question, or confirm to open the Plan of Action.';
-      reviewBox.appendChild(intro);
-
-      const grid = document.createElement('div');
-      grid.className = 'wizard-review-grid';
-      qs.forEach((q, idx) => {
-        const card = document.createElement('div');
-        card.className = 'wizard-review-card';
-        const st = document.createElement('strong');
-        st.textContent = (idx + 1) + '. ' + q.label;
-        const val = document.createElement('div');
-        val.textContent = (typeof q.summarize === 'function' ? q.summarize() : '') || '—';
-        const edit = document.createElement('button');
-        edit.type = 'button';
-        edit.className = 'wizard-edit-link';
-        edit.textContent = 'Edit Section';
-        edit.onclick = () => goTo(idx);
-        card.appendChild(st);
-        card.appendChild(val);
-        card.appendChild(edit);
-        grid.appendChild(card);
-      });
-      reviewBox.appendChild(grid);
-    }
-
-    function goTo(idx) {
-      current = Math.max(0, Math.min(reviewIdx, idx));
-      qBoxes.forEach((b, i) => { b.style.display = (current < reviewIdx && i === current) ? 'block' : 'none'; });
-      const isRev = current === reviewIdx;
-      reviewBox.style.display = isRev ? 'block' : 'none';
-      if (isRev) renderReview();
-
-      pills.textContent = '';
-      qs.forEach((q, i) => {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'wizard-pill' + (i === current ? ' active' : (i < current ? ' done' : ''));
-        pill.textContent = (i + 1) + '. ' + q.label;
-        pill.onclick = () => goTo(i);
-        pills.appendChild(pill);
-      });
-      const revPill = document.createElement('button');
-      revPill.type = 'button';
-      revPill.className = 'wizard-pill' + (isRev ? ' active' : '');
-      revPill.textContent = 'Review';
-      revPill.onclick = () => goTo(reviewIdx);
-      pills.appendChild(revPill);
-
-      stepLbl.textContent = isRev ? 'Review Page (before Plan of Action)' : ('Question ' + (current + 1) + ' of ' + qs.length);
-      backBtn.disabled = current === 0;
-      reviewBtn.style.display = isRev ? 'none' : 'inline-flex';
-      nextBtn.textContent = isRev ? (cfg.confirmLabel || 'Confirm & Show Plan of Action') : (current === qs.length - 1 ? 'Go to Review Page' : 'Next');
-      stage.scrollTop = 0;
-    }
-
-    backBtn.onclick = () => goTo(current - 1);
-    reviewBtn.onclick = () => goTo(reviewIdx);
-    nextBtn.onclick = () => {
-      if (current < reviewIdx) {
-        goTo(current + 1);
-      } else {
-        banner.style.display = 'block';
-        banner.textContent = 'Confirmed at ' + new Date().toLocaleTimeString('en-GB') + '. Plan of Action below:';
-        if (actionEl) {
-          actionEl.style.display = 'block';
-          actionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        if (typeof cfg.onConfirm === 'function') cfg.onConfirm();
+      // Finalise: hide wizard, show map & results (single-column full width)
+      shell.style.display = 'none';
+      editBar.style.display = 'block';
+      editMsg.textContent = 'Finalised at ' + new Date().toLocaleTimeString('en-GB') + '. Map & search plan below:';
+      grid2.style.display = 'block';
+      if (typeof map !== 'undefined' && map) {
+        setTimeout(() => map.invalidateSize(), 150);
       }
-    };
+      document.getElementById('go')?.click();
+      editBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
-    goTo(0);
-  }
+  editAnswersBtn.onclick = () => {
+    editBar.style.display = 'none';
+    grid2.style.display = 'none';
+    shell.style.display = 'block';
+    goTo(reviewIdx);
+  };
 
-  // 1. SEARCH PLANNER — start on a text input step (LKP Location) or keep Category first with clear input visibility
-  buildWizard({
-    panelId: 'tab-planner',
-    title: 'Search Planner',
-    actionTargetId: 'out',
-    confirmLabel: 'Confirm & Generate Plan of Action',
-    onConfirm: () => document.getElementById('go')?.click(),
-    questions: [
-      { label: 'Missing Person Category', hint: 'Choose the primary category, then click Next.', nodes: [getFieldWrap('cat')], summarize: () => document.getElementById('cat')?.selectedOptions?.[0]?.text || '—' },
-      { label: 'Age', hint: 'Type age in years.', nodes: [getFieldWrap('age')], summarize: () => document.getElementById('age')?.value || 'Not set' },
-      { label: 'Sex', hint: 'Select sex.', nodes: [getFieldWrap('sex')], summarize: () => document.getElementById('sex')?.selectedOptions?.[0]?.text || '—' },
-      { label: 'Setting Last Seen', hint: 'Urban or rural.', nodes: [getFieldWrap('land')], summarize: () => document.getElementById('land')?.selectedOptions?.[0]?.text || '—' },
-      { label: 'Hours Missing', hint: 'Type estimated hours missing.', nodes: [getFieldWrap('hours')], summarize: () => document.getElementById('hours')?.value || 'Not set' },
-      { label: 'Exact Date & Time Left', hint: 'Optional exact timestamp.', nodes: [getFieldWrap('left-time')], summarize: () => document.getElementById('left-time')?.value || 'Not set' },
-      { label: 'Access to a Car?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('car')], summarize: () => document.getElementById('car')?.value || 'Unknown' },
-      { label: 'Money / Bank Card?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('money')], summarize: () => document.getElementById('money')?.value || 'Unknown' },
-      { label: 'Bus Pass / Transport?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('bus')], summarize: () => document.getElementById('bus')?.value || 'Unknown' },
-      { label: 'Has a Phone?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('phone')], summarize: () => document.getElementById('phone')?.value || 'Unknown' },
-      { label: 'Needs Medication?', hint: 'Unknown / Yes / No.', nodes: [getFieldWrap('meds')], summarize: () => document.getElementById('meds')?.value || 'Unknown' },
-      {
-        label: 'Last Known Point (LKP)',
-        hint: 'Type a place/postcode and tap Search, or tap the map.',
-        nodes: [getFieldWrap('lkp-query'), getFieldWrap('lat'), getFieldWrap('lon'), document.getElementById('dementia-home-box')],
-        summarize: () => (document.getElementById('lat')?.value || '—') + ', ' + (document.getElementById('lon')?.value || '—')
-      }
-    ]
-  });
-
-  // 2. RISK GENERATOR
-  const highItems = [...document.querySelectorAll('#risk-high-list .risk-item')];
-  const modItems = [...document.querySelectorAll('#risk-mod-list .risk-item')];
-  if (highItems.length || modItems.length) {
-    buildWizard({
-      panelId: 'tab-risk',
-      title: 'Risk Generator',
-      actionTargetId: 'risk-output',
-      confirmLabel: 'Confirm & Generate Plan of Action',
-      onConfirm: () => document.getElementById('calc-risk')?.click(),
-      questions: [
-        ...highItems.map((el, i) => ({
-          label: 'High-Risk Trigger ' + (i + 1),
-          hint: 'Tick if present.',
-          nodes: [el],
-          summarize: () => el.querySelector('input')?.checked ? ('YES: ' + el.querySelector('strong')?.textContent) : ('No (' + el.querySelector('strong')?.textContent + ')')
-        })),
-        ...modItems.map((el, i) => ({
-          label: 'Vulnerability Factor ' + (i + 1),
-          hint: 'Tick if present.',
-          nodes: [el],
-          summarize: () => el.querySelector('input')?.checked ? ('YES: ' + el.querySelector('strong')?.textContent) : ('No (' + el.querySelector('strong')?.textContent + ')')
-        })),
-        {
-          label: 'Supervisor / Reviewer Note',
-          hint: 'Optional audit rationale note.',
-          nodes: [document.getElementById('risk-reviewer')?.parentElement],
-          summarize: () => document.getElementById('risk-reviewer')?.value.trim() || 'None'
-        }
-      ]
-    });
-  }
-
-  // 3. PREVENTION INTERVIEW
-  const qBlocks = [...document.querySelectorAll('#interview-container .q-block')];
-  const intActions = document.querySelector('#tab-interview .btn-row');
-  if (intActions) intActions.id = 'interview-plan-actions';
-  if (qBlocks.length) {
-    buildWizard({
-      panelId: 'tab-interview',
-      title: 'Prevention Interview',
-      actionTargetId: 'interview-plan-actions',
-      confirmLabel: 'Confirm & Show Plan of Action',
-      onConfirm: () => document.getElementById('copy-interview')?.click(),
-      questions: qBlocks.map((blk, i) => ({
-        label: 'Interview Question ' + (i + 1),
-        hint: blk.querySelector('.q-hint')?.textContent || '',
-        nodes: [blk],
-        summarize: () => blk.querySelector('textarea')?.value.trim() || '[No response]'
-      }))
-    });
-  }
-
-  // 4. HOUSE SEARCH
-  const hsRows = [...document.querySelectorAll('#house-container .hs-row')];
-  const hsActions = document.querySelector('#tab-house .btn-row');
-  if (hsActions) hsActions.id = 'house-plan-actions';
-  if (hsRows.length) {
-    buildWizard({
-      panelId: 'tab-house',
-      title: 'House Search Checklist',
-      actionTargetId: 'house-plan-actions',
-      confirmLabel: 'Confirm & Show Plan of Action',
-      onConfirm: () => document.getElementById('copy-house')?.click(),
-      questions: hsRows.map((row, i) => ({
-        label: row.querySelector('.hs-meta strong')?.textContent || ('Item ' + (i + 1)),
-        hint: 'Tick once searched and add notes.',
-        nodes: [row],
-        summarize: () => {
-          const checked = row.querySelector('input[type="checkbox"]')?.checked ? 'Searched' : 'Not ticked';
-          const note = row.querySelector('textarea')?.value.trim();
-          return checked + (note ? ' — ' + note : '');
-        }
-      }))
-    });
-  }
-
-  // 5. CASE LOG
-  const logCard = document.querySelector('#tab-log .card');
-  const logTableWrap = document.createElement('div');
-  logTableWrap.id = 'log-plan-action';
-  if (logCard) {
-    const stats = document.getElementById('log-stats');
-    const tbl = document.querySelector('#tab-log table.log-table');
-    if (stats) logTableWrap.appendChild(stats);
-    if (tbl) logTableWrap.appendChild(tbl);
-    logCard.parentElement.appendChild(logTableWrap);
-  }
-  buildWizard({
-    panelId: 'tab-log',
-    title: 'Case Log',
-    actionTargetId: 'log-plan-action',
-    confirmLabel: 'Confirm & Add Episode',
-    onConfirm: () => document.getElementById('add-log-btn')?.click(),
-    questions: [
-      { label: 'Demo Subject Ref', hint: 'Enter reference.', nodes: [getFieldWrap('log-ref')], summarize: () => document.getElementById('log-ref')?.value || 'DEMO-001' },
-      { label: 'LKP Area / Suburb', hint: 'Enter area.', nodes: [getFieldWrap('log-area')], summarize: () => document.getElementById('log-area')?.value || 'Unspecified' },
-      { label: 'Risk Tier', hint: 'Select risk.', nodes: [getFieldWrap('log-risk')], summarize: () => document.getElementById('log-risk')?.value || 'High' },
-      { label: 'RHI Completed?', hint: 'Select status.', nodes: [getFieldWrap('log-rhi')], summarize: () => document.getElementById('log-rhi')?.value || 'Yes' }
-    ]
-  });
+  goTo(0);
 })();
 </script>
 
