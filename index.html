@@ -42,10 +42,7 @@
     top: 0;
     z-index: 1000;
   }
-  .header-inner {
-    max-width: 1180px;
-    margin: 0 auto;
-  }
+  .header-inner { max-width: 1180px; margin: 0 auto; }
   .brand {
     display: flex;
     align-items: center;
@@ -54,12 +51,7 @@
     gap: 8px;
     margin-bottom: 12px;
   }
-  .brand h1 {
-    margin: 0;
-    font-size: 19px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
+  .brand h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
   .badge-proto {
     font-size: 11px;
     font-weight: 600;
@@ -71,19 +63,14 @@
     padding: 3px 8px;
     border-radius: 999px;
   }
-  nav.tabs {
-    display: flex;
-    gap: 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+  nav.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
   nav.tabs::-webkit-scrollbar { display: none; }
   .tab-btn {
     background: transparent;
     color: #cbd5e1;
     border: none;
     border-bottom: 3px solid transparent;
-    padding: 10px 16px;
+    padding: 10px 14px;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
@@ -97,13 +84,18 @@
     border-bottom-color: #60a5fa;
     background: rgba(255,255,255,0.08);
   }
+  .tab-count {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    font-size: 11px;
+    border-radius: 999px;
+    background: rgba(96, 165, 250, 0.25);
+    color: #bfdbfe;
+  }
 
   /* Main Container */
-  main {
-    max-width: 1180px;
-    margin: 20px auto;
-    padding: 0 16px 48px;
-  }
+  main { max-width: 1180px; margin: 20px auto; padding: 0 16px 48px; }
   .warn-banner {
     background: #fffbeb;
     border: 1px solid #fcd34d;
@@ -125,53 +117,26 @@
     box-shadow: var(--shadow);
     margin-bottom: 16px;
   }
-  .card h2 {
-    margin: 0 0 6px;
-    font-size: 17px;
-    font-weight: 600;
-  }
+  .card h2 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
   .card h3 {
     margin: 14px 0 6px;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--navy-light);
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
-  .subtitle {
-    margin: 0 0 16px;
-    font-size: 13.5px;
-    color: var(--muted);
-  }
+  .subtitle { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
+  .grid-2 { display: grid; grid-template-columns: 390px 1fr; gap: 18px; align-items: start; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .full-width { grid-column: 1 / -1; }
 
-  @media (max-width: 900px) {
-    .grid-2 { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 560px) {
-    .form-grid { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
 
   /* Forms */
-  label {
-    display: block;
-    font-size: 13px;
-    font-weight: 500;
-    color: #334155;
-    margin-bottom: 4px;
-  }
+  label { display: block; font-size: 13px; font-weight: 500; color: #334155; margin-bottom: 4px; }
   select, input[type="number"], input[type="text"], textarea {
     width: 100%;
     padding: 9px 11px;
@@ -190,6 +155,9 @@
   }
   textarea { resize: vertical; min-height: 70px; }
 
+  .input-group { display: flex; gap: 8px; }
+  .input-group input { flex: 1; }
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -198,26 +166,53 @@
     background: var(--primary);
     color: #fff;
     border: none;
-    padding: 11px 18px;
+    padding: 10px 15px;
     font-size: 14px;
     font-weight: 600;
     border-radius: 8px;
     cursor: pointer;
     transition: background 0.15s;
+    white-space: nowrap;
   }
   .btn:hover { background: var(--primary-hover); }
   .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-  .btn-secondary {
-    background: #e2e8f0;
-    color: #1e293b;
-  }
+  .btn-secondary { background: #e2e8f0; color: #1e293b; }
   .btn-secondary:hover { background: #cbd5e1; }
-  .btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  .btn-outline {
+    background: #fff;
+    color: var(--navy);
+    border: 1px solid #cbd5e1;
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-outline.armed {
+    border-color: #16a34a;
+    background: #f0fdf4;
+    color: #166534;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+  /* Dementia Home Box */
+  .dementia-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 14px;
     margin-top: 14px;
   }
+  .dementia-box h3 { margin-top: 0; color: #1e40af; }
+  .eta-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #0f172a;
+  }
+  .eta-box a { color: var(--primary); font-weight: 600; text-decoration: none; }
+  .eta-box a:hover { text-decoration: underline; }
 
   /* Map & Search Results */
   #map {
@@ -226,19 +221,17 @@
     border: 1px solid var(--border);
     background: #e2e8f0;
   }
-  .ring-badges {
+  .map-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin: 10px 0 14px;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
   }
-  .ring-badge {
-    font-size: 13px;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid;
-  }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .ring-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .ring-badge { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid; }
   .ring-0 { background: #f0fdf4; color: #166534; border-color: #86efac; }
   .ring-1 { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
   .ring-2 { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
@@ -247,68 +240,49 @@
   ul.clean-list a { color: var(--primary); text-decoration: none; font-weight: 500; }
   ul.clean-list a:hover { text-decoration: underline; }
 
-  /* Vulnerabilities Grid */
-  .vuln-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
+  /* Bus Stops Grid */
+  .bus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+  .bus-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #f8fafc;
   }
-  .vuln-card h3 {
-    margin: 0 0 8px;
-    font-size: 16px;
-    text-transform: none;
-    letter-spacing: 0;
-    color: var(--navy);
-  }
-  .vuln-tag {
-    display: inline-block;
-    font-size: 11px;
+  .bus-card h3 { margin: 0 0 6px; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--navy); }
+  .bus-meta { font-size: 13px; color: #334155; margin-bottom: 8px; }
+  .route-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .route-pill {
+    font-size: 12px;
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 999px;
-    background: #eff6ff;
-    color: #1d4ed8;
-    margin-bottom: 8px;
+    background: #dbeafe;
+    color: #1e40af;
   }
+  .bus-links { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+  .bus-links a { color: var(--primary); font-weight: 600; text-decoration: none; }
+  .bus-links a:hover { text-decoration: underline; }
+
+  /* Vulnerabilities Grid */
+  .vuln-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .vuln-card h3 { margin: 0 0 8px; font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--navy); }
+  .vuln-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; margin-bottom: 8px; }
   .vuln-card p { font-size: 13.5px; margin: 0 0 10px; color: #334155; }
   .vuln-card ul { margin: 0 0 10px; padding-left: 18px; font-size: 13.5px; color: #334155; }
   .vuln-card li { margin: 3px 0; }
 
   /* Risk Generator */
-  .risk-check-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 10px;
-    margin: 12px 0;
-  }
+  .risk-check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin: 12px 0; }
   .risk-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 11px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: #f8fafc;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
+    display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px;
+    border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; cursor: pointer;
   }
   .risk-item:hover { border-color: #94a3b8; background: #fff; }
-  .risk-item input[type="checkbox"] {
-    width: 17px;
-    height: 17px;
-    margin: 2px 0 0;
-    flex-shrink: 0;
-    accent-color: var(--primary);
-  }
+  .risk-item input[type="checkbox"] { width: 17px; height: 17px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--primary); }
   .risk-item-text strong { display: block; font-size: 13.5px; color: var(--text); }
   .risk-item-text span { display: block; font-size: 12px; color: var(--muted); }
 
-  .risk-result {
-    padding: 18px;
-    border-radius: var(--radius);
-    border: 2px solid var(--border);
-    margin-top: 16px;
-  }
+  .risk-result { padding: 18px; border-radius: var(--radius); border: 2px solid var(--border); margin-top: 16px; }
   .risk-result.low { background: var(--risk-low-bg); border-color: var(--risk-low-border); color: var(--risk-low-text); }
   .risk-result.medium { background: var(--risk-med-bg); border-color: var(--risk-med-border); color: var(--risk-med-text); }
   .risk-result.high { background: var(--risk-high-bg); border-color: var(--risk-high-border); color: var(--risk-high-text); }
@@ -317,29 +291,12 @@
   .risk-result ul { margin: 6px 0 0; padding-left: 20px; font-size: 13.5px; }
 
   /* Interview Section */
-  .q-block {
-    margin-bottom: 14px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-  }
+  .q-block { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
   .q-block:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
-  .q-prompt {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--navy);
-    margin-bottom: 4px;
-  }
-  .q-hint {
-    font-size: 12.5px;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-  .toast {
-    font-size: 13px;
-    color: #166534;
-    font-weight: 600;
-    align-self: center;
-  }
+  .q-prompt { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .q-hint { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  .toast { font-size: 13px; color: #166534; font-weight: 600; align-self: center; }
+  .status-inline { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -352,6 +309,7 @@
     </div>
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" role="tab" data-tab="planner" aria-selected="true">Search Planner</button>
+      <button class="tab-btn" role="tab" data-tab="bus" aria-selected="false">Bus Routes <span id="bus-count" class="tab-count">0</span></button>
       <button class="tab-btn" role="tab" data-tab="vulnerabilities" aria-selected="false">Vulnerabilities Guide</button>
       <button class="tab-btn" role="tab" data-tab="risk" aria-selected="false">Risk Generator</button>
       <button class="tab-btn" role="tab" data-tab="interview" aria-selected="false">Prevention Interview</button>
@@ -361,7 +319,7 @@
 
 <main>
   <div class="warn-banner">
-    <strong>Prototype only — do not enter real personal or operational data.</strong> Responses are not saved locally or to a server. Map coordinates entered in Search Planner are sent to public OpenStreetMap / Overpass servers.
+    <strong>Prototype only — do not enter real personal or operational data.</strong> Answers are not saved. Location searches use OpenStreetMap Nominatim &amp; Overpass APIs.
   </div>
 
   <!-- TAB 1: SEARCH PLANNER -->
@@ -385,7 +343,7 @@
           </div>
           <div>
             <label for="age">Age</label>
-            <input id="age" type="number" min="1" max="110" inputmode="numeric" placeholder="e.g. 42">
+            <input id="age" type="number" min="1" max="110" inputmode="numeric" placeholder="e.g. 76">
           </div>
           <div>
             <label for="sex">Sex</label>
@@ -397,7 +355,7 @@
           </div>
           <div>
             <label for="hours">Hours Missing</label>
-            <input id="hours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 3.5">
+            <input id="hours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 2">
           </div>
           <div>
             <label for="car">Access to a car?</label>
@@ -419,13 +377,41 @@
             <label for="meds">Needs medication?</label>
             <select id="meds"><option>Unknown</option><option>Yes</option><option>No</option></select>
           </div>
+
+          <!-- DEMENTIA HOME LOCATION PANEL -->
+          <div id="dementia-home-box" class="dementia-box full-width" style="display:none;">
+            <h3>Dementia: Home Address &amp; Return Estimate</h3>
+            <label for="home-query">Home address or postcode</label>
+            <div class="input-group">
+              <input id="home-query" type="text" placeholder="e.g. BS1 5AH or Clifton Down, Bristol">
+              <button type="button" class="btn btn-outline" id="find-home-btn">Find</button>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-outline" id="pick-home-map-btn">Pick Home on Map</button>
+              <button type="button" class="btn btn-outline" id="clear-home-btn">Clear Home</button>
+            </div>
+            <input id="home-lat" type="hidden">
+            <input id="home-lon" type="hidden">
+            <div id="home-status" class="status-inline"></div>
+            <div id="home-eta" class="eta-box" style="display:none;"></div>
+          </div>
+
+          <div class="full-width">
+            <label for="lkp-query">Search Last Known Location (address, street, postcode)</label>
+            <div class="input-group">
+              <input id="lkp-query" type="text" placeholder="e.g. Bristol Cathedral or SW1A 1AA">
+              <button type="button" class="btn btn-outline" id="find-lkp-btn">Search</button>
+            </div>
+            <div id="lkp-status" class="status-inline"></div>
+          </div>
+
           <div>
-            <label for="lat">Latitude</label>
-            <input id="lat" type="text" inputmode="decimal" placeholder="Tap map">
+            <label for="lat">Latitude (LKP)</label>
+            <input id="lat" type="text" inputmode="decimal" placeholder="Tap map or search">
           </div>
           <div>
             <label for="lon">Longitude (west negative)</label>
-            <input id="lon" type="text" placeholder="Tap map">
+            <input id="lon" type="text" placeholder="Tap map or search">
           </div>
         </div>
 
@@ -436,29 +422,44 @@
 
       <div>
         <div class="card">
-          <h2>Last Known Point (LKP)</h2>
-          <p class="subtitle">Tap the map to drop the Last Known Point, or type coordinates on the left.</p>
+          <h2>Last Known Point (LKP) Map</h2>
+          <p class="subtitle">Search a place above, or tap the map to set the LKP. Use “Pick Home on Map” for dementia cases.</p>
           <div id="map"></div>
+          <div class="map-legend">
+            <span><i class="dot" style="background:#dc2626"></i>Last Known Point</span>
+            <span><i class="dot" style="background:#16a34a"></i>Home (Dementia)</span>
+            <span><i class="dot" style="background:#d97706"></i>Detected Bus Stop</span>
+            <span><i class="dot" style="background:#2563eb"></i>Other POI</span>
+          </div>
         </div>
         <div id="out" aria-live="polite"></div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: VULNERABILITIES GUIDE -->
+  <!-- TAB 2: BUS ROUTES & SCHEDULES -->
+  <section id="tab-bus" class="tab-panel">
+    <div class="card">
+      <h2>Detected Bus Stops, Routes &amp; Schedule Links</h2>
+      <p class="subtitle" id="bus-summary">Run a search in <strong>Search Planner</strong> to detect bus stops within the search radius. OpenStreetMap tags are shown where available, along with external timetable lookups for live schedules.</p>
+      <div id="bus-grid" class="bus-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: VULNERABILITIES GUIDE -->
   <section id="tab-vulnerabilities" class="tab-panel">
     <div class="card">
       <h2>Mental Health &amp; Vulnerability Reference</h2>
-      <p class="subtitle">Overview of common missing person profiles, typical behaviours, key risks, and search considerations to support initial assessment.</p>
+      <p class="subtitle">Overview of common missing person profiles, typical behaviours, key risks, and search considerations.</p>
       <div class="vuln-grid" id="vuln-container"></div>
     </div>
   </section>
 
-  <!-- TAB 3: RISK GENERATOR -->
+  <!-- TAB 4: RISK GENERATOR -->
   <section id="tab-risk" class="tab-panel">
     <div class="card">
       <h2>Missing Person Risk Assessment Generator</h2>
-      <p class="subtitle">Select all applicable factors below to generate an indicative <strong>High / Medium / Low</strong> risk rating aligned with the UK College of Policing APP structure. Always verify with your supervisor and force policy.</p>
+      <p class="subtitle">Select all applicable factors to generate an indicative <strong>High / Medium / Low</strong> risk rating aligned with the UK College of Policing APP structure.</p>
 
       <h3>Immediate &amp; Life-Safety Factors (High-Risk Triggers)</h3>
       <div class="risk-check-list" id="risk-high-list"></div>
@@ -470,19 +471,16 @@
         <button type="button" class="btn" id="calc-risk">Generate Risk Rating</button>
         <button type="button" class="btn btn-secondary" id="reset-risk">Reset Factors</button>
       </div>
-
       <div id="risk-output"></div>
     </div>
   </section>
 
-  <!-- TAB 4: PREVENTION INTERVIEW -->
+  <!-- TAB 5: PREVENTION INTERVIEW -->
   <section id="tab-interview" class="tab-panel">
     <div class="card">
       <h2>Prevention / Return Home Interview (Repeat Missing)</h2>
-      <p class="subtitle">Structured Safe &amp; Well / Return Home Interview prompts used in the UK after locating a repeat missing person. Responses are held in memory only and never saved.</p>
-
+      <p class="subtitle">Structured Safe &amp; Well / Return Home Interview prompts used in the UK after locating a repeat missing person.</p>
       <div id="interview-container"></div>
-
       <div class="btn-row">
         <button type="button" class="btn" id="copy-interview">Copy Summary to Clipboard</button>
         <button type="button" class="btn btn-secondary" id="clear-interview">Clear Form</button>
@@ -496,7 +494,7 @@
 <script>
 const $ = id => document.getElementById(id);
 
-/* --- TAB SWITCHING --- */
+/* --- TABS --- */
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     const target = btn.dataset.tab;
@@ -507,13 +505,11 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.querySelectorAll('.tab-panel').forEach(p => {
       p.classList.toggle('active', p.id === 'tab-' + target);
     });
-    if (target === 'planner' && map) {
-      setTimeout(() => map.invalidateSize(), 100);
-    }
+    if (target === 'planner' && map) setTimeout(() => map.invalidateSize(), 100);
   });
 });
 
-/* --- TAB 1: SEARCH PLANNER --- */
+/* --- PLANNER & MAP --- */
 function rings(cat, land, sex) {
   if (cat === 'child') return land === 'rural' ? [[40, .5], [60, .7], [80, 2]] : [[50, 1.1], [80, 5], [90, 9.2]];
   if (cat === 'dementia') return land === 'rural' ? [[50, 1.2], [70, 3], [90, 8.8]] : [[50, 1.7], [70, 4], [90, 8.7]];
@@ -541,21 +537,53 @@ const kinds = {
   linear: { name: 'Linear features', q: ['["waterway"~"^(ditch|stream)$"]', '["barrier"="hedge"]'] }
 };
 
-let map, marker, layer;
-function place(lat, lon) {
+let map, lkpMarker, homeMarker, homeLine, layer;
+let pickingHome = false;
+
+function placeLKP(lat, lon) {
   $('lat').value = lat.toFixed(5);
   $('lon').value = lon.toFixed(5);
-  if (marker) marker.remove();
-  marker = L.circleMarker([lat, lon], { radius: 8, color: '#dc2626', fillColor: '#ef4444', fillOpacity: 0.9 }).addTo(map);
+  if (lkpMarker) lkpMarker.remove();
+  lkpMarker = L.circleMarker([lat, lon], { radius: 8, color: '#dc2626', fillColor: '#ef4444', fillOpacity: 0.95 }).bindTooltip('Last Known Point').addTo(map);
+  updateHomeEstimate();
+}
+
+function placeHome(lat, lon, label) {
+  $('home-lat').value = lat.toFixed(5);
+  $('home-lon').value = lon.toFixed(5);
+  if (homeMarker) homeMarker.remove();
+  homeMarker = L.circleMarker([lat, lon], { radius: 8, color: '#15803d', fillColor: '#16a34a', fillOpacity: 0.95 })
+    .bindTooltip(label || 'Home Address').addTo(map);
+  updateHomeEstimate();
+}
+
+function clearHome() {
+  $('home-lat').value = '';
+  $('home-lon').value = '';
+  $('home-query').value = '';
+  $('home-status').textContent = '';
+  $('home-eta').style.display = 'none';
+  if (homeMarker) { homeMarker.remove(); homeMarker = null; }
+  if (homeLine) { homeLine.remove(); homeLine = null; }
 }
 
 if (window.L) {
   map = L.map('map').setView([51.4545, -2.5879], 13);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
   layer = L.layerGroup().addTo(map);
-  map.on('click', e => place(e.latlng.lat, e.latlng.lng));
+  map.on('click', e => {
+    if (pickingHome) {
+      pickingHome = false;
+      $('pick-home-map-btn').classList.remove('armed');
+      $('pick-home-map-btn').textContent = 'Pick Home on Map';
+      placeHome(e.latlng.lat, e.latlng.lng, 'Home (picked on map)');
+      $('home-status').textContent = `Home set to ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}.`;
+    } else {
+      placeLKP(e.latlng.lat, e.latlng.lng);
+    }
+  });
 } else {
-  $('map').textContent = 'The map could not load. Check your network connection or try another browser.';
+  $('map').textContent = 'Map failed to load.';
 }
 
 function add(parent, tag, text, cls) {
@@ -571,22 +599,152 @@ const km = (a, b, c, d) => {
   return Math.hypot(x, y) * 6371;
 };
 
+function formatMins(mins) {
+  if (mins < 60) return `${Math.round(mins)} min`;
+  const h = Math.floor(mins / 60), m = Math.round(mins % 60);
+  return `${h}h ${m}m`;
+}
+
+function updateHomeEstimate() {
+  const etaBox = $('home-eta');
+  if ($('cat').value !== 'dementia') { etaBox.style.display = 'none'; return; }
+  const lat1 = parseFloat($('lat').value), lon1 = parseFloat($('lon').value);
+  const lat2 = parseFloat($('home-lat').value), lon2 = parseFloat($('home-lon').value);
+  if (![lat1, lon1, lat2, lon2].every(Number.isFinite)) {
+    etaBox.style.display = 'none';
+    return;
+  }
+  const distKm = km(lat1, lon1, lat2, lon2);
+  // Straight-line * 1.25 road/footpath factor; dementia-adjusted walking pace ~3.2 km/h, standard ~4.8 km/h
+  const estRoadKm = distKm * 1.25;
+  const dementiaMins = (estRoadKm / 3.2) * 60;
+  const briskMins = (estRoadKm / 4.8) * 60;
+
+  if (homeLine) homeLine.remove();
+  if (map) {
+    homeLine = L.polyline([[lat1, lon1], [lat2, lon2]], { color: '#16a34a', dashArray: '6,6', weight: 3 }).addTo(map);
+  }
+  etaBox.style.display = 'block';
+  etaBox.innerHTML = `
+    <strong>Straight-line distance:</strong> ${distKm.toFixed(2)} km (est. ~${estRoadKm.toFixed(2)} km on foot)<br>
+    <strong>Est. travel time (dementia pace ~3.2 km/h):</strong> ~${formatMins(dementiaMins)}<br>
+    <strong>Standard brisk walk (~4.8 km/h):</strong> ~${formatMins(briskMins)}<br>
+    <a href="https://maps.apple.com/?saddr=${lat1},${lon1}&daddr=${lat2},${lon2}&dirflg=w" target="_blank" rel="noopener">Open walking route in Apple Maps &rarr;</a>
+  `;
+}
+
+/* Dementia toggle */
+$('cat').addEventListener('change', () => {
+  const isDem = $('cat').value === 'dementia';
+  $('dementia-home-box').style.display = isDem ? 'block' : 'none';
+  updateHomeEstimate();
+});
+$('pick-home-map-btn').onclick = () => {
+  pickingHome = !pickingHome;
+  $('pick-home-map-btn').classList.toggle('armed', pickingHome);
+  $('pick-home-map-btn').textContent = pickingHome ? 'Tap Map for Home...' : 'Pick Home on Map';
+};
+$('clear-home-btn').onclick = clearHome;
+
+/* Nominatim Geocoder */
+async function geocode(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gb&q=${encodeURIComponent(query)}`;
+  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!res.ok) throw new Error('Geocoder error');
+  const data = await res.json();
+  if (!data.length) return null;
+  return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), name: data[0].display_name };
+}
+
+$('find-lkp-btn').onclick = async () => {
+  const q = $('lkp-query').value.trim();
+  if (!q) return;
+  $('lkp-status').textContent = 'Searching location...';
+  try {
+    const hit = await geocode(q);
+    if (!hit) { $('lkp-status').textContent = 'No UK match found. Try a postcode or town.'; return; }
+    placeLKP(hit.lat, hit.lon);
+    if (map) map.setView([hit.lat, hit.lon], 14);
+    $('lkp-status').textContent = `Set LKP: ${hit.name}`;
+  } catch {
+    $('lkp-status').textContent = 'Location lookup failed.';
+  }
+};
+
+$('find-home-btn').onclick = async () => {
+  const q = $('home-query').value.trim();
+  if (!q) return;
+  $('home-status').textContent = 'Searching home address...';
+  try {
+    const hit = await geocode(q);
+    if (!hit) { $('home-status').textContent = 'No UK match found.'; return; }
+    placeHome(hit.lat, hit.lon, 'Home Address');
+    if (map) map.fitBounds([[parseFloat($('lat').value) || hit.lat, parseFloat($('lon').value) || hit.lon], [hit.lat, hit.lon]], { padding: [40, 40] });
+    $('home-status').textContent = `Set Home: ${hit.name}`;
+  } catch {
+    $('home-status').textContent = 'Home lookup failed.';
+  }
+};
+
 function actions() {
   const a = [];
   if ($('car').value !== 'No') a.push('Check for vehicles they can use and request ANPR checks. Distance rings are unreliable if they drove.');
   if ($('money').value !== 'No') a.push('Request bank and card activity through the proper authority.');
-  if ($('bus').value !== 'No') a.push('Check bus and rail operators and CCTV. Public transport can take them well beyond the rings.');
+  if ($('bus').value !== 'No') a.push('Check bus and rail operators and CCTV — see the Bus Routes tab for detected stops.');
   if ($('phone').value !== 'No') a.push('Call the phone and consider a phone data request under force policy.');
   if ($('meds').value !== 'No') a.push('Confirm what medication is needed and seek medical advice on the risk.');
   a.push('Search the home address, outbuildings and garden again.', 'Check previous missing episodes, favourite places, friends and family.', 'Check local hospitals and custody suites.');
   return a;
 }
 
+/* Bus Routes Tab Renderer */
+function renderBusTab(stops, lkpLat, lkpLon) {
+  $('bus-count').textContent = String(stops.length);
+  const grid = $('bus-grid');
+  grid.textContent = '';
+
+  if (!stops.length) {
+    $('bus-summary').textContent = 'No bus stops were returned by OpenStreetMap inside the search radius. Try expanding the area or check external timetable links.';
+    return;
+  }
+  $('bus-summary').textContent = `${stops.length} bus stop(s) detected within search radius. OSM does not always carry live timetables; use the links below to check current schedules.`;
+
+  stops.forEach(s => {
+    const card = add(grid, 'div', '', 'bus-card');
+    add(card, 'h3', `${s.name} (${s.distKm.toFixed(2)} km)`);
+    const walkMins = (s.distKm * 1.25 / 4.5) * 60;
+    const meta = add(card, 'div', '', 'bus-meta');
+    meta.textContent = `Est. walk from LKP: ~${formatMins(walkMins)} · ${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`;
+
+    const pills = add(card, 'div', '', 'route-pills');
+    const tags = [];
+    if (s.tags.route_ref) tags.push(`Routes: ${s.tags.route_ref}`);
+    if (s.tags.network) tags.push(`Network: ${s.tags.network}`);
+    if (s.tags.operator) tags.push(`Operator: ${s.tags.operator}`);
+    if (!tags.length) tags.push('No route tags in OSM — check live timetable');
+    tags.forEach(t => add(pills, 'span', t, 'route-pill'));
+
+    const links = add(card, 'div', '', 'bus-links');
+    const gMap = add(links, 'a', 'Google Maps');
+    gMap.href = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
+    gMap.target = '_blank'; gMap.rel = 'noopener';
+
+    const aMap = add(links, 'a', 'Apple Maps');
+    aMap.href = `https://maps.apple.com/?q=${s.lat},${s.lon}`;
+    aMap.target = '_blank'; aMap.rel = 'noopener';
+
+    const traveline = add(links, 'a', 'Traveline UK');
+    traveline.href = 'https://www.traveline.info/';
+    traveline.target = '_blank'; traveline.rel = 'noopener';
+  });
+}
+
+/* Search Planner Run */
 $('go').onclick = async () => {
   const out = $('out'), lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
   out.textContent = '';
   if (!isFinite(lat) || !isFinite(lon)) {
-    const err = add(out, 'div', 'Tap the map or type valid coordinates first.', 'warn-banner');
+    add(out, 'div', 'Tap the map or search a location first.', 'warn-banner');
     return;
   }
   const cat = $('cat').value, age = +$('age').value, h = $('hours').value;
@@ -599,7 +757,7 @@ $('go').onclick = async () => {
 
   const badgeWrap = add(summaryCard, 'div', '', 'ring-badges');
   r.forEach(([p, d], i) => add(badgeWrap, 'span', `${p}% found within ${d} km`, `ring-badge ring-${i}`));
-  add(summaryCard, 'p', `Based on past cases; some people are found further away.${h ? ' Hours missing: ' + h + '. Distance rings do not expand with time.' : ''}`, 'subtitle');
+  add(summaryCard, 'p', `Based on past cases; some people are found further away.${h ? ' Hours missing: ' + h + '.' : ''}`, 'subtitle');
 
   add(summaryCard, 'h3', 'Actions to Consider');
   const al = add(summaryCard, 'ul', '', 'clean-list');
@@ -610,7 +768,7 @@ $('go').onclick = async () => {
   const status = add(placesCard, 'p', 'Searching map data...', 'subtitle');
 
   if (map) {
-    place(lat, lon);
+    placeLKP(lat, lon);
     layer.clearLayers();
     const cols = ['#16a34a', '#d97706', '#dc2626'];
     const circles = r.map(([p, d], i) => L.circle([lat, lon], { radius: d * 1000, color: cols[i], weight: 2, fillOpacity: 0.04 }).bindTooltip(`${p}% (${d} km)`).addTo(layer));
@@ -627,15 +785,32 @@ $('go').onclick = async () => {
     });
     if (!res.ok) throw new Error();
     const els = (await res.json()).elements;
-    status.textContent = `Nearest points of interest within ${radius / 1000} km (suggestions from OpenStreetMap data, not predictions).`;
+    status.textContent = `Nearest points of interest within ${radius / 1000} km (suggestions from OpenStreetMap).`;
+
+    const busStopsMap = new Map();
+    els.forEach(e => {
+      const tags = e.tags || {};
+      if (tags.highway === 'bus_stop') {
+        const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
+        if (la == null || lo == null) return;
+        const name = tags.name || 'Unnamed Bus Stop';
+        const key = `${name}|${la.toFixed(4)}|${lo.toFixed(4)}`;
+        if (!busStopsMap.has(key)) {
+          busStopsMap.set(key, { name, lat: la, lon: lo, distKm: km(lat, lon, la, lo), tags });
+        }
+      }
+    });
+    const busStops = [...busStopsMap.values()].sort((a, b) => a.distKm - b.distKm);
+    renderBusTab(busStops, lat, lon);
+
     order[cat].forEach(k => {
       const found = els.filter(e => kinds[k].q.some(q => [...q.matchAll(/\["(\w+)"(?:(=|~)"([^"]*)")?\]/g)].every(([, key, op, val]) => {
         const v = (e.tags || {})[key];
         return v !== undefined && (!op || (op === '=' ? v === val : new RegExp(val).test(v)));
       }))).map(e => {
         const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
-        return { la, lo, n: e.tags.name || 'Unnamed', d: km(lat, lon, la, lo) };
-      }).sort((a, b) => a.d - b.d);
+        return { la, lo, n: e.tags.name || 'Unnamed', d: km(lat, lon, la, lo), isBus: (e.tags || {}).highway === 'bus_stop' };
+      }).filter(x => x.la != null && x.lo != null).sort((a, b) => a.d - b.d);
 
       const seen = new Set();
       const top = found.filter(f => {
@@ -649,63 +824,31 @@ $('go').onclick = async () => {
         const li = add(l, 'li', '');
         const a = add(li, 'a', `${f.n} — ${f.d.toFixed(2)} km`);
         a.href = `https://maps.apple.com/?q=${f.la},${f.lo}`;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        if (map) L.circleMarker([f.la, f.lo], { radius: 5, color: '#2563eb' }).bindTooltip(f.n).addTo(layer);
+        a.target = '_blank'; a.rel = 'noopener';
+        if (map) {
+          L.circleMarker([f.la, f.lo], {
+            radius: f.isBus ? 6 : 5,
+            color: f.isBus ? '#d97706' : '#2563eb',
+            fillOpacity: 0.85
+          }).bindTooltip(f.n).addTo(layer);
+        }
       });
     });
-  } catch (e) {
+  } catch {
     status.textContent = 'Place search failed (Overpass API busy or offline). Distance rings still apply.';
   }
   $('go').disabled = false;
 };
 
-/* --- TAB 2: VULNERABILITIES GUIDE --- */
+/* --- VULNERABILITIES --- */
 const vulnerabilities = [
-  {
-    title: 'Dementia / Alzheimer’s',
-    tag: 'High Exposure Risk',
-    desc: 'People living with dementia may become disoriented rapidly and often walk in a single direction until encountering an obstacle.',
-    risks: ['Hypothermia, dehydration, falls into ditches/water', 'Traffic collisions on busy roads', 'Often fail to seek help or respond when called'],
-    chars: ['Check routes to former homes, workplaces, or childhood areas', 'Frequently found in linear features (hedgerows, streams, fences)', 'Thoroughly re-search their home and immediate garden/outbuildings']
-  },
-  {
-    title: 'Despondent / Suicide Risk',
-    tag: 'Critical Life Risk',
-    desc: 'Individuals experiencing acute emotional distress, depression, or suicidal ideation who may actively intend to harm themselves.',
-    risks: ['Immediate risk of self-harm or fatal outcome', 'May actively avoid detection or turn off phones', 'Access to lethal means, bridges, water, or seclusion'],
-    chars: ['Prioritise water, woodland, elevated structures, and secluded parks', 'Check vehicles, hotel bookings, ANPR, and financial activity', 'Review digital footprint, notes, or recent life stressors']
-  },
-  {
-    title: 'Mental Illness (Psychosis / Bipolar / Severe Anxiety)',
-    tag: 'Unpredictable Behaviour',
-    desc: 'Includes schizophrenia, acute psychosis, or manic episodes where perception of reality or judgment may be impaired.',
-    risks: ['Exposure, lack of essential medication', 'Vulnerability to exploitation or conflict with others', 'Paranoia may cause them to hide or flee from police'],
-    chars: ['Often gravitate toward public buildings, hospitals, transport hubs, or open spaces', 'Approach calmly and avoid loud sirens or confrontational lighting', 'Confirm medication gaps and contact community mental health teams']
-  },
-  {
-    title: 'Child (1 to 16)',
-    tag: 'Safeguarding Priority',
-    desc: 'Children and young people missing from home or care. Behaviour varies significantly by age group (young child vs. teenager).',
-    risks: ['Child sexual or criminal exploitation (CSE / CCE)', 'Accidents around water, roads, or derelict sites', 'Exposure and inadequate clothing'],
-    chars: ['Younger children: check home, neighbours, parks, and water immediately', 'Teenagers: check friends, transport links, shopping areas, and online contacts', 'Coordinate with social care / schools for repeat episodes']
-  },
-  {
-    title: 'Learning Disability',
-    tag: 'Vulnerability / Exploitation',
-    desc: 'Reduced ability to understand new or complex information or to cope independently, which can impair navigation and risk awareness.',
-    risks: ['Easily exploited or misled by strangers', 'Poor road safety awareness and weather preparedness', 'May be unable to ask for help or give their address'],
-    chars: ['Often attracted to familiar routines, bus routes, cafes, or shops', 'May seek shelter in woodland or quiet buildings when overwhelmed', 'Use clear, calm, simple language when locating and speaking to them']
-  },
-  {
-    title: 'Autism / Neurodivergence',
-    tag: 'Sensory / Water Attraction',
-    desc: 'Autistic individuals may experience sensory overload, communicate differently, or have a strong affinity for specific environments.',
-    risks: ['High risk of attraction to water (drowning hazard)', 'May not respond to their name being called', 'Risk of severe distress in busy or noisy environments'],
-    chars: ['Check water sources, quiet spaces, railways, and special-interest locations', 'Avoid flashing lights and loud noises on approach where safe', 'Ask carers about sensory triggers, calming strategies, and preferred routines']
-  }
+  { title: 'Dementia / Alzheimer’s', tag: 'High Exposure Risk', desc: 'Rapid disorientation; often walks in one direction until hitting a barrier.', risks: ['Hypothermia, dehydration, falls into ditches/water', 'Traffic collisions', 'May not respond when called'], chars: ['Check routes to former homes/workplaces', 'Search linear features (hedgerows, streams)', 'Re-search home and outbuildings'] },
+  { title: 'Despondent / Suicide Risk', tag: 'Critical Life Risk', desc: 'Acute distress or suicidal intent; may actively avoid detection.', risks: ['Immediate self-harm/fatal risk', 'Phones off or vehicles used', 'Access to water, bridges, or seclusion'], chars: ['Prioritise water, woodland, elevated sites', 'Check ANPR, financial, and digital leads', 'Engage mental health/crisis teams'] },
+  { title: 'Mental Illness', tag: 'Unpredictable Behaviour', desc: 'Psychosis, mania, or severe anxiety may impair judgment and trust.', risks: ['Missed medication', 'Exploitation or confrontation', 'Hiding from police'], chars: ['Check public buildings, hospitals, hubs', 'Use calm, low-stimulus approach', 'Verify community care contacts'] },
+  { title: 'Child (1 to 16)', tag: 'Safeguarding Priority', desc: 'Behaviours differ sharply between young children and teenagers.', risks: ['CSE / CCE / county lines', 'Water/road accidents', 'Exposure'], chars: ['Younger: immediate home/garden/water check', 'Older: associates, transit, online leads', 'Coordinate with social care'] },
+  { title: 'Learning Disability', tag: 'Vulnerability / Exploitation', desc: 'Reduced navigation or risk awareness under stress.', risks: ['Exploitation or deception', 'Road/weather hazards', 'Difficulty giving address'], chars: ['Check familiar routines, cafes, bus stops', 'Use plain, calm communication', 'Verify carer guidance'] },
+  { title: 'Autism / Neurodivergence', tag: 'Sensory / Water Attraction', desc: 'Sensory overload and strong affinity for specific environments.', risks: ['Attraction to water', 'Non-response to name', 'Distress in crowds'], chars: ['Check water, quiet areas, special interests', 'Avoid sirens/strobes on approach', 'Ask carers for calming cues'] }
 ];
-
 const vulnContainer = $('vuln-container');
 vulnerabilities.forEach(v => {
   const card = add(vulnContainer, 'div', '', 'card vuln-card');
@@ -713,48 +856,39 @@ vulnerabilities.forEach(v => {
   add(card, 'h3', v.title);
   add(card, 'p', v.desc);
   add(card, 'strong', 'Key Risks:');
-  const ru = add(card, 'ul', '');
-  v.risks.forEach(r => add(ru, 'li', r));
-  add(card, 'strong', 'Search & Approach Characteristics:');
-  const cu = add(card, 'ul', '');
-  v.chars.forEach(c => add(cu, 'li', c));
+  const ru = add(card, 'ul', ''); v.risks.forEach(r => add(ru, 'li', r));
+  add(card, 'strong', 'Search & Approach:');
+  const cu = add(card, 'ul', ''); v.chars.forEach(c => add(cu, 'li', c));
 });
 
-/* --- TAB 3: RISK GENERATOR --- */
+/* --- RISK GENERATOR --- */
 const highFactors = [
-  { id: 'rf_suicide', label: 'Immediate suicide / self-harm threat', note: 'Explicit intent, note, previous serious attempts, or access to means.' },
-  { id: 'rf_child_young', label: 'Very young child / unable to care for self', note: 'Age under 10 or unable to protect themselves from immediate harm.' },
-  { id: 'rf_dementia', label: 'Dementia / severe confusion / disorientation', note: 'Unlikely to navigate home or seek assistance safely.' },
-  { id: 'rf_meds', label: 'Life-critical medication missing', note: 'Insulin, heart medication, epilepsy, or acute psychiatric meds.' },
-  { id: 'rf_weather', label: 'Severe weather / inadequate clothing', note: 'Extreme cold, heat, flooding, or darkness with vulnerable profile.' },
-  { id: 'rf_thirdparty', label: 'Credible threat of harm from a third party', note: 'Abduction suspicion, domestic abuse, or serious crime involvement.' }
+  { id: 'rf_suicide', label: 'Immediate suicide / self-harm threat', note: 'Explicit intent, note, or access to means.' },
+  { id: 'rf_child_young', label: 'Very young child / unable to care for self', note: 'Age under 10 or unable to protect self.' },
+  { id: 'rf_dementia', label: 'Dementia / severe disorientation', note: 'Unlikely to navigate home safely.' },
+  { id: 'rf_meds', label: 'Life-critical medication missing', note: 'Insulin, cardiac, epilepsy, or acute meds.' },
+  { id: 'rf_weather', label: 'Severe weather / inadequate clothing', note: 'Cold, heat, flooding, or darkness.' },
+  { id: 'rf_thirdparty', label: 'Credible threat from a third party', note: 'Abduction, domestic abuse, or serious crime.' }
 ];
-
 const modFactors = [
-  { id: 'rf_character', label: 'Behaviour strongly out of character', note: 'No prior missing episodes or unexplained departure.' },
-  { id: 'rf_mental', label: 'Mental health condition / acute distress', note: 'Diagnosis or recent deterioration in mental wellbeing.' },
-  { id: 'rf_exploit', label: 'Exploitation / trafficking / CCE / CSE concerns', note: 'Indicators of grooming, county lines, or coercion.' },
+  { id: 'rf_character', label: 'Behaviour strongly out of character', note: 'No prior missing episodes.' },
+  { id: 'rf_mental', label: 'Mental health condition / distress', note: 'Recent deterioration.' },
+  { id: 'rf_exploit', label: 'Exploitation / CCE / CSE concerns', note: 'Grooming, county lines, coercion.' },
   { id: 'rf_substance', label: 'Alcohol or substance misuse', note: 'Impaired judgement or overdose risk.' },
-  { id: 'rf_repeat', label: 'Escalating repeat missing episodes', note: 'Frequency or duration of absences is increasing.' },
-  { id: 'rf_nofunds', label: 'No phone, money, or known destination', note: 'Unable to contact help or obtain shelter/food.' }
+  { id: 'rf_repeat', label: 'Escalating repeat missing episodes', note: 'Increasing frequency or duration.' },
+  { id: 'rf_nofunds', label: 'No phone, money, or destination', note: 'Limited means to get help.' }
 ];
-
 function renderRiskChecks(list, containerId, group) {
   const wrap = $(containerId);
   list.forEach(f => {
     const lbl = document.createElement('label');
     lbl.className = 'risk-item';
     const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.id = f.id;
-    cb.dataset.group = group;
+    cb.type = 'checkbox'; cb.id = f.id; cb.dataset.group = group;
     const textDiv = document.createElement('div');
     textDiv.className = 'risk-item-text';
-    add(textDiv, 'strong', f.label);
-    add(textDiv, 'span', f.note);
-    lbl.appendChild(cb);
-    lbl.appendChild(textDiv);
-    wrap.appendChild(lbl);
+    add(textDiv, 'strong', f.label); add(textDiv, 'span', f.note);
+    lbl.appendChild(cb); lbl.appendChild(textDiv); wrap.appendChild(lbl);
   });
 }
 renderRiskChecks(highFactors, 'risk-high-list', 'high');
@@ -763,82 +897,44 @@ renderRiskChecks(modFactors, 'risk-mod-list', 'mod');
 $('calc-risk').onclick = () => {
   const highChecked = [...document.querySelectorAll('input[data-group="high"]:checked')];
   const modChecked = [...document.querySelectorAll('input[data-group="mod"]:checked')];
-  const out = $('risk-output');
-  out.textContent = '';
-
-  let level = 'low', title = 'LOW RISK (Indicative)', desc = 'No apparent immediate threat to life or severe harm based on selected factors. Continue proportionate enquiries and review if circumstances change.', actionsList = [
-    'Record enquiries and agree a review time with the informant.',
-    'Check home address, known associates, and routine locations.',
-    'Escalate immediately if new vulnerability information emerges.'
-  ];
-
+  const out = $('risk-output'); out.textContent = '';
+  let level = 'low', title = 'LOW RISK (Indicative)', desc = 'No apparent immediate threat to life or severe harm.', actionsList = ['Record enquiries and agree a review time.', 'Check home and known associates.'];
   if (highChecked.length > 0 || modChecked.length >= 4) {
-    level = 'high';
-    title = 'HIGH RISK (Indicative)';
-    desc = 'Risk of serious harm to the subject or the public is very likely. Requires immediate, proactive policing response.';
-    actionsList = [
-      'Immediate supervisor notification and consideration of a Critical Incident.',
-      'Deploy dedicated search resources, PolSA advice, and urgent house-to-house/CCTV enquiries.',
-      'Consider ANPR, financial, and urgent phone data (RIPA/exigent) requests under force policy.',
-      'Notify relevant partner agencies (health, social care, safeguarding) without delay.'
-    ];
+    level = 'high'; title = 'HIGH RISK (Indicative)'; desc = 'Serious harm is very likely; immediate proactive response required.';
+    actionsList = ['Notify supervisor immediately.', 'Consider PolSA search, CCTV, ANPR, and urgent partner alerts.'];
   } else if (modChecked.length >= 1) {
-    level = 'medium';
-    title = 'MEDIUM RISK (Indicative)';
-    desc = 'Risk of harm is likely to be significant but not necessarily immediate life-threatening. Active and measured response required.';
-    actionsList = [
-      'Assign an investigator and set regular supervisor review times.',
-      'Conduct thorough enquiries with family, friends, hospitals, and transport hubs.',
-      'Consider media/appeal options if proportional and approved.',
-      'Complete a safeguarding referral if exploitation or repeat patterns are present.'
-    ];
+    level = 'medium'; title = 'MEDIUM RISK (Indicative)'; desc = 'Significant harm possible; active and measured response required.';
+    actionsList = ['Assign investigator and set review times.', 'Check hospitals, transit, and safeguarding referrals.'];
   }
-
   const box = add(out, 'div', '', `risk-result ${level}`);
   add(box, 'h3', title);
-  add(box, 'p', `${desc} (High-risk triggers: ${highChecked.length} | Contextual factors: ${modChecked.length})`);
-  add(box, 'strong', 'Suggested Initial Actions:');
-  const ul = add(box, 'ul', '');
-  actionsList.forEach(a => add(ul, 'li', a));
+  add(box, 'p', `${desc} (High: ${highChecked.length} | Contextual: ${modChecked.length})`);
+  const ul = add(box, 'ul', ''); actionsList.forEach(a => add(ul, 'li', a));
 };
-
 $('reset-risk').onclick = () => {
   document.querySelectorAll('#tab-risk input[type="checkbox"]').forEach(cb => cb.checked = false);
   $('risk-output').textContent = '';
 };
 
-/* --- TAB 4: PREVENTION INTERVIEW --- */
+/* --- PREVENTION INTERVIEW --- */
 const interviewSections = [
-  {
-    title: '1. Immediate Wellbeing & Safety',
-    questions: [
-      { id: 'q1', prompt: 'How are you feeling right now? Are you safe, injured, or in need of medical help?', hint: 'Assess immediate physical/mental health needs before continuing.' },
-      { id: 'q2', prompt: 'Did anything happen while you were away that frightened you, hurt you, or made you feel unsafe?', hint: 'Listen for indicators of assault, coercion, or exploitation.' }
-    ]
-  },
-  {
-    title: '2. Push & Pull Factors',
-    questions: [
-      { id: 'q3', prompt: 'What was happening just before you left that made you want to go?', hint: 'Conflict at home/care, bullying, mental health crisis, debt, etc.' },
-      { id: 'q4', prompt: 'Was there someone or somewhere you were specifically going to?', hint: 'Identify pull factors such as associates, partners, or online contacts.' }
-    ]
-  },
-  {
-    title: '3. Locations, Travel & Associates',
-    questions: [
-      { id: 'q5', prompt: 'Where did you stay or spend your time while you were away, and how did you get there?', hint: 'Note bus/rail routes, addresses, parks, or vehicles used for future searches.' },
-      { id: 'q6', prompt: 'Who were you with during this time? Did anyone offer you money, food, alcohol, drugs, or a place to stay?', hint: 'Screen for CSE / CCE / county lines or grooming.' }
-    ]
-  },
-  {
-    title: '4. Online & Future Prevention',
-    questions: [
-      { id: 'q7', prompt: 'Did you arrange to meet anyone through social media, gaming, or messaging apps?', hint: 'Only ask proportionately and in line with safeguarding policy.' },
-      { id: 'q8', prompt: 'What would help you feel safer or more supported so you do not feel the need to go missing again?', hint: 'Record trusted adults, support services, or agreed safety plan actions.' }
-    ]
-  }
+  { title: '1. Immediate Wellbeing & Safety', questions: [
+    { id: 'q1', prompt: 'How are you feeling right now? Are you safe, injured, or in need of medical help?', hint: 'Assess immediate physical/mental health needs.' },
+    { id: 'q2', prompt: 'Did anything happen while you were away that frightened you, hurt you, or made you feel unsafe?', hint: 'Screen for coercion or exploitation.' }
+  ]},
+  { title: '2. Push & Pull Factors', questions: [
+    { id: 'q3', prompt: 'What was happening just before you left that made you want to go?', hint: 'Conflict, bullying, crisis, debt, etc.' },
+    { id: 'q4', prompt: 'Was there someone or somewhere you were specifically going to?', hint: 'Associates, partners, or online contacts.' }
+  ]},
+  { title: '3. Locations, Travel & Associates', questions: [
+    { id: 'q5', prompt: 'Where did you stay or spend your time while away, and how did you get there?', hint: 'Bus/rail routes, addresses, parks.' },
+    { id: 'q6', prompt: 'Who were you with? Did anyone offer money, food, alcohol, drugs, or shelter?', hint: 'Screen for CSE / CCE / county lines.' }
+  ]},
+  { title: '4. Online & Future Prevention', questions: [
+    { id: 'q7', prompt: 'Did you arrange to meet anyone via social media, gaming, or messaging apps?', hint: 'Follow safeguarding policy.' },
+    { id: 'q8', prompt: 'What would help you feel safer so you do not feel the need to go missing again?', hint: 'Trusted adults, support services, safety plan.' }
+  ]}
 ];
-
 const intContainer = $('interview-container');
 interviewSections.forEach(sec => {
   add(intContainer, 'h3', sec.title);
@@ -846,31 +942,22 @@ interviewSections.forEach(sec => {
     const block = add(intContainer, 'div', '', 'q-block');
     add(block, 'div', q.prompt, 'q-prompt');
     add(block, 'div', q.hint, 'q-hint');
-    const ta = document.createElement('textarea');
-    ta.id = q.id;
-    ta.placeholder = 'Enter notes here (do not enter real names or personal details in prototype)...';
+    const ta = document.createElement('textarea'); ta.id = q.id; ta.placeholder = 'Enter notes here...';
     block.appendChild(ta);
   });
 });
-
 $('copy-interview').onclick = async () => {
   const lines = ['PREVENTION / RETURN HOME INTERVIEW SUMMARY (PROTOTYPE)', ''];
   interviewSections.forEach(sec => {
     lines.push(sec.title.toUpperCase());
-    sec.questions.forEach(q => {
-      const val = $(q.id).value.trim() || '[No response entered]';
-      lines.push(`Q: ${q.prompt}\nA: ${val}\n`);
-    });
+    sec.questions.forEach(q => lines.push(`Q: ${q.prompt}\nA: ${$(q.id).value.trim() || '[No response entered]'}\n`));
   });
   try {
     await navigator.clipboard.writeText(lines.join('\n'));
     $('copy-toast').textContent = 'Copied to clipboard!';
     setTimeout(() => $('copy-toast').textContent = '', 3000);
-  } catch {
-    $('copy-toast').textContent = 'Could not copy automatically.';
-  }
+  } catch { $('copy-toast').textContent = 'Could not copy automatically.'; }
 };
-
 $('clear-interview').onclick = () => {
   document.querySelectorAll('#interview-container textarea').forEach(ta => ta.value = '');
   $('copy-toast').textContent = '';
