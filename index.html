@@ -1980,6 +1980,7 @@ renderHouseChecklist();
     reviewBox.style.display = isRev ? 'block' : 'none';
     if (isRev) renderReview();
 
+    pills.style.display = isRev ? 'flex' : 'none';
     pills.textContent = '';
     qs.forEach((q, i) => {
       const pill = document.createElement('button');
@@ -1998,7 +1999,7 @@ renderHouseChecklist();
 
     stepLbl.textContent = isRev ? 'Review Page' : ('Question ' + (current + 1) + ' of ' + qs.length);
     backBtn.disabled = current === 0;
-    reviewBtn.style.display = isRev ? 'none' : 'inline-flex';
+    reviewBtn.style.display = 'none';
     nextBtn.textContent = isRev ? 'Finalise & Show Map / Plan' : (current === qs.length - 1 ? 'Go to Review Page' : 'Next');
     stage.scrollTop = 0;
   }
