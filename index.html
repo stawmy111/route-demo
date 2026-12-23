@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Missing Person Search Planner (prototype)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;font:16px system-ui,sans-serif;background:#fff;color:#111}
+main{padding:12px 16px;max-width:700px;margin:auto}
+h1{font-size:20px}h2{font-size:17px}
+.warn{background:#fff3cd;padding:8px;border-radius:6px}
+label{display:block;margin:10px 0}
+select,input{display:block;width:100%;box-sizing:border-box;padding:9px;font-size:16px;margin-top:4px}
+button{padding:12px 16px;font-size:16px}
+#map{height:60vh;background:#eee}
+li{margin:5px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Missing Person Search Planner</h1>
+<p class="warn"><b>Prototype only. Not for live cases.</b> Do not enter real details. Answers are not saved, but the map area is sent to public map servers.</p>
+
+<label>Category
+<select id="cat">
+<option value="child">Child (1 to 16)</option>
+<option value="dementia">Dementia</option>
+<option value="despondent">Despondent / suicide risk</option>
+<option value="psych">Mental illness</option>
+<option value="learning">Learning disability</option>
+<option value="adult">Adult, lone walker</option>
+</select></label>
+<label>Age<input id="age" type="number" min="1" max="110" inputmode="numeric"></label>
+<label>Sex<select id="sex"><option value="m">Male</option><option value="f">Female</option></select></label>
+<label>Setting last seen<select id="land"><option value="urban">Town or city</option><option value="rural">Farmland or countryside</option></select></label>
+<label>Hours missing<input id="hours" type="number" min="0" step="0.5" inputmode="decimal"></label>
+<label>Access to a car?<select id="car"><option>Unknown</option><option>Yes</option><option>No</option></select></label>
+<label>Access to money or bank card?<select id="money"><option>Unknown</option><option>Yes</option><option>No</option></select></label>
+<label>Bus pass or public transport use?<select id="bus"><option>Unknown</option><option>Yes</option><option>No</option></select></label>
+<label>Has a phone with them?<select id="phone"><option>Unknown</option><option>Yes</option><option>No</option></select></label>
+<label>Needs medication?<select id="meds"><option>Unknown</option><option>Yes</option><option>No</option></select></label>
+
+<h2>Where were they last seen?</h2>
+<p>Tap the map, or type coordinates.</p>
+<div id="map"></div>
+<label>Latitude<input id="lat" inputmode="decimal" value=""></label>
+<label>Longitude (west is negative)<input id="lon" value=""></label>
+<button id="go">Create search map</button>
+<div id="out" aria-live="polite"></div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// Distances in km from last known point. UK Missing Person Behaviour Study 2011: [percentile, km]
+function rings(cat,land,sex){
+  if(cat==='child') return land==='rural'?[[40,.5],[60,.7],[80,2]]:[[50,1.1],[80,5],[90,9.2]];
+  if(cat==='dementia') return land==='rural'?[[50,1.2],[70,3],[90,8.8]]:[[50,1.7],[70,4],[90,8.7]];
+  if(cat==='despondent') return [[50,1],[70,2.5],[90,15]];
+  if(cat==='psych') return [[50,1],[70,3.7],[90,12]];
+  if(cat==='learning') return [[40,.76],[60,2.6],[80,10]];
+  return sex==='f'?[[25,1],[50,1.1],[75,3]]:[[50,3],[80,6.1],[90,9.5]];
+}
+// Place types to look for, listed in search order
+const order={child:['building','travel','open'],dementia:['travel','building','linear','open'],
+ despondent:['building','water','travel','trees'],psych:['building','travel','open','trees'],
+ learning:['building','trees','travel','water'],adult:['open','travel','building']};
+const kinds={
+ building:{name:'Buildings open to the public',q:['["amenity"~"^(pub|cafe|fast_food|library|place_of_worship|hospital|community_centre|shelter)$"]','["shop"~"^(supermarket|convenience)$"]']},
+ travel:{name:'Transport points and paths',q:['["highway"="bus_stop"]','["railway"="station"]','["highway"~"^(path|footway)$"]["name"]']},
+ water:{name:'Water',q:['["natural"="water"]','["waterway"~"^(river|canal)$"]']},
+ trees:{name:'Woodland',q:['["natural"="wood"]','["landuse"="forest"]']},
+ open:{name:'Parks and open ground',q:['["leisure"~"^(park|common|recreation_ground)$"]','["landuse"~"^(meadow|cemetery)$"]']},
+ linear:{name:'Linear features',q:['["waterway"~"^(ditch|stream)$"]','["barrier"="hedge"]']}
+};
+let map,marker,layer;
+function place(lat,lon){
+  $('lat').value=lat.toFixed(5);$('lon').value=lon.toFixed(5);
+  if(marker) marker.remove();
+  marker=L.circleMarker([lat,lon],{radius:8,color:'#c00',fillOpacity:1}).addTo(map);
+}
+if(window.L){
+  map=L.map('map').setView([51.4545,-2.5879],13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  map.on('click',e=>place(e.latlng.lat,e.latlng.lng));
+}else $('map').textContent='The map could not load. Try another browser or network.';
+
+function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.appendChild(e);return e;}
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)*r/2),y=(c-a)*r;return Math.hypot(x,y)*6371;};
+
+function actions(){
+  const a=[];
+  if($('car').value!=='No') a.push('Check for vehicles they can use and request ANPR checks. The distance rings are unreliable if they drove.');
+  if($('money').value!=='No') a.push('Request bank and card activity through the proper authority.');
+  if($('bus').value!=='No') a.push('Check bus and rail operators and CCTV. Public transport can take them well beyond the rings.');
+  if($('phone').value!=='No') a.push('Call the phone and consider a phone data request under force policy.');
+  if($('meds').value!=='No') a.push('Confirm what medication is needed and get medical advice on the risk.');
+  a.push('Search the home address, outbuildings and garden again.','Check previous missing episodes, favourite places, friends and family.','Check hospitals and custody.');
+  return a;
+}
+
+$('go').onclick=async()=>{
+  const out=$('out'),lat=parseFloat($('lat').value),lon=parseFloat($('lon').value);
+  out.textContent='';
+  if(!isFinite(lat)||!isFinite(lon)){out.textContent='Tap the map or type coordinates first.';return;}
+  const cat=$('cat').value,age=+$('age').value,h=$('hours').value;
+  const r=rings(cat,$('land').value,$('sex').value);
+  if(age && cat==='child' && age>16) add(out,'p','Age is over 16. Choose an adult category.').className='warn';
+  if(age && cat!=='child' && age<17) add(out,'p','Age is 16 or under. Treat as a child and check the child category.').className='warn';
+  add(out,'h2','Distance from last seen point');
+  const ul=add(out,'ul','');
+  r.forEach(([p,d])=>add(ul,'li',p+'% of past cases were found within '+d+' km'));
+  add(out,'p','Based on past cases. Some people are found further away.'+(h?' Hours missing: '+h+'. The rings do not change with time.':''));
+  add(out,'h2','Actions to consider');
+  const al=add(out,'ul','');actions().forEach(t=>add(al,'li',t));
+  add(out,'h2','Places to check');
+  const status=add(out,'p','Searching the map...');
+  if(map){
+    place(lat,lon);layer.clearLayers();
+    const cols=['#0a7d28','#d97b00','#c00'];
+    const circles=r.map(([p,d],i)=>L.circle([lat,lon],{radius:d*1000,color:cols[i],fill:false}).bindTooltip(p+'%').addTo(layer));
+    map.fitBounds(circles[1].getBounds());
+  }
+  const radius=Math.round(Math.min(r[1][1],2)*1000);
+  const parts=order[cat].flatMap(k=>kinds[k].q.map(q=>'nwr'+q+'(around:'+radius+','+lat+','+lon+');')).join('');
+  $('go').disabled=true;
+  try{
+    const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:'[out:json][timeout:25];('+parts+');out center 2000;'})});
+    if(!res.ok) throw new Error();
+    const els=(await res.json()).elements;
+    status.textContent='Nearest places within '+radius/1000+' km. These are suggestions from map data, not predictions for this person.';
+    order[cat].forEach(k=>{
+      const found=els.filter(e=>kinds[k].q.some(q=>[...q.matchAll(/\["(\w+)"(?:(=|~)"([^"]*)")?\]/g)].every(([,key,op,val])=>{
+          const v=(e.tags||{})[key]; return v!==undefined&&(!op||(op==='='?v===val:new RegExp(val).test(v)));})))
+        .map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;return{la,lo,n:e.tags.name||'Unnamed',d:km(lat,lon,la,lo)};})
+        .sort((a,b)=>a.d-b.d);
+      const seen=new Set();
+      const top=found.filter(f=>{const key=f.n==='Unnamed'?f.la+','+f.lo:f.n;return !seen.has(key)&&seen.add(key);}).slice(0,6);
+      if(!top.length) return;
+      add(out,'h2',kinds[k].name);
+      const l=add(out,'ul','');
+      top.forEach(f=>{
+        const li=add(l,'li','');
+        const a=add(li,'a',f.n+', '+f.d.toFixed(2)+' km');
+        a.href='https://maps.apple.com/?q='+f.la+','+f.lo;
+        if(map) L.circleMarker([f.la,f.lo],{radius:5}).bindTooltip(f.n).addTo(layer);
+      });
+    });
+  }catch(e){status.textContent='Place search failed. The distance rings still apply. Try again in a minute.';}
+  $('go').disabled=false;
+};
+</script>
+</body>
+</html>
