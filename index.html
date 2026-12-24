@@ -716,7 +716,6 @@ body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; co
               <option value="add">ADD / ADHD</option>
               <option value="learning">Learning Disability</option>
               <option value="autism">Autism / Neurodivergence</option>
-              <option value="water">People Missing in Water</option>
               <option value="adult">Adult, Lone Walker</option>
             </select>
           </div>
@@ -1026,6 +1025,8 @@ const order = {
 const kinds = {
   building: { name: 'Buildings open to the public & hubs', q: ['["amenity"~"^(pub|cafe|fast_food|library|place_of_worship|hospital|community_centre|shelter|pharmacy|social_facility)$"]', '["shop"~"^(supermarket|convenience)$"]', '["amenity"="parking"]["parking"="multi-storey"]'] },
   travel: { name: 'Transport points, bridges & paths', q: ['["highway"="bus_stop"]', '["railway"="station"]', '["highway"~"^(path|footway)$"]["name"]', '["bridge"="yes"]["highway"]'] },
+  elevated: { name: 'Cliffs, bridges & elevated sites', q: ['["natural"="cliff"]', '["amenity"="parking"]["parking"="multi-storey"]', '["bridge"="yes"]["highway"]'] },
+  rail: { name: 'Railway tracks & stations', q: ['["railway"="rail"]', '["railway"="station"]', '["railway"="level_crossing"]'] },
   water: { name: 'Water hazards (ponds, rivers, canals, pools)', q: ['["natural"="water"]', '["waterway"~"^(river|canal|drain|ditch|stream)$"]', '["leisure"="swimming_pool"]'] },
   trees: { name: 'Woodland, forestry & scrub', q: ['["natural"~"^(wood|scrub)$"]', '["landuse"="forest"]'] },
   open: { name: 'Parks, cemeteries & open ground', q: ['["leisure"~"^(park|common|recreation_ground|playground)$"]', '["landuse"~"^(meadow|cemetery)$"]'] },
@@ -1647,7 +1648,23 @@ $('go').onclick = async () => {
   }
 
   const radius = Math.round(Math.min(r[1][1], 1.5) * 1000);
-  const parts = order[cat].flatMap(k => kinds[k].q.map(q => `nwr${q}(around:${radius},${lat},${lon});`)).join('');
+  function getSearchOrder(catVal, sexVal, ageVal) {
+    if (catVal === 'despondent') {
+      // Grampian Study (Gibb & Woolnough, 2007) gender/age spatial & method patterns:
+      // Females: rural/water sources, elevated/cliffs, railway corridors, woodland.
+      // Males: woodland/secluded areas, elevated/bridges, rail tracks, water.
+      if (sexVal === 'f') {
+        return ['water', 'elevated', 'rail', 'trees', 'building', 'travel'];
+      }
+      if (ageVal && ageVal <= 25) {
+        return ['trees', 'elevated', 'rail', 'water', 'building', 'travel'];
+      }
+      return ['trees', 'water', 'elevated', 'rail', 'building', 'travel'];
+    }
+    return order[catVal] || order.adult;
+  }
+  const activeOrder = getSearchOrder(cat, $('sex').value, age);
+  const parts = activeOrder.flatMap(k => kinds[k].q.map(q => `nwr${q}(around:${radius},${lat},${lon});`)).join('');
   const query = `[out:json][timeout:25];(${parts});out center 800;rel["type"="route"]["route"="bus"](around:${Math.min(radius, 1000)},${lat},${lon});out tags;`;
   const cacheKey = `${cat}|${radius}|${lat.toFixed(3)}|${lon.toFixed(3)}`;
 
@@ -1694,10 +1711,12 @@ $('go').onclick = async () => {
       water: 'High-consequence hazard; prioritised for despondent/suicidal individuals, young children, or sensory-seeking neurodivergent people.',
       trees: 'Concealment, wind break, and privacy; relevant where someone wants to avoid detection or follow quiet tracks.',
       open: 'Direct sightlines and cut-through routes; common for lone walkers, dog-walkers, or disorientated movement.',
-      linear: 'Edges (streams, ditches, hedges, walls) channel people who lose spatial bearings and tend to follow barriers.'
+      linear: 'Edges (streams, ditches, hedges, walls) channel people who lose spatial bearings and tend to follow barriers.',
+      elevated: 'Cliffs, bridges, and multi-storey car parks are prioritised for suicide/despondent cases based on Grampian (2007) risk patterns.',
+      rail: 'Railway corridors, stations, and crossings are prioritised based on Grampian (2007) gender and age-group patterns for despondent missing persons.'
     };
 
-    order[cat].forEach(k => {
+    activeOrder.forEach(k => {
       const found = els.filter(e => e.type !== 'relation' && kinds[k].q.some(q => [...q.matchAll(/\["(\w+)"(?:(=|~)"([^"]*)")?\]/g)].every(([, key, op, val]) => {
         const v = (e.tags || {})[key];
         return v !== undefined && (!op || (op === '=' ? v === val : new RegExp(val).test(v)));
@@ -2634,229 +2653,124 @@ renderHouseChecklist();
   });
 })();
 
-/* 2. Interactive Vulnerabilities Guide: TITLE-ONLY cards matching Search Planner categories */
+/* 2. Interactive Vulnerabilities Guide: Study-focused profiles (Gibb & Woolnough, 2007) */
 (function initInteractiveVulnerabilities() {
   const profiles = [
     {
       id: 'child',
       title: 'Missing Children (1–16, incl. care/foster)',
-      tag: 'Safeguarding Priority',
-      summary: 'Grampian (2007) breaks missing children into distinct age groups—with strong differences by sex, transport, and care status.',
-      stats: ['31% traced walking in street/park', '27% return home | 21% relative | 19% friend'],
-      behaviour: [
-        'Younger children (1–4) often hide in enclosed spaces near home or wander short distances.',
-        'Females are more often traced at friends’ homes (taking longer due to multiple address checks).',
-        'Males are more often traced hanging about streets/parks (often found faster by patrols).',
-        'Children in new foster/children’s homes frequently try to travel back to their previous area.'
+      tag: 'Grampian Study (2007) Profile',
+      overview: 'The Grampian study divides missing children into distinct developmental stages rather than treating them as a single group. Behaviour, emotional triggers, and vulnerability shift sharply between early childhood, primary school age, and adolescence.',
+      findings: [
+        'Early years (1–4): Little to no awareness of danger; departures are typically accidental wandering, hiding during play, or exploring nearby spaces.',
+        'Primary school age (5–11): Children are learning new areas and forming peer groups outside the family. In the study sample, 79% were female and 21% male, with 69% leaving on foot.',
+        'Early teens (12–13): Mental health conditions such as depression, ADHD, and self-harm begin to emerge. In the sample, 80% were female and 20% male, and 90% went missing on foot.',
+        'Older teens (14–16): Greater independence and emerging adult stressors. The gender split balances out (58% female, 42% male in 16–17), with 25% using public transport.',
+        'Care and foster placements: Children moved into new children’s or foster homes away from their previous community frequently experience strong attachment pull back toward their former home area.'
       ],
-      locations: [
-        'Inside home (under beds, cupboards), gardens, and nearby play areas for younger children.',
-        'Friends’ homes, relatives’ addresses, and previous neighbourhoods for older children.',
-        'Shops, leisure/community centres, fast-food strips, streets, and public parks.'
-      ],
-      response: [
-        'Immediately check home, garden, and nearby water hazards for younger children.',
-        'Check school class lists, friends’ addresses, and previous care/home locations.',
-        'Screen older children for CSE / CCE / county lines and mental health concerns.'
-      ]
+      stats: ['31% traced walking in street/park', '27% returned home | 21% relative | 19% friend', 'ADHD linked to travelling further afield']
     },
     {
       id: 'dementia',
       title: "Dementia / Alzheimer's",
-      tag: 'High Exposure Risk',
-      summary: 'Rapid disorientation; often walks in one direction until stopped by a barrier or linear feature.',
-      stats: ['Commonly found on foot near LKP', 'High hypothermia & fall risk'],
-      behaviour: [
-        'Long-term memory often outlasts short-term recall, drawing them toward former homes or workplaces.',
-        'Unlikely to call out for help or respond when their name is shouted.',
-        'Often follows continuous edges (hedges, streams, walls, paths) rather than crossing open ground.'
+      tag: 'Grampian Study (2007) Profile',
+      overview: 'Dementia involves progressive impairment of short-term memory, spatial orientation, judgement, and problem-solving. While recent memories fade rapidly, long-term procedural memory often remains intact—shaping how and why the person moves.',
+      findings: [
+        'Disorientation can happen suddenly even in familiar surroundings, often causing the person to continue walking in a single direction until physically impeded by a barrier or obstacle.',
+        'Older memories of former homes, childhood neighbourhoods, or past workplaces can feel more real than the present, creating a strong goal-driven urge to “go home.”',
+        'Judgement of weather, traffic, and physical danger is severely reduced. People with dementia frequently leave without appropriate footwear or coats.',
+        'They are unlikely to call out for help or respond verbally even when close to others, increasing the risk of exposure, falls, and dehydration.',
+        'Research cited alongside Grampian (2007) notes that males with dementia tend to travel further on foot than females, and those with milder symptoms show more goal-driven movement.'
       ],
-      locations: [
-        'Routes leading toward former homes, old workplaces, or familiar neighbourhoods.',
-        'Linear features: hedgerows, ditches, streams, walls, and footpaths.',
-        'Re-searched home, gardens, sheds, garages, and neighbouring outbuildings.'
-      ],
-      response: [
-        'Check routes to former addresses immediately alongside immediate home/garden re-search.',
-        'Deploy search teams along linear features and check water/ditches early.',
-        'Use the Dementia Home Address pedestrian route estimator on the Search Planner tab.'
-      ]
+      stats: ['High exposure & disorientation vulnerability', 'Long-term memory often outlasts short-term recall', 'Unlikely to respond when called']
     },
     {
       id: 'despondent',
       title: 'Suicide / Despondent',
-      tag: 'Critical Life Risk',
-      summary: 'Acute distress or suicidal intent. High priority for immediate water, woodland, and elevated-site searches.',
-      stats: ['Adult mental illness link: ~80% of adult missing cases', 'Male/female suicide-missing ratio: ~75% male / 25% female'],
-      behaviour: [
-        'May actively avoid detection and turn phones off to prevent tracking.',
-        'Tell-tale signs include withdrawal, becoming isolated, leaving notes, or talking about suicide.',
-        'May travel to a personally meaningful or isolated site, or stay just out of sight close to the LKP.'
+      tag: 'Grampian Study (2007) Profile',
+      overview: 'Despondent and suicidal individuals experience acute psychological distress, hopelessness, or crisis. The Grampian study highlights that approximately 80% of adults who go missing have an underlying mental health condition at the time.',
+      findings: [
+        'Gender distribution: Consistent with national statistics, suicidal missing-person cases are roughly three times more likely to involve males (~75% male / 25% female).',
+        'Spatial & method patterns: Grampian (2007) noted meaningful gender differences—missing suicidal males more often move toward secluded woodland and use more violent methods, while suicidal females more often move toward rural areas near water, cliffs, or elevated sites.',
+        'On-foot distance difference: When travelling on foot, suicidal females in the study were found around three times further away (6.9 km) than suicidal males (2.4 km), though males travelled further when using a motor vehicle (50 km vs 44 km).',
+        'Warning signs documented in the study include becoming withdrawn or isolated, talking about suicide, sudden mood shifts, giving away items, or leaving notes.',
+        'Unlike other missing groups who may seek help once lost, despondent individuals may actively conceal themselves or switch off mobile phones to avoid being found.'
       ],
-      locations: [
-        'Rivers, canals, reservoirs, coastal edges, and drainage features.',
-        'Woodland, scrub, and quiet rural tracks with low footfall.',
-        'Bridges, cliffs, multi-storey car parks, and railway corridors.'
-      ],
-      response: [
-        'Prioritise water, woodland, and elevated sites immediately.',
-        'Pursue ANPR, vehicle checks, phone data, and bank/card activity under proper authority.',
-        'Engage mental health crisis teams and notify a supervisor immediately.'
-      ]
+      stats: ['~80% of missing adults have a mental illness', '~75% male / ~25% female ratio', 'On foot: F 6.9 km vs M 2.4 km']
     },
     {
       id: 'psych',
       title: 'Psychosis / Schizophrenia',
-      tag: 'Unpredictable Behaviour',
-      summary: 'Persecutory beliefs, hallucinations, or disorganised thought may cause hiding from police or erratic travel.',
-      stats: ['Core Grampian (2007) chapter', 'High risk if medication missed'],
-      behaviour: [
-        'May misinterpret sirens, uniforms, or loud shouting as a threat and actively hide.',
-        'Judgment of weather, traffic, and personal safety can be severely impaired.',
-        'Can become anchored to places linked to past hospital admissions or perceived sanctuary.'
+      tag: 'Grampian Study (2007) Profile',
+      overview: 'Psychosis and schizophrenia affect perception, belief formation, and emotional processing. Hallucinations or persecutory beliefs can fundamentally alter how a missing person interprets their surroundings and other people.',
+      findings: [
+        'Individuals may experience overwhelming paranoia or fear of authority, causing them to view uniforms, shouting, or lights as a direct threat rather than help.',
+        'Disorganised thinking can make it difficult to plan basic survival needs such as warmth, hydration, medication, or safe travel.',
+        'Non-compliance with or sudden loss of prescribed medication is a major factor in symptom escalation and unpredictable behaviour.',
+        'Perception of reality—including traffic speed, weather severity, and personal danger—may be significantly impaired during an acute episode.'
       ],
-      locations: [
-        '24-hour hubs, railway/bus stations, hospitals, and places of worship.',
-        'Back alleys, derelict buildings, and dense park edges.',
-        'Previous crisis care or admission neighbourhoods.'
-      ],
-      response: [
-        'Use a calm, low-stimulus approach; avoid sirens/strobes where safe.',
-        'Check hospitals, community care contacts, and public buildings open late.',
-        'Verify missed medication and seek medical advice on risk.'
-      ]
+      stats: ['Core Grampian (2007) chapter', 'Medication disruption sharply elevates risk', 'High vulnerability to misinterpreting help']
     },
     {
       id: 'bipolar',
       title: 'Bipolar Disorder (Manic / Depressive)',
-      tag: 'Swinging Risk Profile',
-      summary: 'Behaviour depends strongly on phase: manic episodes drive impulsive travel and spending; depressive phases mirror suicide risk.',
-      stats: ['Core Grampian (2007) chapter', 'Phase-dependent travel distance'],
-      behaviour: [
-        'Manic phase: high energy, impulsive travel, reduced sleep, risk-taking, and unusual spending.',
-        'Depressive phase: withdrawal, isolation, hopelessness, and elevated self-harm risk.',
-        'May travel significantly further during manic episodes using public transport or vehicles.'
+      tag: 'Grampian Study (2007) Profile',
+      overview: 'Bipolar disorder involves extreme shifts in mood, energy, and decision-making. The Grampian study emphasises that behaviour while missing depends heavily on which phase the individual is experiencing.',
+      findings: [
+        'Manic phase: Characterised by high energy, reduced need for sleep, rapid thoughts, impulsive travel, risk-taking, and unusual or excessive spending.',
+        'Depressive phase: Characterised by severe withdrawal, hopelessness, low energy, isolation, and elevated self-harm or suicide risk.',
+        'Travel patterns shift dramatically between phases—manic episodes are associated with longer, spontaneous journeys and greater use of public transport or vehicles.'
       ],
-      locations: [
-        'Transport hubs, town centres, pubs, hotels, and nightlife areas (manic phase).',
-        'Secluded parks, water, woodland, or familiar quiet spots (depressive phase).',
-        'Addresses linked to recent bank/card transactions.'
-      ],
-      response: [
-        'Establish which phase the person was in immediately before going missing.',
-        'Request authorised bank/card checks and transit CCTV.',
-        'Engage family/CPN to confirm recent medication compliance.'
-      ]
+      stats: ['Core Grampian (2007) chapter', 'Phase determines travel & risk profile', 'Impulsive spending common in mania']
     },
     {
       id: 'add',
       title: 'ADD / ADHD',
-      tag: 'Extended Travel Pattern',
-      summary: 'Grampian (2007) notes that individuals with ADHD tend to travel further afield and act impulsively.',
-      stats: ['Core Grampian (2007) chapter', 'Tends to travel further afield'],
-      behaviour: [
-        'Impulsive decision-making without planning for money, clothing, or return travel.',
-        'Often moves rapidly from one location or activity to another.',
-        'Higher risk of road/environmental accidents due to reduced hazard awareness.'
+      tag: 'Grampian Study (2007) Profile',
+      overview: 'Attention Deficit Hyperactivity Disorder affects impulse control, planning, and sustained attention. In the Grampian study, it is noted as a key factor beginning to appear in early adolescence.',
+      findings: [
+        'Individuals with ADHD tend to act impulsively without planning for money, weather-appropriate clothing, or how they will return home.',
+        'The study specifically observes that those with ADHD tend to travel further afield than peers without the condition.',
+        'High energy and reduced hazard awareness can increase the risk of road or environmental accidents while away.'
       ],
-      locations: [
-        'Public transport hubs, bus routes, and train stations.',
-        'Town centres, arcades, skateparks, fast-food outlets, and open recreation grounds.',
-        'Friends’ or associates’ addresses.'
-      ],
-      response: [
-        'Expand search rings and check bus/rail routes early.',
-        'Check known hangouts, associates, and school/college contacts.',
-        'Assess exposure and exploitation risks if funds or phone are missing.'
-      ]
+      stats: ['Core Grampian (2007) chapter', 'Tends to travel further afield', 'Impulsive, unplanned movement']
     },
     {
       id: 'learning',
       title: 'Learning Disability',
-      tag: 'Vulnerability / Exploitation',
-      summary: 'Reduced navigation or risk awareness under stress; strong reliance on routine destinations and trusted carers.',
-      stats: ['Routine-driven travel', 'High exploitation risk'],
-      behaviour: [
-        'Strong habit loops make well-rehearsed destinations more likely than unfamiliar routes.',
-        'When anxious, often seeks out a carer, relative, or neighbour associated with reassurance.',
-        'May struggle to communicate their address or recognise hazards when disorientated.'
+      tag: 'Grampian Study (2007) Profile',
+      overview: 'Learning disabilities affect how a person processes information, navigates unfamiliar environments, communicates needs, and assesses social risk.',
+      findings: [
+        'Strong reliance on established routines: when stressed or disorientated, individuals gravitate toward well-rehearsed daily patterns rather than improvising new routes.',
+        'High vulnerability to exploitation, persuasion, or deception by others, as social risk cues may not be recognised.',
+        'Communication difficulties can prevent the person from explaining who they are, where they live, or whether they need medical assistance.'
       ],
-      locations: [
-        'Routine cafes, shops, schools/day centres, and familiar bus stops.',
-        'Carer, relative, and neighbour addresses.',
-        'Near-LKP parks and canal towpaths off familiar routes.'
-      ],
-      response: [
-        'Check familiar routines, cafes, day centres, and bus stops early.',
-        'Use plain, calm communication when speaking with or approaching them.',
-        'Verify carer guidance on triggers, medical needs, and communication aids.'
-      ]
+      stats: ['Routine-driven behaviour', 'Elevated exploitation vulnerability', 'Stress impairs communication']
     },
     {
       id: 'autism',
       title: 'Autism / Neurodivergence',
-      tag: 'Sensory / Water Attraction',
-      summary: 'Sensory overload can trigger flight into quiet enclosures, while moving/reflective water poses a severe attraction risk.',
-      stats: ['Water is a leading fatality risk', 'May not respond to name'],
-      behaviour: [
-        'Often drawn to moving or reflective water (ponds, fountains, streams, pools).',
-        'Crowds, sirens, and bright lights can trigger flight into small, quiet spaces.',
-        'May have intense special interests (railways, depots, towers) that override hunger or cold.'
+      tag: 'Grampian Study (2007) Profile',
+      overview: 'Autism involves differences in sensory processing, communication, and focused interests. Stressful environments or disrupted routines can trigger sudden flight responses.',
+      findings: [
+        'Sensory overload from crowds, bright lights, loud noises, or unfamiliar voices can cause rapid overwhelm and withdrawal into quiet, enclosed spaces.',
+        'Intense fascination with specific environments—especially moving or reflective water—is a well-documented vulnerability.',
+        'Deep focus on special interests can override awareness of hunger, cold, fatigue, or physical danger.',
+        'The person may not respond when their name is called, particularly if overwhelmed or non-speaking.'
       ],
-      locations: [
-        'Ponds, rivers, canals, drainage ditches, swimming pools, and decorative fountains.',
-        'Quiet corners, under stairs, cupboards, parked cars, and dense park thickets.',
-        'Sites linked to special interests (train stations, bridges, industrial areas).'
-      ],
-      response: [
-        'Search all nearby water hazards first—even shallow ponds and ditches.',
-        'Avoid sirens and strobe lights on approach; ask carers for calming cues.',
-        'Check quiet, enclosed hiding spots inside and around the premises.'
-      ]
-    },
-    {
-      id: 'water',
-      title: 'People Missing in Water',
-      tag: 'High-Consequence Hazard',
-      summary: 'Dedicated Grampian (2007) search guidance covering rapid shoreline checks, water hazards, and multi-agency coordination.',
-      stats: ['Core Grampian (2007) chapter', 'Rapid drowning & hypothermia risk'],
-      behaviour: [
-        'Can involve accidental falls, swimming/misadventure, disorientation, or intentional entry.',
-        'Strong attraction to water also occurs in young children and sensory-seeking autistic individuals.',
-        'Evidence such as discarded clothing, bags, or shoes near banks is a critical indicator.'
-      ],
-      locations: [
-        'Rivers, canals, ponds, reservoirs, drainage ditches, streams, and coastal edges.',
-        'Bridges, locks, slipways, and unfenced embankments.',
-        'Downstream eddies and reed beds along current flow.'
-      ],
-      response: [
-        'Secure the last known point on the bank and preserve any discarded items.',
-        'Coordinate specialist water rescue / PolSA resources immediately.',
-        'Check nearby CCTV covering bridges, towpaths, and access points.'
-      ]
+      stats: ['Sensory overload triggers flight', 'Strong affinity for water hazards', 'May not respond verbally to name']
     },
     {
       id: 'adult',
       title: 'Adult, Lone Walker',
       tag: 'General Adult Profile',
-      summary: 'Unaccompanied adults who go missing while walking, hiking, or travelling independently.',
-      stats: ['Males often found further than females', 'Weather & terrain dependent'],
-      behaviour: [
-        'Follows established footpaths, trails, or direct road corridors.',
-        'May take shelter in public buildings, pubs, or woodland if injured or caught in poor weather.',
-        'Check whether the absence is out of character or linked to hidden stressors.'
+      overview: 'Unaccompanied adults who go missing while walking, hiking, or travelling independently without a known acute mental health crisis.',
+      findings: [
+        'Movement generally follows established footpaths, trails, or direct road corridors based on fitness and familiarity.',
+        'In general UK missing-person data, adult males tend to travel further than females on foot.',
+        'Unexpected delays are frequently linked to injury, fatigue, worsening weather, or hidden personal stressors that were not initially disclosed.'
       ],
-      locations: [
-        'Parks, common land, recreation grounds, and rural walking routes.',
-        'Nearby pubs, cafes, shops, and public shelters.',
-        'Transport links leading from trailheads or LKP.'
-      ],
-      response: [
-        'Confirm planned route, footwear/clothing, and mobile phone status.',
-        'Check local hospitals, accommodation providers, and trailhead vehicles.',
-        'Escalate risk immediately if weather exposure or medical needs apply.'
-      ]
+      stats: ['Weather & terrain dependent', 'Males typically travel further on foot', 'Hidden stressors may be a factor']
     }
   ];
 
@@ -2872,23 +2786,13 @@ renderHouseChecklist();
         <button type="button" class="btn btn-outline" id="vuln-back-btn" style="margin-bottom:12px;">&larr; Back to All Vulnerabilities</button>
         <div><span class="vuln-tag">${p.tag}</span></div>
         <h3 style="margin:6px 0 4px;font-size:21px;color:var(--text);text-transform:none;">${p.title}</h3>
-        <p class="subtitle" style="margin-bottom:10px;">${p.summary}</p>
+        <p class="subtitle" style="margin-bottom:12px;font-size:14.5px;color:var(--text);line-height:1.55;">${p.overview}</p>
         <div class="vuln-stat-strip">
           ${p.stats.map(s => `<span class="vuln-stat-pill">${s}</span>`).join('')}
         </div>
-        <div class="vuln-detail-grid">
-          <div class="vuln-detail-box">
-            <h4>Typical Behaviour</h4>
-            <ul>${p.behaviour.map(x => `<li>${x}</li>`).join('')}</ul>
-          </div>
-          <div class="vuln-detail-box">
-            <h4>Likely Locations to Check</h4>
-            <ul>${p.locations.map(x => `<li>${x}</li>`).join('')}</ul>
-          </div>
-          <div class="vuln-detail-box">
-            <h4>Police Search &amp; Response</h4>
-            <ul>${p.response.map(x => `<li>${x}</li>`).join('')}</ul>
-          </div>
+        <div class="vuln-detail-box" style="margin-top:14px;">
+          <h4>Key Findings from the Study</h4>
+          <ul>${p.findings.map(x => `<li style="margin-bottom:8px;">${x}</li>`).join('')}</ul>
         </div>
         <p class="status-inline" style="margin-top:12px;">Source reference: Gibb, G., &amp; Woolnough, P. (2007), <em>Missing Persons: Understanding, Planning, Responding</em> (Grampian Police).</p>
       </div>
