@@ -649,6 +649,7 @@ body.night-mode .risk-sync-banner {
               <option value="despondent">Despondent / suicide risk</option>
               <option value="psych">Mental illness</option>
               <option value="learning">Learning disability</option>
+              <option value="autism">Autism / Neurodivergence</option>
               <option value="adult">Adult, lone walker</option>
             </select>
           </div>
@@ -893,7 +894,7 @@ function rings(cat, land, sex) {
   if (cat === 'dementia') return land === 'rural' ? [[50, 1.2], [70, 3], [90, 8.8]] : [[50, 1.7], [70, 4], [90, 8.7]];
   if (cat === 'despondent') return [[50, 1], [70, 2.5], [90, 15]];
   if (cat === 'psych') return [[50, 1], [70, 3.7], [90, 12]];
-  if (cat === 'learning') return [[40, 0.76], [60, 2.6], [80, 10]];
+  if (cat === 'learning' || cat === 'autism') return [[40, 0.76], [60, 2.6], [80, 10]];
   return sex === 'f' ? [[25, 1], [50, 1.1], [75, 3]] : [[50, 3], [80, 6.1], [90, 9.5]];
 }
 
@@ -940,21 +941,22 @@ function evaluateRisk(highCount, modCount) {
 }
 
 const order = {
-  child: ['building', 'travel', 'open'],
-  dementia: ['travel', 'building', 'linear', 'open'],
-  despondent: ['building', 'water', 'travel', 'trees'],
+  child: ['building', 'travel', 'open', 'water'],
+  dementia: ['travel', 'linear', 'building', 'open'],
+  despondent: ['water', 'trees', 'building', 'travel'],
   psych: ['building', 'travel', 'open', 'trees'],
-  learning: ['building', 'trees', 'travel', 'water'],
+  learning: ['building', 'travel', 'trees', 'water'],
+  autism: ['water', 'linear', 'travel', 'open'],
   adult: ['open', 'travel', 'building']
 };
 
 const kinds = {
-  building: { name: 'Buildings open to the public', q: ['["amenity"~"^(pub|cafe|fast_food|library|place_of_worship|hospital|community_centre|shelter)$"]', '["shop"~"^(supermarket|convenience)$"]'] },
-  travel: { name: 'Transport points and paths', q: ['["highway"="bus_stop"]', '["railway"="station"]', '["highway"~"^(path|footway)$"]["name"]'] },
-  water: { name: 'Water features', q: ['["natural"="water"]', '["waterway"~"^(river|canal)$"]'] },
-  trees: { name: 'Woodland & forestry', q: ['["natural"="wood"]', '["landuse"="forest"]'] },
-  open: { name: 'Parks & open ground', q: ['["leisure"~"^(park|common|recreation_ground)$"]', '["landuse"~"^(meadow|cemetery)$"]'] },
-  linear: { name: 'Linear features', q: ['["waterway"~"^(ditch|stream)$"]', '["barrier"="hedge"]'] }
+  building: { name: 'Buildings open to the public & hubs', q: ['["amenity"~"^(pub|cafe|fast_food|library|place_of_worship|hospital|community_centre|shelter|pharmacy|social_facility)$"]', '["shop"~"^(supermarket|convenience)$"]', '["amenity"="parking"]["parking"="multi-storey"]'] },
+  travel: { name: 'Transport points, bridges & paths', q: ['["highway"="bus_stop"]', '["railway"="station"]', '["highway"~"^(path|footway)$"]["name"]', '["bridge"="yes"]["highway"]'] },
+  water: { name: 'Water hazards (ponds, rivers, canals, pools)', q: ['["natural"="water"]', '["waterway"~"^(river|canal|drain|ditch|stream)$"]', '["leisure"="swimming_pool"]'] },
+  trees: { name: 'Woodland, forestry & scrub', q: ['["natural"~"^(wood|scrub)$"]', '["landuse"="forest"]'] },
+  open: { name: 'Parks, cemeteries & open ground', q: ['["leisure"~"^(park|common|recreation_ground|playground)$"]', '["landuse"~"^(meadow|cemetery)$"]'] },
+  linear: { name: 'Linear edges & barriers', q: ['["waterway"~"^(ditch|stream|drain)$"]', '["barrier"~"^(hedge|wall|fence)$"]'] }
 };
 
 const vulnerabilities = [
