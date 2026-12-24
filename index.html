@@ -813,6 +813,7 @@ body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; co
       <button class="tab-btn active" role="tab" data-tab="planner" aria-selected="true">Search Planner</button>
       <button class="tab-btn" id="bus-tab-btn" role="tab" data-tab="bus" aria-selected="false" style="display:none;">Bus Routes <span id="bus-count" class="tab-count">0</span></button>
       <button class="tab-btn" role="tab" data-tab="vulnerabilities" aria-selected="false">Vulnerabilities Guide</button>
+      <button class="tab-btn" role="tab" data-tab="powers" aria-selected="false">Police Powers</button>
       <button class="tab-btn" role="tab" data-tab="house" aria-selected="false">House Search <span id="hs-tab-count" class="tab-count">0/20</span></button>
       <button class="tab-btn" role="tab" data-tab="interview" aria-selected="false">Prevention Interview</button>
       <button class="tab-btn" role="tab" data-tab="log" aria-selected="false">Case Log <span id="log-count" class="tab-count">0</span></button>
@@ -989,6 +990,104 @@ body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; co
       <p class="subtitle">Tap any vulnerability card below to open an in-depth profile covering typical behaviour, likely trace locations, transport patterns, risks, and police response considerations.</p>
       <div class="vuln-grid" id="vuln-container"></div>
       <div id="vuln-detail" style="display:none; margin-top:10px;"></div>
+    </div>
+  </section>
+
+
+  <!-- TAB: POLICE POWERS -->
+  <section id="tab-powers" class="tab-panel">
+    <div class="card">
+      <h2>UK Police Powers for Missing Persons</h2>
+      <p class="subtitle">Quick-reference guide to statutory and common-law powers used in England &amp; Wales missing person investigations, aligned with the revised College of Policing Missing Persons APP (July 2026). Always verify local force policy and seek supervisor authority where required.</p>
+
+      <div style="margin:12px 0 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <label for="powers-filter" style="margin:0; font-weight:600;">Filter by Vulnerability / Category:</label>
+        <select id="powers-filter" style="width:auto; min-width:240px;">
+          <option value="all">All Powers</option>
+          <option value="entry">Entry &amp; Saving Life / Limb (PACE s.17)</option>
+          <option value="mental">Mental Health &amp; Crisis (MHA s.135 / s.136)</option>
+          <option value="child">Children &amp; Safeguarding (Children Act s.46)</option>
+          <option value="dementia">Dementia / Vulnerable Adults</option>
+          <option value="comms">Urgent Comms, Location &amp; Digital Enquiries</option>
+        </select>
+      </div>
+
+      <div class="vuln-grid" id="powers-grid">
+        <div class="vuln-card" data-power-cat="entry mental dementia child">
+          <span class="vuln-tag">PACE 1984 &bull; s.17(1)(e)</span>
+          <h3>Entry to Save Life or Limb</h3>
+          <p><strong>Power:</strong> Enter and search any premises (including by force under PACE s.117) without a warrant for the purpose of saving life or limb or preventing serious damage to property.</p>
+          <ul>
+            <li><strong>Threshold:</strong> Officer must have a genuine belief that entry is immediately necessary to save life or limb (e.g. imminent self-harm, collapse, severe medical emergency).</li>
+            <li><strong>Limit:</strong> Cannot be used solely for a routine welfare check, low-risk enquiry, or to detain under MHA s.136 inside a private home without imminent risk to life.</li>
+            <li><strong>Note:</strong> Document exact grounds and proportionality immediately in your pocket notebook / incident log.</li>
+          </ul>
+        </div>
+
+        <div class="vuln-card" data-power-cat="mental">
+          <span class="vuln-tag">Mental Health Act 1983 &bull; s.136</span>
+          <h3>Detention in a Public Place</h3>
+          <p><strong>Power:</strong> Remove a person to a Place of Safety (or keep them at one) without a warrant if they appear to have a mental disorder and are in immediate need of care or control.</p>
+          <ul>
+            <li><strong>Jurisdiction:</strong> Public place only — <em>cannot</em> be used inside a private dwelling, flat, or private garden/garage belonging solely to one household.</li>
+            <li><strong>Consultation:</strong> Where practicable, consult a healthcare professional (doctor, nurse, AMHP, paramedic, or occupational therapist) before exercising the power.</li>
+            <li><strong>Time Limit:</strong> Maximum <strong>24 hours</strong> from arrival at the Place of Safety (extendable by up to 12 hours only in exceptional clinical circumstances).</li>
+            <li><strong>Children:</strong> A police station can <strong>never</strong> be used as a Place of Safety for under-18s. For adults, only in exceptional circumstances.</li>
+          </ul>
+        </div>
+
+        <div class="vuln-card" data-power-cat="mental dementia">
+          <span class="vuln-tag">Mental Health Act 1983 &bull; s.135(1) &amp; (2)</span>
+          <h3>Warrant to Enter Private Premises</h3>
+          <p><strong>Power:</strong> Magistrate&rsquo;s warrant authorising entry (by force if needed) to private premises to assess a person or return an AWOL patient.</p>
+          <ul>
+            <li><strong>s.135(1):</strong> Applied for by an AMHP where there is reasonable cause to believe a person has a mental disorder and is being ill-treated, neglected, or unable to care for themselves.</li>
+            <li><strong>s.135(2):</strong> Authorises entry to search for and remove a patient liable to be detained (e.g. absent without leave / AWOL from hospital).</li>
+            <li><strong>Time Limit:</strong> Up to 24 hours at a Place of Safety (plus up to 12-hour extension if assessment could not be completed).</li>
+          </ul>
+        </div>
+
+        <div class="vuln-card" data-power-cat="child">
+          <span class="vuln-tag">Children Act 1989 &bull; s.46</span>
+          <h3>Police Protection (Emergency Safeguarding)</h3>
+          <p><strong>Power:</strong> Remove a child to suitable accommodation, or prevent their removal from a hospital or other place where they are already being accommodated.</p>
+          <ul>
+            <li><strong>Threshold:</strong> Reasonable cause to believe the child would otherwise be likely to suffer <em>significant harm</em>.</li>
+            <li><strong>Time Limit:</strong> Maximum <strong>72 hours</strong> (cannot be extended).</li>
+            <li><strong>Duties:</strong> Inform the local authority, parents/carers (where appropriate), and the child (subject to age/understanding), and notify the designated officer to review the case.</li>
+          </ul>
+        </div>
+
+        <div class="vuln-card" data-power-cat="child">
+          <span class="vuln-tag">Children Act 1989 &bull; s.48 / s.50</span>
+          <h3>Recovery Order (Missing from Care)</h3>
+          <p><strong>Power:</strong> Court order authorising police to enter specified premises (by force if necessary) to search for and remove a child who is in care, under police protection, or subject to an emergency protection order and has been unlawfully taken or run away.</p>
+          <ul>
+            <li><strong>Use case:</strong> Frequently used for repeat missing children from foster/residential care where third parties are harbouring the child.</li>
+            <li><strong>Offence:</strong> Intentionally obstructing a recovery order or harbouring a child can constitute an offence under s.49 / Child Abduction Act 1984.</li>
+          </ul>
+        </div>
+
+        <div class="vuln-card" data-power-cat="dementia mental entry">
+          <span class="vuln-tag">Common Law &bull; MCA 2005</span>
+          <h3>Mental Capacity &amp; Best Interests</h3>
+          <p><strong>Power:</strong> Mental Capacity Act 2005 (s.5 &amp; s.6) protects actions taken in a person&rsquo;s best interests where they reasonably lack capacity to make a specific decision at that time (e.g. severe dementia, acute confusion).</p>
+          <ul>
+            <li><strong>Limitation:</strong> Any restraint must be necessary to prevent harm to the person and proportionate to the likelihood and seriousness of that harm.</li>
+            <li><strong>Note:</strong> Presume capacity unless proven otherwise. An unwise decision alone does not mean a person lacks capacity.</li>
+          </ul>
+        </div>
+
+        <div class="vuln-card" data-power-cat="comms entry mental child dementia">
+          <span class="vuln-tag">Investigatory Powers Act 2016 &bull; Urgent Data</span>
+          <h3>Communications Data &amp; Life-at-Risk Enquiries</h3>
+          <p><strong>Power:</strong> Under the Investigatory Powers Act 2016, authorised officers may request urgent communications data (e.g. cell-site, subscriber, or call data) in an emergency involving immediate threat to life or serious harm.</p>
+          <ul>
+            <li><strong>Procedure:</strong> Must be submitted through your force&rsquo;s Single Point of Contact (SPoC) / urgent oral process with clear necessity &amp; proportionality rationale.</li>
+            <li><strong>Financial / Digital:</strong> Bank/card checks and social media disclosures require lawful authority, consent, or emergency life-at-risk disclosure protocols.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -3776,6 +3875,21 @@ renderHouseChecklist();
       if (snap.statuses) sectorStatuses = snap.statuses;
     } catch {}
   }
+})();
+</script>
+
+<script>
+(function() {
+  const sel = document.getElementById('powers-filter');
+  const grid = document.getElementById('powers-grid');
+  if (!sel || !grid) return;
+  sel.addEventListener('change', () => {
+    const val = sel.value;
+    grid.querySelectorAll('.vuln-card').forEach(card => {
+      const cats = (card.getAttribute('data-power-cat') || '').split(/\s+/);
+      card.style.display = (val === 'all' || cats.includes(val)) ? '' : 'none';
+    });
+  });
 })();
 </script>
 
