@@ -811,10 +811,9 @@ body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; co
     </div>
     <nav class="tabs" role="tablist" aria-label="App sections">
       <button class="tab-btn active" role="tab" data-tab="planner" aria-selected="true">Search Planner</button>
-      <button class="tab-btn" role="tab" data-tab="bus" aria-selected="false">Bus Routes <span id="bus-count" class="tab-count">0</span></button>
+      <button class="tab-btn" id="bus-tab-btn" role="tab" data-tab="bus" aria-selected="false" style="display:none;">Bus Routes <span id="bus-count" class="tab-count">0</span></button>
       <button class="tab-btn" role="tab" data-tab="vulnerabilities" aria-selected="false">Vulnerabilities Guide</button>
       <button class="tab-btn" role="tab" data-tab="house" aria-selected="false">House Search <span id="hs-tab-count" class="tab-count">0/20</span></button>
-      <button class="tab-btn" role="tab" data-tab="risk" aria-selected="false">Risk Generator</button>
       <button class="tab-btn" role="tab" data-tab="interview" aria-selected="false">Prevention Interview</button>
       <button class="tab-btn" role="tab" data-tab="log" aria-selected="false">Case Log <span id="log-count" class="tab-count">0</span></button>
     </nav>
@@ -1016,7 +1015,7 @@ body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; co
   </section>
 
   <!-- TAB 4: RISK GENERATOR -->
-  <section id="tab-risk" class="tab-panel">
+  <section id="tab-risk" class="tab-panel" style="display:none !important;" aria-hidden="true">
     <div class="card">
       <h2>Missing Person Risk Assessment Generator</h2>
       <p class="subtitle">Indicative UK College of Policing APP-style rating with timestamped audit rationale. Never replaces supervisor sign-off.</p>
@@ -1622,6 +1621,8 @@ function actions() {
 
 /* --- BUS TAB WITH ROUTE RELATIONS --- */
 function renderBusTab(stops, relationRefsByNode) {
+  const _btb = document.getElementById('bus-tab-btn');
+  if (_btb) _btb.style.display = '';
   $('bus-count').textContent = String(stops.length);
   const grid = $('bus-grid'); grid.textContent = '';
   if (!stops.length) {
@@ -3243,8 +3244,21 @@ renderHouseChecklist();
 
   let selectedMeds = new Set();
 
+  const MEDS_BY_CAT = {
+    child: ['inhaler', 'insulin', 'epilepsy', 'ssri'],
+    dementia: ['bloodthinners', 'insulin', 'ssri'],
+    despondent: ['ssri', 'lithium', 'lamotrigine'],
+    psych: ['clozapine', 'lithium', 'epilepsy'],
+    bipolar: ['lithium', 'lamotrigine', 'ssri'],
+    add: ['inhaler', 'ssri', 'epilepsy'],
+    learning: ['epilepsy', 'lamotrigine', 'ssri'],
+    autism: ['epilepsy', 'ssri', 'inhaler'],
+    adult: ['insulin', 'bloodthinners', 'inhaler']
+  };
+
   function injectMedPicker() {
     const medsEl = document.getElementById('meds');
+    const catEl = document.getElementById('cat');
     if (!medsEl || document.getElementById('v7-med-picker')) return;
     const host = medsEl.closest('.full-width') || medsEl.parentElement;
     if (!host) return;
@@ -3253,37 +3267,48 @@ renderHouseChecklist();
     picker.id = 'v7-med-picker';
     picker.className = 'med-picker-box';
     picker.style.display = medsEl.value === 'Yes' ? 'block' : 'none';
-    picker.innerHTML = `<strong style="font-size:12.5px;">Select Critical Medications (triggers urgency banner &amp; House Search highlight):</strong>`;
-
-    const grid = document.createElement('div');
-    grid.className = 'med-chip-grid';
-    Object.entries(MED_ALERTS).forEach(([key, info]) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'med-chip';
-      chip.textContent = info.label;
-      chip.onclick = () => {
-        if (selectedMeds.has(key)) {
-          selectedMeds.delete(key);
-          chip.classList.remove('active');
-        } else {
-          selectedMeds.add(key);
-          chip.classList.add('active');
-        }
-        renderClinicalUrgencyBanner();
-      };
-      grid.appendChild(chip);
-    });
-    picker.appendChild(grid);
     host.appendChild(picker);
 
+    function renderChipsForCat() {
+      const cat = catEl ? catEl.value : 'adult';
+      const catLabel = catEl?.selectedOptions?.[0]?.text || cat;
+      const keys = MEDS_BY_CAT[cat] || Object.keys(MED_ALERTS);
+      // Drop selections not relevant to newly selected vulnerability
+      [...selectedMeds].forEach(k => { if (!keys.includes(k)) selectedMeds.delete(k); });
+      picker.innerHTML = `<strong style="font-size:12.5px;">Critical Medications for ${catLabel}:</strong>`;
+      const grid = document.createElement('div');
+      grid.className = 'med-chip-grid';
+      keys.forEach(key => {
+        const info = MED_ALERTS[key];
+        if (!info) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'med-chip' + (selectedMeds.has(key) ? ' active' : '');
+        chip.textContent = info.label;
+        chip.onclick = () => {
+          if (selectedMeds.has(key)) {
+            selectedMeds.delete(key);
+            chip.classList.remove('active');
+          } else {
+            selectedMeds.add(key);
+            chip.classList.add('active');
+          }
+          renderClinicalUrgencyBanner();
+        };
+        grid.appendChild(chip);
+      });
+      picker.appendChild(grid);
+      renderClinicalUrgencyBanner();
+    }
+
+    renderChipsForCat();
+    if (catEl) catEl.addEventListener('change', renderChipsForCat);
     medsEl.addEventListener('change', () => {
       picker.style.display = medsEl.value === 'Yes' ? 'block' : 'none';
       if (medsEl.value !== 'Yes') {
         selectedMeds.clear();
-        picker.querySelectorAll('.med-chip').forEach(c => c.classList.remove('active'));
       }
-      renderClinicalUrgencyBanner();
+      renderChipsForCat();
     });
   }
 
@@ -3630,6 +3655,126 @@ renderHouseChecklist();
       });
     });
     obs.observe(outEl, { childList: true, subtree: true });
+  }
+})();
+</script>
+
+
+<script>
+/* --- v8: SHARE PLAN LINK (URL HASH SNAPSHOT + BROADCASTCHANNEL SYNC) --- */
+(function initPlanSharing() {
+  const PLAN_CHANNEL = 'BroadcastChannel' in window ? new BroadcastChannel('mp_shared_plan_v1') : null;
+  let sharedPlanId = new URLSearchParams(location.search).get('plan') || (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : String(Date.now()).slice(-8));
+  let sectorStatuses = {};
+
+  const riskCard = document.getElementById('planner-risk-card');
+  if (riskCard && !document.getElementById('share-plan-bar')) {
+    const bar = document.createElement('div');
+    bar.id = 'share-plan-bar';
+    bar.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'share-plan-btn';
+    btn.className = 'btn btn-outline';
+    btn.textContent = 'Share Plan Link';
+    const meta = document.createElement('span');
+    meta.style.cssText = 'font-size:12px;color:var(--muted);';
+    meta.textContent = `Plan ID: ${sharedPlanId} (syncs across tabs on this device)`;
+    const toast = document.createElement('span');
+    toast.className = 'toast';
+    toast.id = 'share-plan-toast';
+    bar.appendChild(btn);
+    bar.appendChild(meta);
+    bar.appendChild(toast);
+    riskCard.appendChild(bar);
+
+    btn.onclick = async () => {
+      const snap = {
+        planId: sharedPlanId,
+        cat: document.getElementById('cat')?.value || '',
+        age: document.getElementById('age')?.value || '',
+        sex: document.getElementById('sex')?.value || '',
+        land: document.getElementById('land')?.value || '',
+        leftTime: document.getElementById('left-time')?.value || '',
+        car: document.getElementById('car')?.value || '',
+        bus: document.getElementById('bus')?.value || '',
+        phone: document.getElementById('phone')?.value || '',
+        money: document.getElementById('money')?.value || '',
+        meds: document.getElementById('meds')?.value || '',
+        lat: document.getElementById('lat')?.value || '',
+        lon: document.getElementById('lon')?.value || '',
+        statuses: sectorStatuses
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(snap))));
+      const url = `${location.origin}${location.pathname}?plan=${encodeURIComponent(sharedPlanId)}#${encoded}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.textContent = 'Share link copied to clipboard!';
+        setTimeout(() => { toast.textContent = ''; }, 3000);
+      } catch {
+        toast.textContent = 'Copy blocked — URL updated in address bar.';
+        history.replaceState(null, '', `?plan=${encodeURIComponent(sharedPlanId)}#${encoded}`);
+      }
+    };
+  }
+
+  function broadcastStatus() {
+    const payload = { planId: sharedPlanId, statuses: sectorStatuses, ts: Date.now() };
+    try { localStorage.setItem('mp_plan_' + sharedPlanId, JSON.stringify(payload)); } catch {}
+    if (PLAN_CHANNEL) PLAN_CHANNEL.postMessage(payload);
+  }
+
+  function applySectorStatuses() {
+    const outEl = document.getElementById('out');
+    if (!outEl) return;
+    outEl.querySelectorAll('select.poi-status').forEach((sel, idx) => {
+      const k = sel.getAttribute('aria-label') || ('s_' + idx);
+      if (sectorStatuses[k] && sel.value !== sectorStatuses[k]) {
+        sel.value = sectorStatuses[k];
+        sel.dispatchEvent(new Event('change'));
+      }
+    });
+  }
+
+  if (PLAN_CHANNEL) {
+    PLAN_CHANNEL.onmessage = e => {
+      if (e.data?.planId === sharedPlanId && e.data.statuses) {
+        sectorStatuses = { ...sectorStatuses, ...e.data.statuses };
+        applySectorStatuses();
+      }
+    };
+  }
+
+  const outEl = document.getElementById('out');
+  if (outEl) {
+    outEl.addEventListener('change', e => {
+      if (e.target && e.target.matches('select.poi-status')) {
+        const k = e.target.getAttribute('aria-label') || '';
+        if (k) {
+          sectorStatuses[k] = e.target.value;
+          broadcastStatus();
+        }
+      }
+    });
+  }
+
+  // Restore snapshot from URL hash if present
+  if (location.hash.length > 1) {
+    try {
+      const snap = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
+      ['cat','age','sex','land','car','bus','phone','money','meds','lat','lon'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && snap[id] !== undefined && snap[id] !== '') {
+          el.value = snap[id];
+          el.dispatchEvent(new Event('change'));
+        }
+      });
+      if (snap.leftTime) {
+        const lt = document.getElementById('left-time');
+        if (lt) { lt.value = snap.leftTime; lt.dispatchEvent(new Event('change')); }
+      }
+      if (snap.statuses) sectorStatuses = snap.statuses;
+    } catch {}
   }
 })();
 </script>
