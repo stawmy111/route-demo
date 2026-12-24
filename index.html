@@ -597,6 +597,66 @@ body.night-mode .risk-sync-banner {
   color: var(--muted);
 }
 
+
+/* --- v5: Address Autocomplete, Detailed House Search, Interactive Vulnerabilities --- */
+.autocomplete-wrap { position: relative; width: 100%; }
+.autocomplete-list {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 1200;
+  background: var(--surface); border: 1px solid var(--primary);
+  border-top: none; border-radius: 0 0 8px 8px;
+  box-shadow: 0 8px 20px rgba(15,23,42,0.14);
+  max-height: 240px; overflow-y: auto; display: none;
+}
+.autocomplete-item {
+  padding: 9px 12px; font-size: 13.5px; cursor: pointer;
+  border-bottom: 1px solid var(--border); color: var(--text);
+}
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item:hover { background: var(--surface-alt); color: var(--primary); }
+.autocomplete-item strong { display: block; font-size: 13.5px; }
+.autocomplete-item span { display: block; font-size: 11.5px; color: var(--muted); }
+
+.hs-status-group {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0;
+}
+.hs-st-btn {
+  padding: 5px 11px; font-size: 12px; font-weight: 600;
+  border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer;
+}
+.hs-st-btn:hover { border-color: var(--primary); }
+.hs-st-btn.active-found { background: #16a34a; color: #fff; border-color: #16a34a; }
+.hs-st-btn.active-notfound { background: #dc2626; color: #fff; border-color: #dc2626; }
+.hs-st-btn.active-na { background: #64748b; color: #fff; border-color: #64748b; }
+.hs-st-btn.active-unchecked { background: var(--surface-alt); border-color: var(--primary); color: var(--primary); }
+.hs-row.status-found { border-color: #86efac; background: var(--risk-low-bg); }
+.hs-row.status-notfound { border-color: #fca5a5; background: var(--risk-high-bg); }
+.hs-row.status-na { border-color: #cbd5e1; opacity: 0.85; }
+
+.vuln-card-clickable { cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease; }
+.vuln-card-clickable:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 4px 12px rgba(37,99,235,0.12); }
+.vuln-detail-panel {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; background: var(--surface); box-shadow: var(--shadow);
+}
+.vuln-detail-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px;
+}
+.vuln-detail-box {
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+}
+.vuln-detail-box h4 { margin: 0 0 8px; font-size: 14px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.03em; }
+.vuln-detail-box ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.vuln-detail-box li { margin-bottom: 5px; }
+.vuln-stat-strip {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0;
+}
+.vuln-stat-pill {
+  background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+  padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+}
+body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; color: #bfdbfe; }
+
 </style>
 </head>
 <body>
@@ -648,13 +708,16 @@ body.night-mode .risk-sync-banner {
           <div class="full-width">
             <label for="cat">Missing Person Category</label>
             <select id="cat">
-              <option value="child">Child (1 to 16)</option>
-              <option value="dementia">Dementia</option>
-              <option value="despondent">Despondent / suicide risk</option>
-              <option value="psych">Mental illness</option>
-              <option value="learning">Learning disability</option>
+              <option value="child">Missing Children (1–16, incl. care/foster)</option>
+              <option value="dementia">Dementia / Alzheimer's</option>
+              <option value="despondent">Suicide / Despondent</option>
+              <option value="psych">Psychosis / Schizophrenia</option>
+              <option value="bipolar">Bipolar Disorder (Manic / Depressive)</option>
+              <option value="add">ADD / ADHD</option>
+              <option value="learning">Learning Disability</option>
               <option value="autism">Autism / Neurodivergence</option>
-              <option value="adult">Adult, lone walker</option>
+              <option value="water">People Missing in Water</option>
+              <option value="adult">Adult, Lone Walker</option>
             </select>
           </div>
           <div>
@@ -715,7 +778,7 @@ body.night-mode .risk-sync-banner {
             <h3>Dementia: Home Address &amp; Pedestrian Route</h3>
             <label for="home-query">Home address or postcode</label>
             <div class="input-group">
-              <input id="home-query" type="text" placeholder="e.g. BS1 5AH or Clifton Down">
+              <div class="autocomplete-wrap"><input id="home-query" type="text" autocomplete="off" placeholder="Start typing home address or postcode"><div id="home-suggestions" class="autocomplete-list"></div></div>
               <button type="button" class="btn btn-outline" id="find-home-btn">Find</button>
             </div>
             <div class="btn-row" style="margin-top:8px;">
@@ -731,7 +794,7 @@ body.night-mode .risk-sync-banner {
           <div class="full-width">
             <label for="lkp-query">Search Last Known Location (address, street, postcode)</label>
             <div class="input-group">
-              <input id="lkp-query" type="text" placeholder="e.g. Bristol Cathedral or SW1A 1AA">
+              <div class="autocomplete-wrap"><input id="lkp-query" type="text" autocomplete="off" placeholder="Start typing address or postcode (e.g. SW1A 1AA)"><div id="lkp-suggestions" class="autocomplete-list"></div></div>
               <button type="button" class="btn btn-outline" id="find-lkp-btn">Search</button>
             </div>
             <div id="lkp-status" class="status-inline"></div>
@@ -785,9 +848,10 @@ body.night-mode .risk-sync-banner {
   <!-- TAB 3: VULNERABILITIES -->
   <section id="tab-vulnerabilities" class="tab-panel">
     <div class="card">
-      <h2>Mental Health &amp; Vulnerability Reference</h2>
-      <p class="subtitle">Overview of common missing person profiles, typical behaviours, key risks, and search considerations.</p>
+      <h2>Mental Health &amp; Vulnerability Reference (Grampian Study — Gibb &amp; Woolnough, 2007)</h2>
+      <p class="subtitle">Tap any vulnerability card below to open an in-depth profile covering typical behaviour, likely trace locations, transport patterns, risks, and police response considerations.</p>
       <div class="vuln-grid" id="vuln-container"></div>
+      <div id="vuln-detail" style="display:none; margin-top:10px;"></div>
     </div>
   </section>
 
@@ -897,7 +961,9 @@ function rings(cat, land, sex) {
   if (cat === 'child') return land === 'rural' ? [[40, 0.5], [60, 0.7], [80, 2]] : [[50, 1.1], [80, 5], [90, 9.2]];
   if (cat === 'dementia') return land === 'rural' ? [[50, 1.2], [70, 3], [90, 8.8]] : [[50, 1.7], [70, 4], [90, 8.7]];
   if (cat === 'despondent') return [[50, 1], [70, 2.5], [90, 15]];
-  if (cat === 'psych') return [[50, 1], [70, 3.7], [90, 12]];
+  if (cat === 'psych' || cat === 'bipolar') return [[50, 1], [70, 3.7], [90, 12]];
+  if (cat === 'add') return [[50, 1.8], [80, 6.5], [90, 14]];
+  if (cat === 'water') return [[50, 0.5], [70, 1.5], [90, 4.0]];
   if (cat === 'learning' || cat === 'autism') return [[40, 0.76], [60, 2.6], [80, 10]];
   return sex === 'f' ? [[25, 1], [50, 1.1], [75, 3]] : [[50, 3], [80, 6.1], [90, 9.5]];
 }
@@ -945,10 +1011,13 @@ function evaluateRisk(highCount, modCount) {
 }
 
 const order = {
-  child: ['building', 'travel', 'open', 'water'],
+  child: ['open', 'building', 'travel', 'water'],
   dementia: ['travel', 'linear', 'building', 'open'],
   despondent: ['water', 'trees', 'building', 'travel'],
   psych: ['building', 'travel', 'open', 'trees'],
+  bipolar: ['travel', 'building', 'open', 'water'],
+  add: ['travel', 'open', 'building', 'water'],
+  water: ['water', 'linear', 'travel', 'open'],
   learning: ['building', 'travel', 'trees', 'water'],
   autism: ['water', 'linear', 'travel', 'open'],
   adult: ['open', 'travel', 'building']
@@ -2483,6 +2552,445 @@ renderHouseChecklist();
   loadDraft();
   updatePlannerRiskLive();
   goTo(0);
+})();
+</script>
+
+
+<script>
+/* --- v5: ADDRESS AUTOCOMPLETE (POSTCODE & PLACE SUGGESTIONS) --- */
+(function initAddressAutocomplete() {
+  async function fetchSuggestions(query) {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=gb&q=${encodeURIComponent(query)}`;
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if (!res.ok) return [];
+    return await res.json();
+  }
+
+  function wireAutocomplete(inputId, listId, onSelect) {
+    const input = document.getElementById(inputId);
+    const list = document.getElementById(listId);
+    if (!input || !list) return;
+    let timer = null;
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim();
+      clearTimeout(timer);
+      if (q.length < 3) { list.style.display = 'none'; list.innerHTML = ''; return; }
+      timer = setTimeout(async () => {
+        try {
+          const hits = await fetchSuggestions(q);
+          list.innerHTML = '';
+          if (!hits.length) {
+            list.style.display = 'none';
+            return;
+          }
+          hits.forEach(h => {
+            const item = document.createElement('div');
+            item.className = 'autocomplete-item';
+            const parts = (h.display_name || '').split(',');
+            const mainTitle = parts.slice(0, 2).join(', ').trim();
+            const sub = parts.slice(2).join(', ').trim();
+            item.innerHTML = `<strong>${mainTitle}</strong>${sub ? `<span>${sub}</span>` : ''}`;
+            item.onclick = () => {
+              input.value = h.display_name;
+              list.style.display = 'none';
+              onSelect(parseFloat(h.lat), parseFloat(h.lon), h.display_name);
+            };
+            list.appendChild(item);
+          });
+          list.style.display = 'block';
+        } catch {
+          list.style.display = 'none';
+        }
+      }, 320);
+    });
+
+    document.addEventListener('click', e => {
+      if (!input.contains(e.target) && !list.contains(e.target)) {
+        list.style.display = 'none';
+      }
+    });
+  }
+
+  wireAutocomplete('lkp-query', 'lkp-suggestions', (lat, lon, name) => {
+    if (typeof placeLKP === 'function') placeLKP(lat, lon);
+    if (typeof map !== 'undefined' && map) map.setView([lat, lon], 15);
+    const st = document.getElementById('lkp-status');
+    if (st) st.textContent = `Set LKP: ${name}`;
+  });
+
+  wireAutocomplete('home-query', 'home-suggestions', (lat, lon, name) => {
+    if (typeof placeHome === 'function') placeHome(lat, lon, 'Home Address');
+    const st = document.getElementById('home-status');
+    if (st) st.textContent = `Set Home: ${name}`;
+  });
+})();
+
+/* --- v5: DETAILED INTERACTIVE VULNERABILITIES GUIDE (GIBB & WOOLNOUGH, 2007) --- */
+(function initInteractiveVulnerabilities() {
+  const profiles = [
+    {
+      id: 'suicide',
+      title: 'Suicide / Despondent',
+      tag: 'Critical Life Risk',
+      summary: 'Acute distress or suicidal intent. High priority for immediate water, woodland, and elevated-site searches.',
+      stats: ['Adult mental illness link: ~80% of adult missing cases', 'Male/female suicide-missing ratio: ~75% male / 25% female'],
+      behaviour: [
+        'May actively avoid detection and turn phones off to prevent tracking.',
+        'Tell-tale signs include withdrawal, becoming isolated, leaving notes, or talking about suicide.',
+        'May travel to a personally meaningful or isolated site, or stay just out of sight close to the LKP.'
+      ],
+      locations: [
+        'Rivers, canals, reservoirs, coastal edges, and drainage features.',
+        'Woodland, scrub, and quiet rural tracks with low footfall.',
+        'Bridges, cliffs, multi-storey car parks, and railway corridors.'
+      ],
+      response: [
+        'Prioritise water, woodland, and elevated sites immediately.',
+        'Pursue ANPR, vehicle checks, phone data, and bank/card activity under proper authority.',
+        'Engage mental health crisis teams and notify a supervisor immediately.'
+      ]
+    },
+    {
+      id: 'dementia',
+      title: 'Dementia / Alzheimer’s',
+      tag: 'High Exposure Risk',
+      summary: 'Rapid disorientation; often walks in one direction until stopped by a barrier or linear feature.',
+      stats: ['Commonly found on foot near LKP', 'High hypothermia & fall risk'],
+      behaviour: [
+        'Long-term memory often outlasts short-term recall, drawing them toward former homes or workplaces.',
+        'Unlikely to call out for help or respond when their name is shouted.',
+        'Often follows continuous edges (hedges, streams, walls, paths) rather than crossing open ground.'
+      ],
+      locations: [
+        'Routes leading toward former homes, old workplaces, or familiar neighbourhoods.',
+        'Linear features: hedgerows, ditches, streams, walls, and footpaths.',
+        'Re-searched home, gardens, sheds, garages, and neighbouring outbuildings.'
+      ],
+      response: [
+        'Check routes to former addresses immediately alongside immediate home/garden re-search.',
+        'Deploy search teams along linear features and check water/ditches early.',
+        'Use the Dementia Home Address pedestrian route estimator on the Search Planner tab.'
+      ]
+    },
+    {
+      id: 'psychosis',
+      title: 'Psychosis / Schizophrenia',
+      tag: 'Unpredictable Behaviour',
+      summary: 'Persecutory beliefs, hallucinations, or disorganised thought may cause hiding from police or erratic travel.',
+      stats: ['Core Grampian (2007) chapter', 'High risk if medication missed'],
+      behaviour: [
+        'May misinterpret sirens, uniforms, or loud shouting as a threat and actively hide.',
+        'Judgment of weather, traffic, and personal safety can be severely impaired.',
+        'Can become anchored to places linked to past hospital admissions or perceived sanctuary.'
+      ],
+      locations: [
+        '24-hour hubs, railway/bus stations, hospitals, and places of worship.',
+        'Back alleys, derelict buildings, and dense park edges.',
+        'Previous crisis care or admission neighbourhoods.'
+      ],
+      response: [
+        'Use a calm, low-stimulus approach; avoid sirens/strobes where safe.',
+        'Check hospitals, community care contacts, and public buildings open late.',
+        'Verify missed medication and seek medical advice on risk.'
+      ]
+    },
+    {
+      id: 'bipolar',
+      title: 'Bipolar Disorder (Manic / Depressive)',
+      tag: 'Swinging Risk Profile',
+      summary: 'Behaviour depends strongly on phase: manic episodes drive impulsive travel and spending; depressive phases mirror suicide risk.',
+      stats: ['Core Grampian (2007) chapter', 'Phase-dependent travel distance'],
+      behaviour: [
+        'Manic phase: high energy, impulsive travel, reduced sleep, risk-taking, and unusual spending.',
+        'Depressive phase: withdrawal, isolation, hopelessness, and elevated self-harm risk.',
+        'May travel significantly further during manic episodes using public transport or vehicles.'
+      ],
+      locations: [
+        'Transport hubs, town centres, pubs, hotels, and nightlife areas (manic phase).',
+        'Secluded parks, water, woodland, or familiar quiet spots (depressive phase).',
+        'Addresses linked to recent bank/card transactions.'
+      ],
+      response: [
+        'Establish which phase the person was in immediately before going missing.',
+        'Request authorised bank/card checks and transit CCTV.',
+        'Engage family/CPN to confirm recent medication compliance.'
+      ]
+    },
+    {
+      id: 'add',
+      title: 'ADD / ADHD',
+      tag: 'Extended Travel Pattern',
+      summary: 'Grampian (2007) notes that individuals with ADHD tend to travel further afield and act impulsively.',
+      stats: ['Core Grampian (2007) chapter', 'Tends to travel further afield'],
+      behaviour: [
+        'Impulsive decision-making without planning for money, clothing, or return travel.',
+        'Often moves rapidly from one location or activity to another.',
+        'Higher risk of road/environmental accidents due to reduced hazard awareness.'
+      ],
+      locations: [
+        'Public transport hubs, bus routes, and train stations.',
+        'Town centres, arcades, skateparks, fast-food outlets, and open recreation grounds.',
+        'Friends’ or associates’ addresses.'
+      ],
+      response: [
+        'Expand search rings and check bus/rail routes early.',
+        'Check known hangouts, associates, and school/college contacts.',
+        'Assess exposure and exploitation risks if funds or phone are missing.'
+      ]
+    },
+    {
+      id: 'children',
+      title: 'Missing Children (1–16)',
+      tag: 'Safeguarding Priority',
+      summary: 'Grampian (2007) breaks missing children into distinct age groups—with strong differences by sex, transport, and care status.',
+      stats: ['31% traced walking in street/park', '27% return home | 21% relative | 19% friend'],
+      behaviour: [
+        'Younger children (1–4) often hide in enclosed spaces near home or wander short distances.',
+        'Females are more often traced at friends’ homes (taking longer due to multiple address checks).',
+        'Males are more often traced hanging about streets/parks (often found faster by patrols).',
+        'Children in new foster/children’s homes frequently try to travel back to their previous area.'
+      ],
+      locations: [
+        'Inside home (under beds, cupboards), gardens, and nearby play areas for younger children.',
+        'Friends’ homes, relatives’ addresses, and previous neighbourhoods for older children.',
+        'Shops, leisure/community centres, fast-food strips, streets, and public parks.'
+      ],
+      response: [
+        'Immediately check home, garden, and nearby water hazards for younger children.',
+        'Check school class lists, friends’ addresses, and previous care/home locations.',
+        'Screen older children for CSE / CCE / county lines and mental health concerns.'
+      ]
+    },
+    {
+      id: 'water',
+      title: 'People Missing in Water',
+      tag: 'High-Consequence Hazard',
+      summary: 'Dedicated Grampian (2007) search guidance covering rapid shoreline checks, water hazards, and multi-agency coordination.',
+      stats: ['Core Grampian (2007) chapter', 'Rapid drowning & hypothermia risk'],
+      behaviour: [
+        'Can involve accidental falls, swimming/misadventure, disorientation, or intentional entry.',
+        'Strong attraction to water also occurs in young children and sensory-seeking autistic individuals.',
+        'Evidence such as discarded clothing, bags, or shoes near banks is a critical indicator.'
+      ],
+      locations: [
+        'Rivers, canals, ponds, reservoirs, drainage ditches, streams, and coastal edges.',
+        'Bridges, locks, slipways, and unfenced embankments.',
+        'Downstream eddies and reed beds along current flow.'
+      ],
+      response: [
+        'Secure the last known point on the bank and preserve any discarded items.',
+        'Coordinate specialist water rescue / PolSA resources immediately.',
+        'Check nearby CCTV covering bridges, towpaths, and access points.'
+      ]
+    },
+    {
+      id: 'autism',
+      title: 'Autism / Neurodivergence',
+      tag: 'Sensory / Water Attraction',
+      summary: 'Sensory overload can trigger flight into quiet enclosures, while moving/reflective water poses a severe attraction risk.',
+      stats: ['Water is a leading fatality risk', 'May not respond to name'],
+      behaviour: [
+        'Often drawn to moving or reflective water (ponds, fountains, streams, pools).',
+        'Crowds, sirens, and bright lights can trigger flight into small, quiet spaces.',
+        'May have intense special interests (railways, depots, towers) that override hunger or cold.'
+      ],
+      locations: [
+        'Ponds, rivers, canals, drainage ditches, swimming pools, and decorative fountains.',
+        'Quiet corners, under stairs, cupboards, parked cars, and dense park thickets.',
+        'Sites linked to special interests (train stations, bridges, industrial areas).'
+      ],
+      response: [
+        'Search all nearby water hazards first—even shallow ponds and ditches.',
+        'Avoid sirens and strobe lights on approach; ask carers for calming cues.',
+        'Check quiet, enclosed hiding spots inside and around the premises.'
+      ]
+    }
+  ];
+
+  const grid = document.getElementById('vuln-container');
+  const detail = document.getElementById('vuln-detail');
+  if (!grid || !detail) return;
+
+  function showDetail(p) {
+    grid.style.display = 'none';
+    detail.style.display = 'block';
+    detail.innerHTML = `
+      <div class="vuln-detail-panel">
+        <button type="button" class="btn btn-outline" id="vuln-back-btn" style="margin-bottom:12px;">&larr; Back to All Vulnerabilities</button>
+        <div><span class="vuln-tag">${p.tag}</span></div>
+        <h3 style="margin:6px 0 4px;font-size:21px;color:var(--text);text-transform:none;">${p.title}</h3>
+        <p class="subtitle" style="margin-bottom:10px;">${p.summary}</p>
+        <div class="vuln-stat-strip">
+          ${p.stats.map(s => `<span class="vuln-stat-pill">${s}</span>`).join('')}
+        </div>
+        <div class="vuln-detail-grid">
+          <div class="vuln-detail-box">
+            <h4>Typical Behaviour</h4>
+            <ul>${p.behaviour.map(x => `<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="vuln-detail-box">
+            <h4>Likely Locations to Check</h4>
+            <ul>${p.locations.map(x => `<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="vuln-detail-box">
+            <h4>Police Search &amp; Response</h4>
+            <ul>${p.response.map(x => `<li>${x}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <p class="status-inline" style="margin-top:12px;">Source reference: Gibb, G., &amp; Woolnough, P. (2007), <em>Missing Persons: Understanding, Planning, Responding</em> (Grampian Police).</p>
+      </div>
+    `;
+    document.getElementById('vuln-back-btn').onclick = () => {
+      detail.style.display = 'none';
+      grid.style.display = 'grid';
+    };
+  }
+
+  grid.innerHTML = '';
+  profiles.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'vuln-card vuln-card-clickable';
+    card.innerHTML = `
+      <span class="vuln-tag">${p.tag}</span>
+      <h3>${p.title}</h3>
+      <p style="font-size:13.5px;margin:0 0 10px;">${p.summary}</p>
+      <div style="font-size:12.5px;font-weight:600;color:var(--primary);">Tap to view full profile &rarr;</div>
+    `;
+    card.onclick = () => showDetail(p);
+    grid.appendChild(card);
+  });
+})();
+
+/* --- v5: ENHANCED HOUSE SEARCH (FOUND / NOT FOUND / N/A + NOTES) --- */
+(function initDetailedHouseSearch() {
+  const wrap = document.getElementById('house-container');
+  if (!wrap || typeof houseSearchSections === 'undefined') return;
+
+  const extraKey = 'mp_planner_house_search_v2';
+  function loadStateV2() {
+    try { return JSON.parse(localStorage.getItem(extraKey) || '{}'); } catch { return {}; }
+  }
+  function saveStateV2(st) {
+    localStorage.setItem(extraKey, JSON.stringify(st));
+  }
+
+  const totalItems = houseSearchSections.reduce((n, s) => n + s.items.length, 0);
+  function updateProg(st) {
+    let resolved = 0, found = 0, notFound = 0;
+    houseSearchSections.forEach(sec => sec.items.forEach(it => {
+      const s = st[it.id]?.status || 'unchecked';
+      if (s !== 'unchecked') resolved++;
+      if (s === 'found') found++;
+      if (s === 'notfound') notFound++;
+    }));
+    const tabCnt = document.getElementById('hs-tab-count');
+    const progTxt = document.getElementById('hs-progress-text');
+    const barFill = document.getElementById('hs-bar-fill');
+    if (tabCnt) tabCnt.textContent = `${resolved}/${totalItems}`;
+    if (progTxt) progTxt.textContent = `${resolved} of ${totalItems} checked · ${found} Found · ${notFound} Not Found`;
+    if (barFill) barFill.style.width = `${Math.round((resolved / totalItems) * 100)}%`;
+  }
+
+  function render() {
+    const st = loadStateV2();
+    wrap.innerHTML = '';
+    houseSearchSections.forEach(sec => {
+      const h3 = document.createElement('h3');
+      h3.textContent = sec.title;
+      wrap.appendChild(h3);
+
+      sec.items.forEach(it => {
+        const cur = st[it.id] || { status: 'unchecked', note: '' };
+        const row = document.createElement('div');
+        row.className = `hs-row status-${cur.status}`;
+        row.style.gridTemplateColumns = '1fr';
+
+        const meta = document.createElement('div');
+        meta.className = 'hs-meta';
+        meta.innerHTML = `<strong>${it.label}</strong><span>${it.hint}</span>`;
+
+        if (it.locations?.length) {
+          const lbox = document.createElement('div');
+          lbox.className = 'hs-locations';
+          lbox.innerHTML = `<strong>Where to look &amp; why:</strong><ul>${it.locations.map(l => `<li><strong>${l.place}:</strong> ${l.why}</li>`).join('')}</ul>`;
+          meta.appendChild(lbox);
+        }
+
+        const btnGrp = document.createElement('div');
+        btnGrp.className = 'hs-status-group';
+        const statuses = [
+          { val: 'found', label: 'Found / Present', cls: 'active-found' },
+          { val: 'notfound', label: 'Not Found / Missing', cls: 'active-notfound' },
+          { val: 'na', label: 'N/A', cls: 'active-na' },
+          { val: 'unchecked', label: 'Unchecked', cls: 'active-unchecked' }
+        ];
+        const btns = statuses.map(s => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'hs-st-btn' + (cur.status === s.val ? ' ' + s.cls : '');
+          b.textContent = s.label;
+          b.onclick = () => {
+            const next = loadStateV2();
+            next[it.id] = { status: s.val, note: note.value };
+            saveStateV2(next);
+            row.className = `hs-row status-${s.val}`;
+            btns.forEach((x, idx) => {
+              x.className = 'hs-st-btn' + (statuses[idx].val === s.val ? ' ' + statuses[idx].cls : '');
+            });
+            updateProg(next);
+          };
+          btnGrp.appendChild(b);
+          return b;
+        });
+
+        const note = document.createElement('textarea');
+        note.className = 'hs-note';
+        note.placeholder = 'Confirm details (e.g. passport missing from bedside drawer, charger left plugged in)...';
+        note.value = cur.note || '';
+        note.oninput = () => {
+          const next = loadStateV2();
+          next[it.id] = { status: (next[it.id]?.status || cur.status), note: note.value };
+          saveStateV2(next);
+        };
+
+        meta.appendChild(btnGrp);
+        meta.appendChild(note);
+        row.appendChild(meta);
+        wrap.appendChild(row);
+      });
+    });
+    updateProg(st);
+  }
+
+  const copyBtn = document.getElementById('copy-house');
+  if (copyBtn) {
+    copyBtn.onclick = async () => {
+      const st = loadStateV2();
+      const lines = ['MISSING PERSON HOUSE SEARCH SUMMARY (PROTOTYPE)', ''];
+      houseSearchSections.forEach(sec => {
+        lines.push(sec.title.toUpperCase());
+        sec.items.forEach(it => {
+          const s = st[it.id] || { status: 'unchecked', note: '' };
+          const labelMap = { found: 'FOUND', notfound: 'NOT FOUND / MISSING', na: 'N/A', unchecked: 'UNCHECKED' };
+          lines.push(`[${labelMap[s.status] || 'UNCHECKED'}] ${it.label}${s.note ? ' — ' + s.note.trim() : ''}`);
+        });
+        lines.push('');
+      });
+      try {
+        await navigator.clipboard.writeText(lines.join('
+'));
+        const t = document.getElementById('hs-toast');
+        if (t) { t.textContent = 'House search summary copied!'; setTimeout(() => t.textContent = '', 3000); }
+      } catch {}
+    };
+  }
+  const clearBtn = document.getElementById('clear-house');
+  if (clearBtn) {
+    clearBtn.onclick = () => { localStorage.removeItem(extraKey); render(); };
+  }
+
+  render();
 })();
 </script>
 
