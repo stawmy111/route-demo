@@ -2516,6 +2516,7 @@ renderHouseChecklist();
     document.getElementById('left-time-status').textContent = '';
     document.getElementById('lkp-status').textContent = '';
     if (typeof clearHome === 'function') clearHome();
+    if (typeof window._clearAnchors === 'function') window._clearAnchors();
     editBar.style.display = 'none';
     grid2.style.display = 'none';
     grid2.classList.remove('finalised-view');
@@ -3426,6 +3427,22 @@ renderHouseChecklist();
         pts.push([tLat, tLon]);
       }
       isoLayer.clearLayers();
+      // Keep Grampian rings visible alongside the terrain-aware reach polygon
+      if (typeof rings === 'function') {
+        const cat = document.getElementById('cat')?.value || 'adult';
+        const land = document.getElementById('land')?.value || 'urban';
+        const sex = document.getElementById('sex')?.value || 'm';
+        const gRings = rings(cat, land, sex);
+        const gCols = ['#16a34a', '#d97706', '#dc2626'];
+        gRings.forEach(([p, d], i) => {
+          L.circle([lat, lon], {
+            radius: d * 1000,
+            color: gCols[i] || '#16a34a',
+            weight: 2,
+            fillOpacity: 0.04
+          }).bindTooltip(`Grampian ${p}% ring: ${d} km`).addTo(isoLayer);
+        });
+      }
       if (pts.length >= 3) {
         L.polygon(pts, { color: '#0284c7', weight: 2.5, fillColor: '#38bdf8', fillOpacity: 0.16 })
           .bindTooltip(`Footpath-snapped reach (~${hrs.toFixed(1)}h walking)`).addTo(isoLayer);
@@ -3480,6 +3497,12 @@ renderHouseChecklist();
       ).join('');
     }
     window._removeAnchor = idx => { anchors.splice(idx, 1); renderAnchors(); };
+    window._clearAnchors = () => {
+      anchors.length = 0;
+      if (anchorLayer) anchorLayer.clearLayers();
+      aList.innerHTML = '';
+      if (aInput) aInput.value = '';
+    };
 
     aBtn.onclick = async () => {
       const q = aInput.value.trim();
