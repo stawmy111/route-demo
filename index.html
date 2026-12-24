@@ -1717,8 +1717,8 @@ $('go').onclick = async () => {
   const badgeWrap = add(summaryCard, 'div', '', 'ring-badges');
   r.forEach(([p, d], i) => add(badgeWrap, 'span', `${p}% within ${d} km`, `ring-badge ring-${i}`));
   const elapsedHrs = getElapsedHours();
-  const hasBus = $('bus').value === 'Yes';
-  const hasCar = $('car').value === 'Yes';
+  const hasBus = document.getElementById('bus')?.value === 'Yes';
+  const hasCar = document.getElementById('car')?.value === 'Yes';
   const leftVal = $('left-time').value;
   add(summaryCard, 'p', `Grampian / UK study rings (2011).${leftVal ? ' Left: ' + new Date(leftVal).toLocaleString('en-GB') + '.' : ''}${elapsedHrs > 0 ? ' Elapsed: ' + formatMins(elapsedHrs * 60) + ' (' + elapsedHrs.toFixed(2) + ' hrs).' : ''}`, 'subtitle');
 
@@ -1745,6 +1745,7 @@ $('go').onclick = async () => {
   if (map) {
     placeLKP(lat, lon);
     layer.clearLayers();
+    if (typeof window._clearIsoLayer === 'function') window._clearIsoLayer();
     const cols = ['#16a34a', '#d97706', '#dc2626'];
     const circles = r.map(([p, d], i) => L.circle([lat, lon], { radius: d * 1000, color: cols[i], weight: 2, fillOpacity: 0.04 }).bindTooltip(`Grampian ${p}% ring: ${d} km`).addTo(layer));
 
@@ -1761,7 +1762,9 @@ $('go').onclick = async () => {
     }
 
     if (elapsedHrs > 0) {
-      const reachModes = calcTravelReach(elapsedHrs, cat, hasBus, hasCar);
+      const reachModes = calcTravelReach(elapsedHrs, cat, hasBus === true, hasCar === true).filter(m =>
+        m.id === 'walk' || (m.id === 'bus' && hasBus) || (m.id === 'car' && hasCar)
+      );
       reachModes.forEach(m => {
         const capped = m.distKm > 250 ? ' (capped at 250 km on map)' : '';
         L.circle([lat, lon], {
@@ -3387,6 +3390,11 @@ renderHouseChecklist();
 
     /* ---- C. TERRAIN-AWARE WALKING ISOCHRONE (APPROX. MULTI-BEARING OSRM POLYGON) ---- */
     let isoLayer = (window.L && typeof map !== 'undefined' && map) ? L.layerGroup().addTo(map) : null;
+    window._clearIsoLayer = () => {
+      if (isoLayer) isoLayer.clearLayers();
+      isoBtn.classList.remove('active');
+      isoBtn.textContent = 'Show Terrain-Aware Reach';
+    };
     isoBtn.onclick = async () => {
       if (!isoLayer) return;
       if (isoBtn.classList.contains('active')) {
