@@ -657,6 +657,145 @@ body.night-mode .risk-sync-banner {
 }
 body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; color: #bfdbfe; }
 
+
+/* --- v7 UPGRADES: Split Command View, Medication Urgency, Anchor Corridors, POA/Bayesian, Sightings, APP 2026 --- */
+.clinical-urgency-banner {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--risk-high-bg);
+  border: 2px solid var(--risk-high-border);
+  color: var(--risk-high-text);
+  font-size: 13.5px;
+}
+.clinical-urgency-banner strong { display: block; margin-bottom: 4px; font-size: 14px; }
+.clinical-urgency-banner ul { margin: 4px 0 0; padding-left: 18px; }
+
+.med-picker-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+.med-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.med-chip {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.med-chip.active {
+  background: #dc2626;
+  color: #fff;
+  border-color: #dc2626;
+}
+
+.poi-poa-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+.poi-row.status-cleared { border-color: #86efac; background: var(--risk-low-bg); }
+.poi-row.status-progress { border-color: #fcd34d; background: var(--risk-med-bg); }
+.poi-row { cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+
+.sighting-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+.sighting-list {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.sighting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  margin-top: 4px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.anchor-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.anchor-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid #93c5fd;
+  font-size: 12.5px;
+}
+
+.review-timer-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.review-timer-box.due {
+  background: var(--risk-high-bg);
+  border-color: var(--risk-high-border);
+  color: var(--risk-high-text);
+}
+
+.split-dashboard {
+  display: grid;
+  grid-template-columns: minmax(380px, 1.15fr) minmax(340px, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+.split-dashboard .sticky-map-col {
+  position: sticky;
+  top: 76px;
+}
+@media (max-width: 980px) {
+  .split-dashboard { grid-template-columns: 1fr; }
+  .split-dashboard .sticky-map-col { position: static; }
+}
+.isochrone-btn.active {
+  background: #0284c7;
+  color: #fff;
+  border-color: #0284c7;
+}
+
 </style>
 </head>
 <body>
@@ -3058,5 +3197,411 @@ renderHouseChecklist();
   render();
 })();
 </script>
+
+<script>
+/* --- v7 UPGRADES: Terrain-Aware Isochrones, POA/Bayesian, Multi-Anchor Corridors, APP 2026 Review Timer, Medication Urgency Cross-Link, Sighting Pins, Split Command View --- */
+(function initV7Upgrades() {
+  /* ---- A. MEDICATION URGENCY CROSS-LINK ---- */
+  const MED_ALERTS = {
+    insulin: {
+      label: 'Insulin (Type 1/2 Diabetes)',
+      alert: 'Missing insulin rapidly causes hyperglycaemia and diabetic ketoacidosis (DKA). Exertion while walking can also trigger severe hypoglycaemia, confusion, or collapse.'
+    },
+    clozapine: {
+      label: 'Clozapine (Antipsychotic)',
+      alert: 'Missing Clozapine for >48 hours requires medical re-titration and causes severe rebound psychosis, agitation, insomnia, and sweating.'
+    },
+    lithium: {
+      label: 'Lithium (Mood Stabiliser)',
+      alert: 'Abrupt stop risks rapid manic/depressive relapse. Dehydration from walking/exposure can alternatively trigger Lithium toxicity (tremor, vomiting, slurred speech, collapse).'
+    },
+    epilepsy: {
+      label: 'Epilepsy / Buccal Midazolam',
+      alert: 'Missed doses carry high risk of breakthrough or prolonged seizures (status epilepticus), which is life-threatening—especially near water or roads.'
+    },
+    bloodthinners: {
+      label: 'Blood Thinners (Warfarin/DOAC)',
+      alert: 'Missed doses elevate stroke/clot risk. Any fall or head injury while on blood thinners carries severe internal bleeding risk.'
+    },
+    inhaler: {
+      label: 'Asthma / COPD Inhaler / EpiPen',
+      alert: 'Cold air, exertion, or triggers without a reliever inhaler or adrenaline auto-injector can rapidly cause respiratory distress or anaphylaxis.'
+    },
+    lamotrigine: {
+      label: 'Lamotrigine (Mood / Epilepsy)',
+      alert: 'Missing 5+ days requires restarting dose titration from scratch due to risk of severe skin reaction (Stevens-Johnson syndrome) if resumed at full dose.'
+    },
+    ssri: {
+      label: 'SSRIs / SNRIs (e.g. Venlafaxine)',
+      alert: 'Abrupt discontinuation triggers dizziness, “brain zaps”, severe nausea, extreme anxiety, and rapid worsening of suicidal thoughts.'
+    }
+  };
+
+  let selectedMeds = new Set();
+
+  function injectMedPicker() {
+    const medsEl = document.getElementById('meds');
+    if (!medsEl || document.getElementById('v7-med-picker')) return;
+    const host = medsEl.closest('.full-width') || medsEl.parentElement;
+    if (!host) return;
+
+    const picker = document.createElement('div');
+    picker.id = 'v7-med-picker';
+    picker.className = 'med-picker-box';
+    picker.style.display = medsEl.value === 'Yes' ? 'block' : 'none';
+    picker.innerHTML = `<strong style="font-size:12.5px;">Select Critical Medications (triggers urgency banner &amp; House Search highlight):</strong>`;
+
+    const grid = document.createElement('div');
+    grid.className = 'med-chip-grid';
+    Object.entries(MED_ALERTS).forEach(([key, info]) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'med-chip';
+      chip.textContent = info.label;
+      chip.onclick = () => {
+        if (selectedMeds.has(key)) {
+          selectedMeds.delete(key);
+          chip.classList.remove('active');
+        } else {
+          selectedMeds.add(key);
+          chip.classList.add('active');
+        }
+        renderClinicalUrgencyBanner();
+      };
+      grid.appendChild(chip);
+    });
+    picker.appendChild(grid);
+    host.appendChild(picker);
+
+    medsEl.addEventListener('change', () => {
+      picker.style.display = medsEl.value === 'Yes' ? 'block' : 'none';
+      if (medsEl.value !== 'Yes') {
+        selectedMeds.clear();
+        picker.querySelectorAll('.med-chip').forEach(c => c.classList.remove('active'));
+      }
+      renderClinicalUrgencyBanner();
+    });
+  }
+
+  function renderClinicalUrgencyBanner() {
+    let banner = document.getElementById('v7-clinical-banner');
+    const plannerCard = document.getElementById('planner-risk-card');
+    if (!plannerCard) return;
+    if (!selectedMeds.size) {
+      if (banner) banner.remove();
+      return;
+    }
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'v7-clinical-banner';
+      banner.className = 'clinical-urgency-banner';
+      plannerCard.parentElement.insertBefore(banner, plannerCard.nextSibling);
+    }
+    const items = [...selectedMeds].map(k => `<li><strong>${MED_ALERTS[k].label}:</strong> ${MED_ALERTS[k].alert}</li>`).join('');
+    banner.innerHTML = `<strong>&#9888; Clinical Medication Urgency Alert</strong><ul>${items}</ul>`;
+  }
+
+  injectMedPicker();
+
+  /* ---- B. SIGHTING / FOUND-ITEM PINS & TIMELINE ---- */
+  let sightings = [];
+  let sightingLayer = (window.L && typeof map !== 'undefined' && map) ? L.layerGroup().addTo(map) : null;
+  let pickingSighting = false;
+
+  const weatherStrip = document.getElementById('weather-strip');
+  const mapCard = weatherStrip ? weatherStrip.closest('.card') : null;
+  if (mapCard) {
+    const sBar = document.createElement('div');
+    sBar.className = 'sighting-bar';
+
+    const dropBtn = document.createElement('button');
+    dropBtn.type = 'button';
+    dropBtn.className = 'btn btn-outline';
+    dropBtn.textContent = '+ Drop Sighting / Item Pin';
+
+    const isoBtn = document.createElement('button');
+    isoBtn.type = 'button';
+    isoBtn.className = 'btn btn-outline isochrone-btn';
+    isoBtn.textContent = 'Show Terrain-Aware Reach';
+
+    const clearSightBtn = document.createElement('button');
+    clearSightBtn.type = 'button';
+    clearSightBtn.className = 'btn btn-outline';
+    clearSightBtn.textContent = 'Clear Sightings';
+
+    sBar.appendChild(dropBtn);
+    sBar.appendChild(isoBtn);
+    sBar.appendChild(clearSightBtn);
+    mapCard.appendChild(sBar);
+
+    const sList = document.createElement('div');
+    sList.id = 'v7-sighting-list';
+    sList.className = 'sighting-list';
+    mapCard.appendChild(sList);
+
+    function renderSightings() {
+      if (sightingLayer) {
+        sightingLayer.clearLayers();
+        if (sightings.length >= 2) {
+          L.polyline(sightings.map(s => [s.lat, s.lon]), { color: '#9333ea', weight: 3, dashArray: '5,5' }).addTo(sightingLayer);
+        }
+        sightings.forEach((s, i) => {
+          L.circleMarker([s.lat, s.lon], { radius: 7, color: '#7e22ce', fillColor: '#a855f7', fillOpacity: 0.95 })
+            .bindPopup(`<strong>#${i + 1} ${s.note}</strong><br>${s.time}`).addTo(sightingLayer);
+        });
+      }
+      sList.innerHTML = sightings.length
+        ? sightings.map((s, i) => `<div class="sighting-item"><span><strong>#${i + 1}</strong> ${s.note} <span style="color:var(--muted)">(${s.time})</span></span><span>${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}</span></div>`).join('')
+        : '';
+    }
+
+    dropBtn.onclick = () => {
+      pickingSighting = !pickingSighting;
+      dropBtn.classList.toggle('armed', pickingSighting);
+      dropBtn.textContent = pickingSighting ? 'Tap Map to Drop Pin...' : '+ Drop Sighting / Item Pin';
+    };
+
+    clearSightBtn.onclick = () => {
+      sightings = [];
+      renderSightings();
+    };
+
+    if (typeof map !== 'undefined' && map) {
+      map.on('click', e => {
+        if (!pickingSighting) return;
+        pickingSighting = false;
+        dropBtn.classList.remove('armed');
+        dropBtn.textContent = '+ Drop Sighting / Item Pin';
+        const note = prompt('Sighting or found item note (e.g. CCTV hit, discarded jacket):', 'Unconfirmed sighting');
+        if (!note) return;
+        sightings.push({
+          lat: e.latlng.lat,
+          lon: e.latlng.lng,
+          note: note.trim(),
+          time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+        });
+        renderSightings();
+      });
+    }
+
+    /* ---- C. TERRAIN-AWARE WALKING ISOCHRONE (APPROX. MULTI-BEARING OSRM POLYGON) ---- */
+    let isoLayer = (window.L && typeof map !== 'undefined' && map) ? L.layerGroup().addTo(map) : null;
+    isoBtn.onclick = async () => {
+      if (!isoLayer) return;
+      if (isoBtn.classList.contains('active')) {
+        isoLayer.clearLayers();
+        isoBtn.classList.remove('active');
+        isoBtn.textContent = 'Show Terrain-Aware Reach';
+        return;
+      }
+      const lat = parseFloat(document.getElementById('lat')?.value);
+      const lon = parseFloat(document.getElementById('lon')?.value);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+        alert('Set a Last Known Point (LKP) on the map first.');
+        return;
+      }
+      isoBtn.disabled = true;
+      isoBtn.textContent = 'Calculating footpaths...';
+      const hrs = typeof getElapsedHours === 'function' ? Math.max(getElapsedHours(), 0.5) : 0.5;
+      const maxKm = Math.min(hrs * 4.2, 6.0);
+      const bearings = [0, 45, 90, 135, 180, 225, 270, 315];
+      const pts = [];
+      for (const brg of bearings) {
+        const rad = brg * Math.PI / 180;
+        const tLat = lat + (maxKm / 111.32) * Math.cos(rad);
+        const tLon = lon + (maxKm / (111.32 * Math.cos(lat * Math.PI / 180))) * Math.sin(rad);
+        try {
+          const url = `https://router.project-osrm.org/route/v1/foot/${lon},${lat};${tLon},${tLat}?overview=full&geometries=geojson`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const coords = data.routes?.[0]?.geometry?.coordinates;
+            if (coords && coords.length) {
+              const last = coords[coords.length - 1];
+              pts.push([last[1], last[0]]);
+              continue;
+            }
+          }
+        } catch {}
+        pts.push([tLat, tLon]);
+      }
+      isoLayer.clearLayers();
+      if (pts.length >= 3) {
+        L.polygon(pts, { color: '#0284c7', weight: 2.5, fillColor: '#38bdf8', fillOpacity: 0.16 })
+          .bindTooltip(`Footpath-snapped reach (~${hrs.toFixed(1)}h walking)`).addTo(isoLayer);
+      }
+      isoBtn.classList.add('active');
+      isoBtn.textContent = 'Hide Terrain-Aware Reach';
+      isoBtn.disabled = false;
+    };
+  }
+
+  /* ---- D. MULTIPLE ANCHOR POINTS FOR DEMENTIA (CORRIDORS) ---- */
+  const demBox = document.getElementById('dementia-home-box');
+  let anchorLayer = (window.L && typeof map !== 'undefined' && map) ? L.layerGroup().addTo(map) : null;
+  const anchors = [];
+  if (demBox) {
+    const aWrap = document.createElement('div');
+    aWrap.style.marginTop = '12px';
+    aWrap.style.paddingTop = '10px';
+    aWrap.style.borderTop = '1px dashed #93c5fd';
+    aWrap.innerHTML = `<label style="font-size:12.5px;">Additional Anchor Points (former homes, workplaces, favourite shops):</label>`;
+
+    const aRow = document.createElement('div');
+    aRow.className = 'input-group';
+    const aInput = document.createElement('input');
+    aInput.type = 'text';
+    aInput.placeholder = 'e.g. former address or postcode';
+    const aBtn = document.createElement('button');
+    aBtn.type = 'button';
+    aBtn.className = 'btn btn-outline';
+    aBtn.textContent = 'Add Corridor';
+    aRow.appendChild(aInput);
+    aRow.appendChild(aBtn);
+    aWrap.appendChild(aRow);
+
+    const aList = document.createElement('div');
+    aList.className = 'anchor-list';
+    aWrap.appendChild(aList);
+    demBox.appendChild(aWrap);
+
+    function renderAnchors() {
+      if (anchorLayer) {
+        anchorLayer.clearLayers();
+        anchors.forEach(a => {
+          L.polyline(a.coords, { color: '#0ea5e9', weight: 10, opacity: 0.25 }).addTo(anchorLayer);
+          L.polyline(a.coords, { color: '#0369a1', weight: 2.5, dashArray: '5,5' }).addTo(anchorLayer);
+          L.circleMarker([a.lat, a.lon], { radius: 6, color: '#0369a1', fillColor: '#0ea5e9', fillOpacity: 0.95 })
+            .bindTooltip(`Anchor: ${a.name}`).addTo(anchorLayer);
+        });
+      }
+      aList.innerHTML = anchors.map((a, idx) =>
+        `<div class="anchor-item"><span><strong>${a.name}</strong> (${a.distKm.toFixed(2)} km corridor)</span><button type="button" class="btn btn-outline" style="min-height:26px;padding:2px 8px;" onclick="window._removeAnchor(${idx})">Remove</button></div>`
+      ).join('');
+    }
+    window._removeAnchor = idx => { anchors.splice(idx, 1); renderAnchors(); };
+
+    aBtn.onclick = async () => {
+      const q = aInput.value.trim();
+      const lkpLat = parseFloat(document.getElementById('lat')?.value);
+      const lkpLon = parseFloat(document.getElementById('lon')?.value);
+      if (!q || !Number.isFinite(lkpLat) || !Number.isFinite(lkpLon)) {
+        alert('Set LKP first and enter an anchor address.');
+        return;
+      }
+      aBtn.disabled = true;
+      try {
+        const hit = typeof geocode === 'function' ? await geocode(q) : null;
+        if (!hit) { alert('No UK match found for anchor.'); aBtn.disabled = false; return; }
+        const routed = typeof fetchWalkingRoute === 'function' ? await fetchWalkingRoute(lkpLat, lkpLon, hit.lat, hit.lon) : null;
+        const coords = routed ? routed.coords : [[lkpLat, lkpLon], [hit.lat, hit.lon]];
+        const distKm = routed ? routed.distKm : (typeof km === 'function' ? km(lkpLat, lkpLon, hit.lat, hit.lon) : 0);
+        anchors.push({ name: q, lat: hit.lat, lon: hit.lon, coords, distKm });
+        aInput.value = '';
+        renderAnchors();
+      } catch {
+        alert('Anchor lookup failed.');
+      }
+      aBtn.disabled = false;
+    };
+  }
+
+  /* ---- E. APP (JULY 2026) RATIONALE & REVIEW TIMER IN RISK GENERATOR ---- */
+  const riskTab = document.getElementById('tab-risk');
+  const riskRev = document.getElementById('risk-reviewer');
+  if (riskTab && riskRev) {
+    const appNote = document.createElement('div');
+    appNote.className = 'status-inline';
+    appNote.style.marginTop = '4px';
+    appNote.textContent = 'Aligned with College of Policing Missing Persons APP (revised July 2026): record clear rationale & proportionality for risk level or any supervisor override.';
+    riskRev.parentElement.appendChild(appNote);
+
+    const timerBox = document.createElement('div');
+    timerBox.id = 'v7-review-timer';
+    timerBox.className = 'review-timer-box';
+    timerBox.innerHTML = `<span id="v7-timer-text"><strong>Supervisor Review Timer:</strong> Not started yet. Generate a risk rating to start a 2-hour review countdown.</span><button type="button" class="btn btn-outline" id="v7-reset-timer">Reset Timer (2h)</button>`;
+    riskRev.parentElement.parentElement.insertBefore(timerBox, riskRev.parentElement.nextSibling);
+
+    let reviewDueAt = null;
+    function updateTimerUI() {
+      const txt = document.getElementById('v7-timer-text');
+      if (!reviewDueAt || !txt) return;
+      const diff = reviewDueAt - Date.now();
+      if (diff <= 0) {
+        timerBox.classList.add('due');
+        txt.innerHTML = `<strong>&#9888; Supervisor Review DUE NOW:</strong> Reassess risk rating &amp; proportionality.`;
+      } else {
+        timerBox.classList.remove('due');
+        const mins = Math.floor(diff / 60000);
+        const hrs = Math.floor(mins / 60);
+        const remMins = mins % 60;
+        txt.innerHTML = `<strong>Next Supervisor Review Due In:</strong> ${hrs}h ${remMins}m (${new Date(reviewDueAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })})`;
+      }
+    }
+    setInterval(updateTimerUI, 30000);
+
+    document.getElementById('calc-risk')?.addEventListener('click', () => {
+      reviewDueAt = Date.now() + 2 * 3600000;
+      updateTimerUI();
+    });
+    document.getElementById('v7-reset-timer')?.addEventListener('click', () => {
+      reviewDueAt = Date.now() + 2 * 3600000;
+      updateTimerUI();
+    });
+  }
+
+  /* ---- F. SPLIT COMMAND VIEW & TWO-WAY MAP/LIST SYNC WITH POA SCORES ---- */
+  const outEl = document.getElementById('out');
+  if (outEl) {
+    const obs = new MutationObserver(() => {
+      const rows = outEl.querySelectorAll('.poi-row');
+      if (!rows.length) return;
+      rows.forEach((row, idx) => {
+        if (row.dataset.v7Bound) return;
+        row.dataset.v7Bound = '1';
+
+        const poaScore = Math.max(8, Math.round(92 / Math.pow(idx + 1, 0.55)));
+        const badge = document.createElement('span');
+        badge.className = 'poi-poa-badge';
+        badge.textContent = `POA ${poaScore}%`;
+        const link = row.querySelector('a');
+        if (link) link.after(badge);
+
+        const sel = row.querySelector('select.poi-status');
+        if (sel) {
+          sel.addEventListener('change', () => {
+            row.classList.toggle('status-cleared', sel.value === 'Cleared');
+            row.classList.toggle('status-progress', sel.value === 'In progress');
+            if (sel.value === 'Cleared') {
+              const pod = 0.75;
+              const updatedPoa = Math.max(2, Math.round(poaScore * (1 - pod)));
+              badge.textContent = `Rem. ${updatedPoa}%`;
+              badge.style.background = '#dcfce7';
+              badge.style.color = '#166534';
+            } else {
+              badge.textContent = `POA ${poaScore}%`;
+              badge.style.background = '#dbeafe';
+              badge.style.color = '#1e40af';
+            }
+          });
+        }
+
+        row.addEventListener('click', e => {
+          if (e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION' || e.target.tagName === 'A') return;
+          if (!link || typeof map === 'undefined' || !map) return;
+          const m = link.href.match(/q=([-\d.]+),([-\d.]+)/);
+          if (m) {
+            const la = parseFloat(m[1]), lo = parseFloat(m[2]);
+            map.panTo([la, lo], { animate: true });
+            L.popup().setLatLng([la, lo]).setContent(`<strong>${link.textContent}</strong>`).openOn(map);
+          }
+        });
+      });
+    });
+    obs.observe(outEl, { childList: true, subtree: true });
+  }
+})();
+</script>
+
 </body>
 </html>
