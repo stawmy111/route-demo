@@ -796,6 +796,51 @@ body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; co
   border-color: #0284c7;
 }
 
+
+/* --- v9: SURVIVABILITY CLOCK, SIGHTING EVALUATION, INLINE MODAL & BRIEFING --- */
+.surv-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: var(--surface-alt);
+  font-size: 13px;
+}
+.surv-box.warn { border-color: #f59e0b; background: var(--risk-med-bg); color: var(--risk-med-text); }
+.surv-box.crit { border-color: #ef4444; background: var(--risk-high-bg); color: var(--risk-high-text); }
+.surv-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-weight:700; margin-bottom:6px; }
+.surv-pill { font-size:11.5px; padding:2px 9px; border-radius:999px; border:1px solid currentColor; }
+.sighting-eval-card {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12.5px;
+}
+.sighting-eval-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; }
+.sighting-badges { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.s-badge { font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:#e2e8f0; color:#0f172a; }
+.s-badge.confirmed { background:#dcfce7; color:#166534; }
+.s-badge.corroborated { background:#dbeafe; color:#1e40af; }
+.s-badge.unverified { background:#fef3c7; color:#92400e; }
+.s-badge.ruled-out { background:#fee2e2; color:#991b1b; }
+.s-badge.hyp { background:#f3e8ff; color:#6b21a8; }
+.sighting-controls { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:6px; margin-top:8px; }
+.sighting-controls select, .sighting-controls input { min-height:32px; padding:4px 8px; font-size:12px; }
+.v9-modal-backdrop {
+  position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:2000;
+  display:none; align-items:center; justify-content:center; padding:16px;
+}
+.v9-modal-backdrop.open { display:flex; }
+.v9-modal {
+  width:100%; max-width:460px; background:var(--surface); color:var(--text);
+  border:1px solid var(--border); border-radius:12px; padding:18px; box-shadow:0 16px 40px rgba(0,0,0,0.3);
+}
+.v9-modal h3 { margin:0 0 8px; font-size:16px; text-transform:none; letter-spacing:0; }
+.v9-modal-grid { display:grid; gap:10px; margin-top:8px; }
+.v9-gov-note { font-size:12px; color:var(--muted); margin-top:8px; }
+
 </style>
 </head>
 <body>
@@ -805,7 +850,7 @@ body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; co
     <div class="brand">
       <div style="display:flex;align-items:center;gap:10px;"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMGYxNzJhIi8+CiAgPHBhdGggZD0iTTI1NiA3NiBMNDAyIDEyNiBWMjY2IEM0MDIgMzU4IDMzOCA0MTggMjU2IDQ0NiBDMTc0IDQxOCAxMTAgMzU4IDExMCAyNjYgVjEyNiBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMjU2IDExMiBMMzQ4IDMzMiBMMjU2IDI2OCBMMTY0IDMzMiBaIiBmaWxsPSIjMjU2M2ViIi8+CiAgPHBhdGggZD0iTTI1NiAxMTIgTDM0OCAzMzIgTDI1NiAyNjggWiIgZmlsbD0iIzNiODJmNiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjU2LDI5OCAyNzgsMzMyIDI1NiwzNzQgMjM0LDMzMiIgZmlsbD0iI2Y1OWUwYiIvPgo8L3N2Zz4=" alt="MP Planner Logo" style="width:34px;height:34px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.35);"><h1>Missing Person Search &amp; Risk Planner</h1></div>
       <div class="brand-right">
-        <span class="badge-proto">Prototype v2 &bull; Not for live cases</span>
+        <span class="badge-proto">Prototype v2 &bull; England &amp; Wales / Avon &amp; Somerset (Not for live cases)</span>
         <button id="night-toggle" class="mode-btn" type="button" aria-pressed="false">Night Mode</button>
       </div>
     </div>
@@ -998,7 +1043,7 @@ body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; co
   <section id="tab-powers" class="tab-panel">
     <div class="card">
       <h2>UK Police Powers for Missing Persons</h2>
-      <p class="subtitle">Quick-reference guide to statutory and common-law powers used in England &amp; Wales missing person investigations, aligned with the revised College of Policing Missing Persons APP (July 2026). Always verify local force policy and seek supervisor authority where required.</p>
+      <p class="subtitle">Quick-reference guide to statutory and common-law powers for England &amp; Wales (Bristol / Avon &amp; Somerset context), aligned with the revised College of Policing Missing Persons APP (July 2026). Always verify local force policy and seek supervisor authority where required.</p>
 
       <div style="margin:12px 0 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
         <label for="powers-filter" style="margin:0; font-weight:600;">Filter by Vulnerability / Category:</label>
@@ -1797,7 +1842,7 @@ function renderBusTab(stops, relationRefsByNode) {
 }
 
 /* --- RUN SEARCH PLANNER --- */
-let currentBriefingItems = [];
+let currentBriefingItems = []; window.currentBriefingItems = currentBriefingItems; window.currentBriefingItems = currentBriefingItems;
 
 $('go').onclick = async () => {
   const out = $('out'), lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
@@ -1911,7 +1956,7 @@ $('go').onclick = async () => {
   const cacheKey = `${cat}|${radius}|${lat.toFixed(3)}|${lon.toFixed(3)}`;
 
   $('go').disabled = true;
-  currentBriefingItems = [];
+  currentBriefingItems = []; window.currentBriefingItems = currentBriefingItems;
   try {
     const els = await fetchOverpass(query, cacheKey);
     status.innerHTML = `Points of interest within ${radius / 1000} km. Update sector status as teams search.` + (lastOverpassFromCache ? ' <span class="cache-badge">Cached result</span>' : '');
@@ -3890,6 +3935,383 @@ renderHouseChecklist();
       card.style.display = (val === 'all' || cats.includes(val)) ? '' : 'none';
     });
   });
+})();
+</script>
+
+
+<div id="v9-sighting-modal" class="v9-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="v9-sm-title">
+  <div class="v9-modal">
+    <h3 id="v9-sm-title">Evaluate &amp; Log Sighting / Found Item</h3>
+    <div id="v9-sm-coords" class="status-inline"></div>
+    <div class="v9-modal-grid">
+      <div>
+        <label for="v9-sm-note">Description / Source</label>
+        <input id="v9-sm-note" type="text" placeholder="e.g. Ring doorbell hit, bus driver, discarded coat">
+      </div>
+      <div>
+        <label for="v9-sm-status">Corroboration Status</label>
+        <select id="v9-sm-status">
+          <option value="unverified">Unverified (single report)</option>
+          <option value="corroborated">Corroborated (2+ sources / partial match)</option>
+          <option value="confirmed">Confirmed (CCTV / officer / ID)</option>
+          <option value="ruled-out">Ruled Out (false positive)</option>
+        </select>
+      </div>
+      <div>
+        <label for="v9-sm-hyp">Working Hypothesis</label>
+        <select id="v9-sm-hyp">
+          <option value="transit">In transit / corridor movement</option>
+          <option value="anchor">Heading to anchor / former home</option>
+          <option value="shelter">Sheltering / public hub</option>
+          <option value="concealment">Concealment / hazard proximity</option>
+        </select>
+      </div>
+      <div>
+        <label for="v9-sm-conf">Confidence (1–5)</label>
+        <select id="v9-sm-conf">
+          <option value="3">3 — Moderate</option>
+          <option value="1">1 — Very Low</option>
+          <option value="2">2 — Low</option>
+          <option value="4">4 — High</option>
+          <option value="5">5 — Very High</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="v9-sm-save">Save Sighting</button>
+      <button type="button" class="btn btn-secondary" id="v9-sm-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initV9OperationalSuite() {
+  const UNIFIED_KEY = 'mp_planner_unified_v9';
+  const mapCard = document.getElementById('weather-strip')?.closest('.card');
+  if (!mapCard) return;
+
+  /* --- 1. SURVIVABILITY & EXPOSURE CLOCK --- */
+  const survBox = document.createElement('div');
+  survBox.id = 'v9-surv-clock';
+  survBox.className = 'surv-box';
+  survBox.innerHTML = `
+    <div class="surv-header">
+      <span>Survivability &amp; Exposure Clock (England &amp; Wales Triage)</span>
+      <span id="v9-surv-pill" class="surv-pill">Awaiting LKP &amp; Weather</span>
+    </div>
+    <div id="v9-surv-body" class="subtitle" style="margin:0;">Set LKP and time last seen to estimate cold/wet exposure, battery-drain window, and IMPSA/PolSA escalation cues.</div>
+  `;
+  const weatherStrip = document.getElementById('weather-strip');
+  if (weatherStrip) weatherStrip.after(survBox);
+
+  function updateSurvivabilityClock() {
+    const hrs = typeof getElapsedHours === 'function' ? getElapsedHours() : 0;
+    const cat = document.getElementById('cat')?.value || 'adult';
+    const weatherExp = document.getElementById('weather-exp')?.value || 'Unknown';
+    const meds = document.getElementById('meds')?.value || 'Unknown';
+    const phone = document.getElementById('phone')?.value || 'Unknown';
+    const stripText = weatherStrip ? weatherStrip.textContent || '' : '';
+    const tempMatch = stripText.match(/Temp:\s*(-?\d+(?:\.\d+)?)°C/);
+    const rainMatch = stripText.match(/Rain:\s*(\d+(?:\.\d+)?)\s*mm/);
+    const temp = tempMatch ? parseFloat(tempMatch[1]) : null;
+    const rain = rainMatch ? parseFloat(rainMatch[1]) : 0;
+    const isDark = /Dark\s*\/\s*Night/i.test(stripText);
+
+    let level = 'ok';
+    let label = 'Standard Watch';
+    const notes = [];
+
+    const coldRisk = (temp !== null && temp <= 6) || weatherExp === 'Yes';
+    const wetRisk = rain >= 1.0 || weatherExp === 'Yes';
+
+    if (cat === 'dementia' && (coldRisk || hrs >= 4)) {
+      level = 'crit'; label = 'Elevated Hypothermia / Disorientation';
+      notes.push('Dementia + cold/elapsed time: prioritise linear edges, gardens, and former anchors.');
+    } else if (cat === 'despondent' && (hrs >= 1 || isDark)) {
+      level = 'crit'; label = 'Critical Time-Sensitivity';
+      notes.push('Despondent profile: expedite water/elevated/rail checks & IMPSA/PolSA advice.');
+    } else if (coldRisk && wetRisk) {
+      level = 'crit'; label = 'Cold & Wet Exposure Alert';
+      notes.push('Wet + cold accelerates heat loss; consider early PolSA/Lowland Rescue/Fire liaison.');
+    } else if (coldRisk || isDark || hrs >= 6) {
+      level = 'warn'; label = 'Heightened Watch';
+      notes.push(isDark ? 'Hours of darkness active — add low-light/PPE hazards to sector tasking.' : 'Monitor elapsed duration & supervisor review cadence.');
+    } else {
+      notes.push('Continue standard sector clearance and corroborate sightings before shifting LKP.');
+    }
+
+    if (meds === 'Yes') notes.push('Medication dependency flagged — verify missed-dose window with NHS/crisis lead.');
+    if (phone === 'Yes') notes.push('Phone carried — est. battery/comms window degrades rapidly in cold/signal fringe.');
+    if (hrs >= 12 || level === 'crit') notes.push('IMPSA / PolSA escalation cue: consider specialist search adviser & multi-agency deconfliction.');
+
+    survBox.className = 'surv-box ' + (level === 'crit' ? 'crit' : (level === 'warn' ? 'warn' : ''));
+    const pill = document.getElementById('v9-surv-pill');
+    const body = document.getElementById('v9-surv-body');
+    if (pill) pill.textContent = label;
+    if (body) {
+      const tempStr = temp !== null ? `${temp.toFixed(1)}°C` : 'temp n/a';
+      body.innerHTML = `<strong>Elapsed:</strong> ${hrs.toFixed(1)}h &middot; <strong>Conditions:</strong> ${tempStr}, rain ${rain.toFixed(1)}mm${isDark ? ', dark' : ''}<br>${notes.join(' ')}`;
+    }
+  }
+
+  ['cat','left-time','weather-exp','meds','phone','lat','lon'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', updateSurvivabilityClock);
+  });
+  setInterval(updateSurvivabilityClock, 30000);
+  setTimeout(updateSurvivabilityClock, 800);
+
+  /* --- 2. SIGHTING & EVALUATION ENGINE (REPLACING prompt() WITH INLINE MODAL) --- */
+  const modal = document.getElementById('v9-sighting-modal');
+  const smCoords = document.getElementById('v9-sm-coords');
+  const smNote = document.getElementById('v9-sm-note');
+  const smStatus = document.getElementById('v9-sm-status');
+  const smHyp = document.getElementById('v9-sm-hyp');
+  const smConf = document.getElementById('v9-sm-conf');
+  let pendingLatLng = null;
+  let evalSightings = [];
+
+  const statusLabels = {
+    confirmed: 'Confirmed',
+    corroborated: 'Corroborated',
+    unverified: 'Unverified',
+    'ruled-out': 'Ruled Out'
+  };
+  const hypLabels = {
+    transit: 'Hypothesis: In transit',
+    anchor: 'Hypothesis: Anchor / former home',
+    shelter: 'Hypothesis: Sheltering / hub',
+    concealment: 'Hypothesis: Concealment / hazard'
+  };
+
+  let evalListEl = document.getElementById('v9-sighting-eval-list');
+  if (!evalListEl) {
+    evalListEl = document.createElement('div');
+    evalListEl.id = 'v9-sighting-eval-list';
+    mapCard.appendChild(evalListEl);
+  }
+
+  const evalLayer = (window.L && typeof map !== 'undefined' && map) ? L.layerGroup().addTo(map) : null;
+
+  function saveUnified() {
+    try {
+      const prev = JSON.parse(localStorage.getItem(UNIFIED_KEY) || '{}');
+      prev.sightings = evalSightings;
+      prev.updatedAt = new Date().toISOString();
+      localStorage.setItem(UNIFIED_KEY, JSON.stringify(prev));
+    } catch {}
+  }
+
+  const escHtml = s => String(s || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+  function renderEvalSightings() {
+    if (evalLayer) {
+      evalLayer.clearLayers();
+      const active = evalSightings.filter(s => s.status !== 'ruled-out');
+      if (active.length >= 2) {
+        L.polyline(active.map(s => [s.lat, s.lon]), { color: '#7e22ce', weight: 3, dashArray: '6,5' }).addTo(evalLayer);
+      }
+      evalSightings.forEach((s, i) => {
+        const isRuled = s.status === 'ruled-out';
+        const col = s.status === 'confirmed' ? '#16a34a' : (isRuled ? '#94a3b8' : '#7e22ce');
+        L.circleMarker([s.lat, s.lon], {
+          radius: isRuled ? 5 : 7,
+          color: col,
+          fillColor: col,
+          fillOpacity: isRuled ? 0.35 : 0.9
+        }).bindPopup(`<strong>#${i + 1} ${s.note}</strong><br>${statusLabels[s.status]} &middot; Conf ${s.conf}/5`).addTo(evalLayer);
+      });
+    }
+
+    const v7List = document.getElementById('v7-sighting-list');
+    if (v7List) v7List.style.display = 'none';
+
+    if (!evalSightings.length) {
+      evalListEl.innerHTML = '';
+      return;
+    }
+
+    const activeSightings = evalSightings.filter(s => s.status !== 'ruled-out');
+    const activeCount = activeSightings.length;
+    const confirmedCount = activeSightings.filter(s => s.status === 'confirmed' || s.status === 'corroborated').length;
+    const shiftCue = confirmedCount >= 1 ? ' <strong>Action cue:</strong> Corroborated/confirmed sighting logged — review whether LKP/rings need shifting with supervisor.' : '';
+    evalListEl.innerHTML = `<div class="status-inline" style="margin-top:8px;"><strong>Sighting Evaluation Log:</strong> ${activeCount} active / ${evalSightings.length} total (ruled-out sightings excluded from track &amp; LKP shift cues).${shiftCue}</div>` +
+      evalSightings.map((s, idx) => `
+        <div class="sighting-eval-card">
+          <div class="sighting-eval-top">
+            <div><strong>#${idx + 1} ${escHtml(s.note)}</strong> <span class="status-inline">(${s.time} &middot; ${s.lat.toFixed(4)}, ${s.lon.toFixed(4)})</span></div>
+            <button type="button" class="btn btn-outline" style="min-height:26px;padding:2px 8px;" data-del-sighting="${idx}">Remove</button>
+          </div>
+          <div class="sighting-badges">
+            <span class="s-badge ${s.status}">${statusLabels[s.status]}</span>
+            <span class="s-badge hyp">${hypLabels[s.hyp]}</span>
+            <span class="s-badge">Confidence ${s.conf}/5</span>
+          </div>
+          <div class="sighting-controls">
+            <select data-s-idx="${idx}" data-field="status" aria-label="Sighting status">
+              <option value="unverified" ${s.status==='unverified'?'selected':''}>Unverified</option>
+              <option value="corroborated" ${s.status==='corroborated'?'selected':''}>Corroborated</option>
+              <option value="confirmed" ${s.status==='confirmed'?'selected':''}>Confirmed</option>
+              <option value="ruled-out" ${s.status==='ruled-out'?'selected':''}>Ruled Out</option>
+            </select>
+            <select data-s-idx="${idx}" data-field="hyp" aria-label="Sighting hypothesis">
+              <option value="transit" ${s.hyp==='transit'?'selected':''}>In transit</option>
+              <option value="anchor" ${s.hyp==='anchor'?'selected':''}>Anchor / former home</option>
+              <option value="shelter" ${s.hyp==='shelter'?'selected':''}>Sheltering / hub</option>
+              <option value="concealment" ${s.hyp==='concealment'?'selected':''}>Concealment / hazard</option>
+            </select>
+            <select data-s-idx="${idx}" data-field="conf" aria-label="Confidence">
+              <option value="1" ${s.conf==='1'?'selected':''}>Conf 1/5</option>
+              <option value="2" ${s.conf==='2'?'selected':''}>Conf 2/5</option>
+              <option value="3" ${s.conf==='3'?'selected':''}>Conf 3/5</option>
+              <option value="4" ${s.conf==='4'?'selected':''}>Conf 4/5</option>
+              <option value="5" ${s.conf==='5'?'selected':''}>Conf 5/5</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+
+    evalListEl.querySelectorAll('select[data-s-idx]').forEach(sel => {
+      sel.onchange = () => {
+        const i = Number(sel.dataset.sIdx);
+        const f = sel.dataset.field;
+        if (evalSightings[i]) {
+          evalSightings[i][f] = sel.value;
+          saveUnified();
+          renderEvalSightings();
+        }
+      };
+    });
+    evalListEl.querySelectorAll('button[data-del-sighting]').forEach(btn => {
+      btn.onclick = () => {
+        evalSightings.splice(Number(btn.dataset.delSighting), 1);
+        saveUnified();
+        renderEvalSightings();
+      };
+    });
+  }
+
+  // Intercept map clicks when dropping a sighting pin (capture phase to bypass v7 prompt)
+  if (typeof map !== 'undefined' && map) {
+    map.getContainer().addEventListener('click', () => {
+      const dropBtn = [...mapCard.querySelectorAll('button')].find(b => /Tap Map to Drop Pin/i.test(b.textContent));
+      if (dropBtn && typeof map.mouseEventToLatLng === 'function') {
+        // Handled via modal trigger below
+      }
+    }, true);
+  }
+
+  // Replace v7 dropBtn click behaviour cleanly with inline modal
+  const allMapBtns = [...mapCard.querySelectorAll('button')];
+  const dropBtn = allMapBtns.find(b => b.textContent.includes('Drop Sighting'));
+  const clearSightBtn = allMapBtns.find(b => b.textContent.includes('Clear Sightings'));
+  let armedForModal = false;
+
+  if (dropBtn) {
+    dropBtn.addEventListener('click', e => {
+      e.stopImmediatePropagation();
+      armedForModal = !armedForModal;
+      dropBtn.classList.toggle('armed', armedForModal);
+      dropBtn.textContent = armedForModal ? 'Tap Map to Log Sighting...' : '+ Drop Sighting / Item Pin';
+    }, true);
+  }
+  if (clearSightBtn) {
+    clearSightBtn.addEventListener('click', e => {
+      e.stopImmediatePropagation();
+      evalSightings = [];
+      saveUnified();
+      renderEvalSightings();
+    }, true);
+  }
+  if (typeof map !== 'undefined' && map) {
+    map.on('click', e => {
+      if (!armedForModal) return;
+      armedForModal = false;
+      if (dropBtn) {
+        dropBtn.classList.remove('armed');
+        dropBtn.textContent = '+ Drop Sighting / Item Pin';
+      }
+      pendingLatLng = e.latlng;
+      smCoords.textContent = `Coordinates: ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+      smNote.value = '';
+      smStatus.value = 'unverified';
+      smHyp.value = 'transit';
+      smConf.value = '3';
+      modal.classList.add('open');
+      setTimeout(() => smNote.focus(), 40);
+    }, 0);
+  }
+
+  document.getElementById('v9-sm-cancel').onclick = () => {
+    modal.classList.remove('open');
+    pendingLatLng = null;
+  };
+  document.getElementById('v9-sm-save').onclick = () => {
+    if (!pendingLatLng) return;
+    evalSightings.push({
+      lat: pendingLatLng.lat,
+      lon: pendingLatLng.lng,
+      note: (smNote.value || 'Unconfirmed sighting').trim(),
+      status: smStatus.value,
+      hyp: smHyp.value,
+      conf: smConf.value,
+      time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    });
+    modal.classList.remove('open');
+    pendingLatLng = null;
+    saveUnified();
+    renderEvalSightings();
+  };
+
+  /* --- 3. IMPSA / POLSA HANDOVER & REDACTED EXPORT --- */
+  const riskCard = document.getElementById('planner-risk-card');
+  if (riskCard && !document.getElementById('v9-handover-btn')) {
+    const shareBar = document.getElementById('share-plan-bar') || riskCard;
+    const hBtn = document.createElement('button');
+    hBtn.type = 'button';
+    hBtn.id = 'v9-handover-btn';
+    hBtn.className = 'btn btn-outline';
+    hBtn.textContent = 'Copy IMPSA / PolSA Handover';
+    const toast = document.createElement('span');
+    toast.className = 'toast';
+    shareBar.appendChild(hBtn);
+    shareBar.appendChild(toast);
+
+    const gov = document.createElement('div');
+    gov.className = 'v9-gov-note';
+    gov.textContent = 'Governance: England & Wales / College of Policing APP (July 2026) & Avon/Bristol local force policy. Strip free-text notes before sharing links.';
+    riskCard.appendChild(gov);
+
+    hBtn.onclick = async () => {
+      const lat = document.getElementById('lat')?.value || 'n/a';
+      const lon = document.getElementById('lon')?.value || 'n/a';
+      const cat = document.getElementById('cat')?.value || 'n/a';
+      const riskBadge = document.getElementById('planner-risk-badge')?.textContent || 'Pending';
+      const survText = document.getElementById('v9-surv-body')?.textContent || '';
+      const activeSightings = evalSightings.filter(s => s.status !== 'ruled-out');
+      const lines = [
+        'IMPSA / POLSA HANDOVER PACK (ENGLAND & WALES — PROTOTYPE)',
+        `Category: ${cat} | Risk: ${riskBadge} | LKP: ${lat}, ${lon}`,
+        `Survivability: ${survText}`,
+        `Active Sightings (${activeSightings.length}):`,
+        ...activeSightings.map((s, i) => `  #${i+1} [${statusLabels[s.status]}, conf ${s.conf}/5, ${hypLabels[s.hyp]}] ${s.note} (${s.time})`),
+        `Sectors (${(window.currentBriefingItems || []).length}):`,
+        ...(window.currentBriefingItems || []).slice(0, 12).map(i => `  [${i.status}] ${i.name} (${i.dist} km)`)
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        toast.textContent = 'IMPSA/PolSA handover copied!';
+        setTimeout(() => { toast.textContent = ''; }, 3000);
+      } catch { toast.textContent = 'Copy blocked.'; }
+    };
+  }
+
+  // Restore saved sightings on load
+  try {
+    const saved = JSON.parse(localStorage.getItem(UNIFIED_KEY) || '{}');
+    if (Array.isArray(saved.sightings)) {
+      evalSightings = saved.sightings;
+      renderEvalSightings();
+    }
+  } catch {}
 })();
 </script>
 
