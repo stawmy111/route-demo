@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MP Planner">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMGYxNzJhIi8+CiAgPHBhdGggZD0iTTI1NiA3NiBMNDAyIDEyNiBWMjY2IEM0MDIgMzU4IDMzOCA0MTggMjU2IDQ0NiBDMTc0IDQxOCAxMTAgMzU4IDExMCAyNjYgVjEyNiBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMjU2IDExMiBMMzQ4IDMzMiBMMjU2IDI2OCBMMTY0IDMzMiBaIiBmaWxsPSIjMjU2M2ViIi8+CiAgPHBhdGggZD0iTTI1NiAxMTIgTDM0OCAzMzIgTDI1NiAyNjggWiIgZmlsbD0iIzNiODJmNiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjU2LDI5OCAyNzgsMzMyIDI1NiwzNzQgMjM0LDMzMiIgZmlsbD0iI2Y1OWUwYiIvPgo8L3N2Zz4=">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMGYxNzJhIi8+CiAgPHBhdGggZD0iTTI1NiA3NiBMNDAyIDEyNiBWMjY2IEM0MDIgMzU4IDMzOCA0MTggMjU2IDQ0NiBDMTc0IDQxOCAxMTAgMzU4IDExMCAyNjYgVjEyNiBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMjU2IDExMiBMMzQ4IDMzMiBMMjU2IDI2OCBMMTY0IDMzMiBaIiBmaWxsPSIjMjU2M2ViIi8+CiAgPHBhdGggZD0iTTI1NiAxMTIgTDM0OCAzMzIgTDI1NiAyNjggWiIgZmlsbD0iIzNiODJmNiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjU2LDI5OCAyNzgsMzMyIDI1NiwzNzQgMjM0LDMzMiIgZmlsbD0iI2Y1OWUwYiIvPgo8L3N2Zz4=">
 <title>Missing Person Search &amp; Risk Planner (v2)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -600,7 +604,7 @@ body.night-mode .risk-sync-banner {
 <header>
   <div class="header-inner">
     <div class="brand">
-      <h1>Missing Person Search &amp; Risk Planner</h1>
+      <div style="display:flex;align-items:center;gap:10px;"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMGYxNzJhIi8+CiAgPHBhdGggZD0iTTI1NiA3NiBMNDAyIDEyNiBWMjY2IEM0MDIgMzU4IDMzOCA0MTggMjU2IDQ0NiBDMTc0IDQxOCAxMTAgMzU4IDExMCAyNjYgVjEyNiBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMjU2IDExMiBMMzQ4IDMzMiBMMjU2IDI2OCBMMTY0IDMzMiBaIiBmaWxsPSIjMjU2M2ViIi8+CiAgPHBhdGggZD0iTTI1NiAxMTIgTDM0OCAzMzIgTDI1NiAyNjggWiIgZmlsbD0iIzNiODJmNiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjU2LDI5OCAyNzgsMzMyIDI1NiwzNzQgMjM0LDMzMiIgZmlsbD0iI2Y1OWUwYiIvPgo8L3N2Zz4=" alt="MP Planner Logo" style="width:34px;height:34px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.35);"><h1>Missing Person Search &amp; Risk Planner</h1></div>
       <div class="brand-right">
         <span class="badge-proto">Prototype v2 &bull; Not for live cases</span>
         <button id="night-toggle" class="mode-btn" type="button" aria-pressed="false">Night Mode</button>
@@ -1148,13 +1152,7 @@ $('left-time').addEventListener('input', updateLeftTimeStatus);
 
 function calcTravelReach(hrs, cat, hasBus, hasCar) {
   const walkSpeed = cat === 'dementia' ? 3.2 : (cat === 'child' ? 3.5 : 4.8);
-  const busNote = hasBus
-    ? 'Public transport confirmed/possible (~20 km/h avg incl. stops & waits).'
-    : 'Reference public transport reach (~20 km/h avg if boarded).';
-  const carNote = hasCar
-    ? 'Vehicle access confirmed/possible (~50 km/h mixed UK roads).'
-    : 'Reference driving reach (~50 km/h mixed UK roads if vehicle used).';
-  return [
+  const modes = [
     {
       id: 'walk',
       label: cat === 'dementia' ? 'Walking (Dementia pace)' : (cat === 'child' ? 'Walking (Child pace)' : 'Walking (Standard pace)'),
@@ -1163,26 +1161,31 @@ function calcTravelReach(hrs, cat, hasBus, hasCar) {
       color: '#2563eb',
       dashArray: '4,6',
       note: 'Continuous pace; real distance often lower with rests or disorientation.'
-    },
-    {
+    }
+  ];
+  if (hasBus) {
+    modes.push({
       id: 'bus',
       label: 'Public Transport / Bus',
       speedKmh: 20,
       distKm: hrs * 20,
       color: '#d97706',
       dashArray: '10,6',
-      note: busNote
-    },
-    {
+      note: 'Public transport confirmed (~20 km/h avg incl. stops & waits).'
+    });
+  }
+  if (hasCar) {
+    modes.push({
       id: 'car',
       label: 'Driving / Car',
       speedKmh: 50,
       distKm: hrs * 50,
       color: '#7c3aed',
       dashArray: '16,5,4,5',
-      note: carNote
-    }
-  ];
+      note: 'Vehicle access confirmed (~50 km/h mixed UK roads).'
+    });
+  }
+  return modes;
 }
 
 /* --- MAP SETUP --- */
@@ -1568,7 +1571,10 @@ $('go').onclick = async () => {
         }
       });
     }
-    map.fitBounds(circles[1].getBounds());
+    map.invalidateSize(true);
+    const targetBounds = circles[1].getBounds();
+    map.fitBounds(targetBounds, { padding: [24, 24] });
+    setTimeout(() => { map.invalidateSize(true); map.fitBounds(targetBounds, { padding: [24, 24] }); }, 220);
   }
 
   const radius = Math.round(Math.min(r[1][1], 1.5) * 1000);
@@ -2420,7 +2426,7 @@ renderHouseChecklist();
 
     progFill.style.width = isRev ? '100%' : `${Math.round(((current + 1) / qs.length) * 100)}%`;
 
-    pills.style.display = isRev ? 'flex' : 'none';
+    pills.style.display = 'none';
     pills.textContent = '';
     qs.forEach((q, i) => {
       const pill = document.createElement('button');
