@@ -2556,8 +2556,12 @@ renderHouseChecklist();
 </script>
 
 
+
+
 <script>
-/* --- v5: ADDRESS AUTOCOMPLETE (POSTCODE & PLACE SUGGESTIONS) --- */
+/* --- v6: ADDRESS AUTOCOMPLETE, DETAILED HOUSE SEARCH & TITLE-ONLY VULNERABILITIES --- */
+
+/* 1. Address & Postcode Autocomplete */
 (function initAddressAutocomplete() {
   async function fetchSuggestions(query) {
     const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=gb&q=${encodeURIComponent(query)}`;
@@ -2575,7 +2579,11 @@ renderHouseChecklist();
     input.addEventListener('input', () => {
       const q = input.value.trim();
       clearTimeout(timer);
-      if (q.length < 3) { list.style.display = 'none'; list.innerHTML = ''; return; }
+      if (q.length < 3) {
+        list.style.display = 'none';
+        list.innerHTML = '';
+        return;
+      }
       timer = setTimeout(async () => {
         try {
           const hits = await fetchSuggestions(q);
@@ -2602,7 +2610,7 @@ renderHouseChecklist();
         } catch {
           list.style.display = 'none';
         }
-      }, 320);
+      }, 300);
     });
 
     document.addEventListener('click', e => {
@@ -2626,11 +2634,56 @@ renderHouseChecklist();
   });
 })();
 
-/* --- v5: DETAILED INTERACTIVE VULNERABILITIES GUIDE (GIBB & WOOLNOUGH, 2007) --- */
+/* 2. Interactive Vulnerabilities Guide: TITLE-ONLY cards matching Search Planner categories */
 (function initInteractiveVulnerabilities() {
   const profiles = [
     {
-      id: 'suicide',
+      id: 'child',
+      title: 'Missing Children (1–16, incl. care/foster)',
+      tag: 'Safeguarding Priority',
+      summary: 'Grampian (2007) breaks missing children into distinct age groups—with strong differences by sex, transport, and care status.',
+      stats: ['31% traced walking in street/park', '27% return home | 21% relative | 19% friend'],
+      behaviour: [
+        'Younger children (1–4) often hide in enclosed spaces near home or wander short distances.',
+        'Females are more often traced at friends’ homes (taking longer due to multiple address checks).',
+        'Males are more often traced hanging about streets/parks (often found faster by patrols).',
+        'Children in new foster/children’s homes frequently try to travel back to their previous area.'
+      ],
+      locations: [
+        'Inside home (under beds, cupboards), gardens, and nearby play areas for younger children.',
+        'Friends’ homes, relatives’ addresses, and previous neighbourhoods for older children.',
+        'Shops, leisure/community centres, fast-food strips, streets, and public parks.'
+      ],
+      response: [
+        'Immediately check home, garden, and nearby water hazards for younger children.',
+        'Check school class lists, friends’ addresses, and previous care/home locations.',
+        'Screen older children for CSE / CCE / county lines and mental health concerns.'
+      ]
+    },
+    {
+      id: 'dementia',
+      title: "Dementia / Alzheimer's",
+      tag: 'High Exposure Risk',
+      summary: 'Rapid disorientation; often walks in one direction until stopped by a barrier or linear feature.',
+      stats: ['Commonly found on foot near LKP', 'High hypothermia & fall risk'],
+      behaviour: [
+        'Long-term memory often outlasts short-term recall, drawing them toward former homes or workplaces.',
+        'Unlikely to call out for help or respond when their name is shouted.',
+        'Often follows continuous edges (hedges, streams, walls, paths) rather than crossing open ground.'
+      ],
+      locations: [
+        'Routes leading toward former homes, old workplaces, or familiar neighbourhoods.',
+        'Linear features: hedgerows, ditches, streams, walls, and footpaths.',
+        'Re-searched home, gardens, sheds, garages, and neighbouring outbuildings.'
+      ],
+      response: [
+        'Check routes to former addresses immediately alongside immediate home/garden re-search.',
+        'Deploy search teams along linear features and check water/ditches early.',
+        'Use the Dementia Home Address pedestrian route estimator on the Search Planner tab.'
+      ]
+    },
+    {
+      id: 'despondent',
       title: 'Suicide / Despondent',
       tag: 'Critical Life Risk',
       summary: 'Acute distress or suicidal intent. High priority for immediate water, woodland, and elevated-site searches.',
@@ -2652,29 +2705,7 @@ renderHouseChecklist();
       ]
     },
     {
-      id: 'dementia',
-      title: 'Dementia / Alzheimer’s',
-      tag: 'High Exposure Risk',
-      summary: 'Rapid disorientation; often walks in one direction until stopped by a barrier or linear feature.',
-      stats: ['Commonly found on foot near LKP', 'High hypothermia & fall risk'],
-      behaviour: [
-        'Long-term memory often outlasts short-term recall, drawing them toward former homes or workplaces.',
-        'Unlikely to call out for help or respond when their name is shouted.',
-        'Often follows continuous edges (hedges, streams, walls, paths) rather than crossing open ground.'
-      ],
-      locations: [
-        'Routes leading toward former homes, old workplaces, or familiar neighbourhoods.',
-        'Linear features: hedgerows, ditches, streams, walls, and footpaths.',
-        'Re-searched home, gardens, sheds, garages, and neighbouring outbuildings.'
-      ],
-      response: [
-        'Check routes to former addresses immediately alongside immediate home/garden re-search.',
-        'Deploy search teams along linear features and check water/ditches early.',
-        'Use the Dementia Home Address pedestrian route estimator on the Search Planner tab.'
-      ]
-    },
-    {
-      id: 'psychosis',
+      id: 'psych',
       title: 'Psychosis / Schizophrenia',
       tag: 'Unpredictable Behaviour',
       summary: 'Persecutory beliefs, hallucinations, or disorganised thought may cause hiding from police or erratic travel.',
@@ -2740,26 +2771,47 @@ renderHouseChecklist();
       ]
     },
     {
-      id: 'children',
-      title: 'Missing Children (1–16)',
-      tag: 'Safeguarding Priority',
-      summary: 'Grampian (2007) breaks missing children into distinct age groups—with strong differences by sex, transport, and care status.',
-      stats: ['31% traced walking in street/park', '27% return home | 21% relative | 19% friend'],
+      id: 'learning',
+      title: 'Learning Disability',
+      tag: 'Vulnerability / Exploitation',
+      summary: 'Reduced navigation or risk awareness under stress; strong reliance on routine destinations and trusted carers.',
+      stats: ['Routine-driven travel', 'High exploitation risk'],
       behaviour: [
-        'Younger children (1–4) often hide in enclosed spaces near home or wander short distances.',
-        'Females are more often traced at friends’ homes (taking longer due to multiple address checks).',
-        'Males are more often traced hanging about streets/parks (often found faster by patrols).',
-        'Children in new foster/children’s homes frequently try to travel back to their previous area.'
+        'Strong habit loops make well-rehearsed destinations more likely than unfamiliar routes.',
+        'When anxious, often seeks out a carer, relative, or neighbour associated with reassurance.',
+        'May struggle to communicate their address or recognise hazards when disorientated.'
       ],
       locations: [
-        'Inside home (under beds, cupboards), gardens, and nearby play areas for younger children.',
-        'Friends’ homes, relatives’ addresses, and previous neighbourhoods for older children.',
-        'Shops, leisure/community centres, fast-food strips, streets, and public parks.'
+        'Routine cafes, shops, schools/day centres, and familiar bus stops.',
+        'Carer, relative, and neighbour addresses.',
+        'Near-LKP parks and canal towpaths off familiar routes.'
       ],
       response: [
-        'Immediately check home, garden, and nearby water hazards for younger children.',
-        'Check school class lists, friends’ addresses, and previous care/home locations.',
-        'Screen older children for CSE / CCE / county lines and mental health concerns.'
+        'Check familiar routines, cafes, day centres, and bus stops early.',
+        'Use plain, calm communication when speaking with or approaching them.',
+        'Verify carer guidance on triggers, medical needs, and communication aids.'
+      ]
+    },
+    {
+      id: 'autism',
+      title: 'Autism / Neurodivergence',
+      tag: 'Sensory / Water Attraction',
+      summary: 'Sensory overload can trigger flight into quiet enclosures, while moving/reflective water poses a severe attraction risk.',
+      stats: ['Water is a leading fatality risk', 'May not respond to name'],
+      behaviour: [
+        'Often drawn to moving or reflective water (ponds, fountains, streams, pools).',
+        'Crowds, sirens, and bright lights can trigger flight into small, quiet spaces.',
+        'May have intense special interests (railways, depots, towers) that override hunger or cold.'
+      ],
+      locations: [
+        'Ponds, rivers, canals, drainage ditches, swimming pools, and decorative fountains.',
+        'Quiet corners, under stairs, cupboards, parked cars, and dense park thickets.',
+        'Sites linked to special interests (train stations, bridges, industrial areas).'
+      ],
+      response: [
+        'Search all nearby water hazards first—even shallow ponds and ditches.',
+        'Avoid sirens and strobe lights on approach; ask carers for calming cues.',
+        'Check quiet, enclosed hiding spots inside and around the premises.'
       ]
     },
     {
@@ -2785,25 +2837,25 @@ renderHouseChecklist();
       ]
     },
     {
-      id: 'autism',
-      title: 'Autism / Neurodivergence',
-      tag: 'Sensory / Water Attraction',
-      summary: 'Sensory overload can trigger flight into quiet enclosures, while moving/reflective water poses a severe attraction risk.',
-      stats: ['Water is a leading fatality risk', 'May not respond to name'],
+      id: 'adult',
+      title: 'Adult, Lone Walker',
+      tag: 'General Adult Profile',
+      summary: 'Unaccompanied adults who go missing while walking, hiking, or travelling independently.',
+      stats: ['Males often found further than females', 'Weather & terrain dependent'],
       behaviour: [
-        'Often drawn to moving or reflective water (ponds, fountains, streams, pools).',
-        'Crowds, sirens, and bright lights can trigger flight into small, quiet spaces.',
-        'May have intense special interests (railways, depots, towers) that override hunger or cold.'
+        'Follows established footpaths, trails, or direct road corridors.',
+        'May take shelter in public buildings, pubs, or woodland if injured or caught in poor weather.',
+        'Check whether the absence is out of character or linked to hidden stressors.'
       ],
       locations: [
-        'Ponds, rivers, canals, drainage ditches, swimming pools, and decorative fountains.',
-        'Quiet corners, under stairs, cupboards, parked cars, and dense park thickets.',
-        'Sites linked to special interests (train stations, bridges, industrial areas).'
+        'Parks, common land, recreation grounds, and rural walking routes.',
+        'Nearby pubs, cafes, shops, and public shelters.',
+        'Transport links leading from trailheads or LKP.'
       ],
       response: [
-        'Search all nearby water hazards first—even shallow ponds and ditches.',
-        'Avoid sirens and strobe lights on approach; ask carers for calming cues.',
-        'Check quiet, enclosed hiding spots inside and around the premises.'
+        'Confirm planned route, footwear/clothing, and mobile phone status.',
+        'Check local hospitals, accommodation providers, and trailhead vehicles.',
+        'Escalate risk immediately if weather exposure or medical needs apply.'
       ]
     }
   ];
@@ -2847,22 +2899,20 @@ renderHouseChecklist();
     };
   }
 
+  /* Title-only cards: NO extra text until clicked */
   grid.innerHTML = '';
   profiles.forEach(p => {
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'vuln-card vuln-card-clickable';
-    card.innerHTML = `
-      <span class="vuln-tag">${p.tag}</span>
-      <h3>${p.title}</h3>
-      <p style="font-size:13.5px;margin:0 0 10px;">${p.summary}</p>
-      <div style="font-size:12.5px;font-weight:600;color:var(--primary);">Tap to view full profile &rarr;</div>
-    `;
+    card.style.cssText = 'text-align:left;width:100%;padding:18px 16px;font-family:inherit;color:var(--text);';
+    card.innerHTML = `<h3 style="margin:0;font-size:16px;font-weight:600;">${p.title}</h3>`;
     card.onclick = () => showDetail(p);
     grid.appendChild(card);
   });
 })();
 
-/* --- v5: ENHANCED HOUSE SEARCH (FOUND / NOT FOUND / N/A + NOTES) --- */
+/* 3. Enhanced House Search (Found / Not Found / N/A / Unchecked + Typing Notes) */
 (function initDetailedHouseSearch() {
   const wrap = document.getElementById('house-container');
   if (!wrap || typeof houseSearchSections === 'undefined') return;
@@ -2978,8 +3028,7 @@ renderHouseChecklist();
         lines.push('');
       });
       try {
-        await navigator.clipboard.writeText(lines.join('
-'));
+        await navigator.clipboard.writeText(lines.join('\n'));
         const t = document.getElementById('hs-toast');
         if (t) { t.textContent = 'House search summary copied!'; setTimeout(() => t.textContent = '', 3000); }
       } catch {}
@@ -2993,6 +3042,5 @@ renderHouseChecklist();
   render();
 })();
 </script>
-
 </body>
 </html>
