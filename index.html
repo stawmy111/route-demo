@@ -285,6 +285,7 @@ table.log-table th { color: var(--muted); font-size: 12px; text-transform: upper
       <button class="tab-btn" role="tab" data-tab="powers" aria-selected="false">Police Powers</button>
       <button class="tab-btn" role="tab" data-tab="house" aria-selected="false">House Search <span id="hs-tab-count" class="tab-count">0/20</span></button>
       <button class="tab-btn" role="tab" data-tab="interview" aria-selected="false">Prevention Interview</button>
+      <button class="tab-btn" role="tab" data-tab="sim" aria-selected="false">Simulation</button>
       <button class="tab-btn" role="tab" data-tab="log" aria-selected="false">Case Log <span id="log-count" class="tab-count">0</span></button>
     </nav>
   </div>
@@ -551,6 +552,7 @@ table.log-table th { color: var(--muted); font-size: 12px; text-transform: upper
       <table class="log-table"><thead><tr><th>Timestamp</th><th>Ref</th><th>Area</th><th>Risk</th><th>RHI</th></tr></thead><tbody id="log-tbody"></tbody></table>
     </div>
   </section>
+<section id="tab-sim" class="tab-panel"></section>
 </main>
 
 <div id="v9-sighting-modal" class="v9-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="v9-sm-title">
@@ -1014,8 +1016,8 @@ renderLog();
 
 /* Agent-based / Monte Carlo Movement & POA Simulation Module */
 (function initSimulationModule() {
-  const outEl = $('out');
-  if (!outEl) return;
+  const simTab = $('tab-sim');
+  if (!simTab) return;
   const host = document.createElement('div');
   host.innerHTML = `
       <div id="sim-module" class="sim-panel" aria-label="Agent-based search simulation module">
@@ -1077,7 +1079,7 @@ renderLog();
         </div>
       </div>
 `;
-  outEl.parentNode.insertBefore(host.firstElementChild, outEl);
+  simTab.appendChild(host.firstElementChild);
 
   const canvas = $('sim-canvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
