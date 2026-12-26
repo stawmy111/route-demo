@@ -264,6 +264,13 @@ table.log-table th { color: var(--muted); font-size: 12px; text-transform: upper
 #sim-canvas { display: block; width: 100%; height: 240px; }
 .sim-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
 
+
+.sim-map-wrap { margin-top: 12px; }
+#sim-map { height: 280px; border-radius: 10px; border: 1px solid var(--border); background: #e2e8f0; }
+.wizard-single-field { padding: 6px 0; }
+.wizard-single-field label { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.wizard-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+
 </style>
 </head>
 <body>
@@ -1024,7 +1031,7 @@ renderLog();
         <div class="sim-header">
           <div>
             <h2 style="margin:0 0 2px;">Search &amp; Movement Simulation Module</h2>
-            <div class="subtitle" style="margin:0;">Monte Carlo / agent-based particle simulation around the LKP using category rings, speed, elapsed time, and optional watershed bias.</div>
+            <div class="subtitle" style="margin:0;">Monte Carlo / agent-based particle simulation around the LKP with live map overlay, category rings, speed, and bias.</div>
           </div>
           <span class="ws-badge" id="sim-status-badge">Ready</span>
         </div>
@@ -1071,19 +1078,33 @@ renderLog();
         <div class="sim-canvas-wrap">
           <canvas id="sim-canvas" width="900" height="240"></canvas>
         </div>
+        <div class="sim-map-wrap">
+          <div id="sim-map" role="application" aria-label="Simulation map view"></div>
+        </div>
         <div class="sim-legend">
           <span><i class="dot" style="background:#2563eb"></i>Simulated particle</span>
           <span><i class="dot" style="background:#f59e0b"></i>Corridor / anchor bias</span>
           <span><i class="dot" style="background:#ef4444"></i>High-density POA cluster</span>
-          <span>Map overlay shows density cells &amp; sample trajectories around LKP.</span>
+          <span>Map shows LKP, Grampian rings, and live POA density overlay.</span>
         </div>
       </div>
-`;
+  `;
   simTab.appendChild(host.firstElementChild);
 
   const canvas = $('sim-canvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
-  const simLayer = (window.L && map) ? L.layerGroup().addTo(map) : null;
+
+  let simMap = null;
+  let simLayer = null;
+  let simLkpMarker = null;
+  if (window.L && $('sim-map')) {
+    simMap = L.map('sim-map').setView([51.4545, -2.5879], 13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(simMap);
+    simLayer = L.layerGroup().addTo(simMap);
+  }
 
   let particles = [];
   let simHours = 0;
@@ -1113,6 +1134,27 @@ renderLog();
     return null;
   }
 
+  function syncSimMapRings(lkp) {
+    if (!simMap || !simLayer) return;
+    simLayer.clearLayers();
+    if (simLkpMarker) simLkpMarker.remove();
+    simLkpMarker = L.circleMarker([lkp.lat, lkp.lon], {
+      radius: 7, color: '#dc2626', fillColor: '#ef4444', fillOpacity: 0.95
+    }).bindTooltip('Last Known Point').addTo(simMap);
+
+    const rTable = rings($('cat')?.value || 'adult', $('land')?.value || 'urban', $('sex')?.value || 'm');
+    const cols = ['#16a34a', '#d97706', '#dc2626'];
+    rTable.forEach(([p, d], i) => {
+      L.circle([lkp.lat, lkp.lon], {
+        radius: d * 1000,
+        color: cols[i] || '#2563eb',
+        weight: 2,
+        fillOpacity: 0.04,
+        interactive: false
+      }).bindTooltip(`Grampian ${p}% ring: ${d} km`).addTo(simLayer);
+    });
+  }
+
   function initParticles() {
     const n = parseInt($('sim-particles')?.value || '400', 10);
     const lkp = getLkp();
@@ -1121,19 +1163,11 @@ renderLog();
     const corridorAngle = rand() * Math.PI * 2;
     particles = [];
     for (let i = 0; i < n; i++) {
-      const u = rand();
       const angle = (cat === 'dementia' && rand() < 0.25)
         ? corridorAngle + (rand() - 0.5) * 0.35
         : rand() * Math.PI * 2;
       const speedFactor = 0.55 + rand() * 0.9;
-      particles.push({
-        lat: lkp.lat,
-        lon: lkp.lon,
-        angle,
-        corridorAngle,
-        speedFactor,
-        trail: [[lkp.lat, lkp.lon]]
-      });
+      particles.push({ lat: lkp.lat, lon: lkp.lon, angle, corridorAngle, speedFactor });
     }
     simHours = 0;
     gridCounts = new Array(GRID_N * GRID_N).fill(0);
@@ -1155,11 +1189,9 @@ renderLog();
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       let heading = p.angle + (Math.random() - 0.5) * 0.9;
-      if (bias === 'linear') {
-        heading = p.corridorAngle + (Math.random() - 0.5) * 0.28;
-      } else if (bias === 'watershed') {
-        heading = Math.PI * 0.85 + (Math.random() - 0.5) * 0.85;
-      } else if (bias === 'anchor' && home && Math.random() < 0.45) {
+      if (bias === 'linear') heading = p.corridorAngle + (Math.random() - 0.5) * 0.28;
+      else if (bias === 'watershed') heading = Math.PI * 0.85 + (Math.random() - 0.5) * 0.85;
+      else if (bias === 'anchor' && home && Math.random() < 0.45) {
         heading = Math.atan2(home.lon - p.lon, (home.lat - p.lat) * cosLat);
       }
       p.angle = heading;
@@ -1167,22 +1199,16 @@ renderLog();
       const stepKm = speedKmh * p.speedFactor * dtHours;
       const dLat = (stepKm / 111.32) * Math.cos(heading);
       const dLon = (stepKm / (111.32 * Math.max(0.2, cosLat))) * Math.sin(heading);
-
-      let nLat = p.lat + dLat;
-      let nLon = p.lon + dLon;
-      const distKm = km(lkp.lat, lkp.lon, nLat, nLon);
-      if (distKm > maxRingKm * 1.15) {
+      let nLat = p.lat + dLat, nLon = p.lon + dLon;
+      if (km(lkp.lat, lkp.lon, nLat, nLon) > maxRingKm * 1.15) {
         p.angle = heading + Math.PI * (0.7 + Math.random() * 0.6);
-        nLat = p.lat + (dLat * 0.2);
-        nLon = p.lon + (dLon * 0.2);
+        nLat = p.lat + dLat * 0.2;
+        nLon = p.lon + dLon * 0.2;
       }
-      p.lat = nLat;
-      p.lon = nLon;
-      if (p.trail.length < 18) p.trail.push([nLat, nLon]);
+      p.lat = nLat; p.lon = nLon;
 
       const finalDist = km(lkp.lat, lkp.lon, p.lat, p.lon);
       dists.push(finalDist);
-
       const nx = (p.lon - lkp.lon) / (maxRingKm / (111.32 * Math.max(0.2, cosLat)));
       const ny = (p.lat - lkp.lat) / (maxRingKm / 111.32);
       const gx = Math.max(0, Math.min(GRID_N - 1, Math.floor((nx * 0.5 + 0.5) * GRID_N)));
@@ -1213,69 +1239,47 @@ renderLog();
   function renderCanvas(lkp, maxRingKm, dists) {
     if (!ctx || !canvas) return;
     const w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
     const isNight = document.body.classList.contains('night-mode');
     ctx.fillStyle = isNight ? '#0f172a' : '#f8fafc';
     ctx.fillRect(0, 0, w, h);
 
-    // Left: spatial scatter around LKP
     const mapSize = Math.min(w * 0.48, h - 24);
-    const ox = 16 + mapSize / 2;
-    const oy = h / 2;
+    const ox = 16 + mapSize / 2, oy = h / 2;
     const scale = (mapSize / 2) / maxRingKm;
     const cosLat = Math.cos(lkp.lat * Math.PI / 180);
 
     ctx.strokeStyle = isNight ? '#334155' : '#cbd5e1';
     ctx.lineWidth = 1;
-    [0.33, 0.66, 1].forEach(f => {
-      ctx.beginPath();
-      ctx.arc(ox, oy, (mapSize / 2) * f, 0, Math.PI * 2);
-      ctx.stroke();
-    });
+    [0.33, 0.66, 1].forEach(f => { ctx.beginPath(); ctx.arc(ox, oy, (mapSize / 2) * f, 0, Math.PI * 2); ctx.stroke(); });
 
     particles.forEach((p, idx) => {
       const dx = (p.lon - lkp.lon) * 111.32 * cosLat * scale;
       const dy = -(p.lat - lkp.lat) * 111.32 * scale;
       ctx.fillStyle = idx % 7 === 0 ? '#f59e0b' : '#2563eb';
-      ctx.beginPath();
-      ctx.arc(ox + dx, oy + dy, 2.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(ox + dx, oy + dy, 2.2, 0, Math.PI * 2); ctx.fill();
     });
 
     ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(ox, oy, 4.5, 0, Math.PI * 2); ctx.fill();
 
-    // Right: distance distribution histogram
-    const hx = w * 0.54;
-    const hw = w * 0.42;
-    const bins = 12;
+    const hx = w * 0.54, hw = w * 0.42, bins = 12;
     const counts = new Array(bins).fill(0);
-    dists.forEach(d => {
-      const b = Math.min(bins - 1, Math.floor((d / maxRingKm) * bins));
-      counts[b]++;
-    });
-    const maxC = Math.max(1, ...counts);
-    const barW = hw / bins - 4;
-
+    dists.forEach(d => { const b = Math.min(bins - 1, Math.floor((d / maxRingKm) * bins)); counts[b]++; });
+    const maxC = Math.max(1, ...counts), barW = hw / bins - 4;
     ctx.fillStyle = isNight ? '#94a3b8' : '#475569';
     ctx.font = '12px system-ui, sans-serif';
     ctx.fillText(`Distance Distribution (0–${maxRingKm.toFixed(1)} km)`, hx, 24);
-
     counts.forEach((c, i) => {
       const bh = (c / maxC) * (h - 62);
-      const bx = hx + i * (hw / bins) + 2;
-      const by = h - 22 - bh;
       ctx.fillStyle = i / bins > 0.75 ? '#ef4444' : '#2563eb';
-      ctx.fillRect(bx, by, barW, bh);
+      ctx.fillRect(hx + i * (hw / bins) + 2, h - 22 - bh, barW, bh);
     });
   }
 
   function renderMapOverlay(lkp, maxRingKm) {
-    if (!simLayer || !window.L || !gridCounts) return;
-    simLayer.clearLayers();
+    if (!simMap || !simLayer || !window.L) return;
+    syncSimMapRings(lkp);
+    if (!gridCounts) return;
     const cosLat = Math.cos(lkp.lat * Math.PI / 180);
     const cellKm = (maxRingKm * 2) / GRID_N;
     const dLat = cellKm / 111.32;
@@ -1306,50 +1310,178 @@ renderLog();
     const elapsedSec = (ts - lastTick) / 1000;
     lastTick = ts;
     const horizon = Math.max(0.5, parseFloat($('sim-horizon')?.value || '4'));
-    if (simHours >= horizon) {
-      playing = false;
-      if ($('sim-status-badge')) $('sim-status-badge').textContent = 'Completed';
-      return;
-    }
+    if (simHours >= horizon) { playing = false; if ($('sim-status-badge')) $('sim-status-badge').textContent = 'Completed'; return; }
     stepSimulation(Math.min(0.25, elapsedSec * 0.4));
     rafId = requestAnimationFrame(loop);
   }
 
   $('sim-run-btn')?.addEventListener('click', () => {
-    playing = false;
-    cancelAnimationFrame(rafId);
-    initParticles();
+    playing = false; cancelAnimationFrame(rafId); initParticles();
     const horizon = Math.max(0.5, parseFloat($('sim-horizon')?.value || '4'));
     const steps = Math.max(1, Math.min(60, Math.round(horizon * 4)));
     for (let s = 0; s < steps; s++) stepSimulation(horizon / steps);
+    if (simMap) {
+      const lkp = getLkp();
+      const rTable = rings($('cat')?.value || 'adult', $('land')?.value || 'urban', $('sex')?.value || 'm');
+      const rKm = Math.max(1.5, rTable[1]?.[1] || 3);
+      simMap.fitBounds(L.latLng(lkp.lat, lkp.lon).toBounds(rKm * 2000), { padding: [20, 20] });
+    }
     if ($('sim-status-badge')) $('sim-status-badge').textContent = `Simulated ${horizon}h`;
   });
 
   $('sim-play-btn')?.addEventListener('click', () => {
-    playing = !playing;
-    lastTick = 0;
+    playing = !playing; lastTick = 0;
     if ($('sim-status-badge')) $('sim-status-badge').textContent = playing ? 'Running' : 'Paused';
-    if (playing) rafId = requestAnimationFrame(loop);
-    else cancelAnimationFrame(rafId);
+    if (playing) rafId = requestAnimationFrame(loop); else cancelAnimationFrame(rafId);
   });
 
   $('sim-step-btn')?.addEventListener('click', () => {
-    playing = false;
-    cancelAnimationFrame(rafId);
-    stepSimulation(0.25);
+    playing = false; cancelAnimationFrame(rafId); stepSimulation(0.25);
     if ($('sim-status-badge')) $('sim-status-badge').textContent = 'Stepped +15m';
   });
 
   $('sim-clear-btn')?.addEventListener('click', () => {
-    playing = false;
-    cancelAnimationFrame(rafId);
-    particles = [];
-    simHours = 0;
-    if (simLayer) simLayer.clearLayers();
-    if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    playing = false; cancelAnimationFrame(rafId); particles = []; simHours = 0; gridCounts = null;
+    syncSimMapRings(getLkp());
+    if (ctx && canvas) { ctx.clearRect(0, 0, canvas.width, canvas.height); }
     if ($('sim-clock')) $('sim-clock').textContent = 't = 0.0 h';
     if ($('sim-status-badge')) $('sim-status-badge').textContent = 'Cleared';
   });
+
+  // Refresh Leaflet map size & initial LKP/rings when Simulation tab is opened
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.tab === 'sim' && simMap) {
+        const lkp = getLkp();
+        simMap.setView([lkp.lat, lkp.lon], 13);
+        syncSimMapRings(lkp);
+        setTimeout(() => simMap.invalidateSize(), 120);
+      }
+    });
+  });
+
+  // Initial preview on canvas
+  initParticles();
+  renderCanvas(getLkp(), 5, []);
+})();
+
+/* One-Question-at-a-Time Wizard for Search Planner Case Parameters */
+(function initPlannerWizard() {
+  const plannerSection = $('tab-planner');
+  const formGrid = plannerSection?.querySelector('.form-grid');
+  const goBtnRow = $('go')?.parentElement;
+  if (!formGrid || !goBtnRow) return;
+
+  const cards = Array.from(formGrid.children);
+  const steps = cards.map((el, idx) => {
+    const lbl = el.querySelector('label');
+    const title = lbl ? lbl.textContent.trim() : `Step ${idx + 1}`;
+    return { el, title, optional: el.id === 'dementia-home-box' };
+  });
+
+  const shell = document.createElement('div');
+  shell.className = 'wizard-shell';
+  shell.innerHTML = `
+    <div class="wizard-header">
+      <div>
+        <h3 class="wizard-title" id="wiz-title">Step 1 of ${steps.length}</h3>
+        <div class="wizard-step-label" id="wiz-sub">Answer one question at a time before creating the search plan.</div>
+      </div>
+      <button type="button" class="btn btn-outline" id="wiz-toggle-all">Show All Fields</button>
+    </div>
+    <div class="wizard-prog-wrap"><div class="wizard-prog-fill" id="wiz-prog"></div></div>
+    <div class="wizard-pills" id="wiz-pills"></div>
+    <div class="wizard-stage" id="wiz-stage"></div>
+    <div class="wizard-nav">
+      <button type="button" class="btn btn-secondary" id="wiz-prev">Previous</button>
+      <button type="button" class="btn" id="wiz-next">Next Question</button>
+    </div>
+  `;
+
+  formGrid.parentNode.insertBefore(shell, formGrid);
+  formGrid.style.display = 'none';
+  goBtnRow.style.display = 'none';
+
+  let current = 0;
+  let showAll = false;
+  const stage = $('wiz-stage');
+  const pills = $('wiz-pills');
+
+  function renderStep() {
+    if (showAll) {
+      shell.style.display = 'none';
+      formGrid.style.display = 'grid';
+      goBtnRow.style.display = 'flex';
+      return;
+    }
+    shell.style.display = 'block';
+    formGrid.style.display = 'none';
+
+    // Skip dementia home box if not dementia
+    if (steps[current]?.el.id === 'dementia-home-box' && $('cat')?.value !== 'dementia') {
+      current = Math.min(steps.length - 1, current + 1);
+    }
+
+    const s = steps[current];
+    $('wiz-title').textContent = `Question ${current + 1} of ${steps.length}: ${s.title}`;
+    $('wiz-prog').style.width = `${Math.round(((current + 1) / steps.length) * 100)}%`;
+
+    stage.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'wizard-single-field';
+    s.el.style.display = '';
+    wrap.appendChild(s.el);
+    stage.appendChild(wrap);
+
+    pills.innerHTML = '';
+    steps.forEach((st, idx) => {
+      if (st.el.id === 'dementia-home-box' && $('cat')?.value !== 'dementia') return;
+      const p = document.createElement('button');
+      p.type = 'button';
+      p.className = 'wizard-pill' + (idx === current ? ' active' : '');
+      p.textContent = `${idx + 1}`;
+      p.title = st.title;
+      p.onclick = () => { current = idx; renderStep(); };
+      pills.appendChild(p);
+    });
+
+    $('wiz-prev').disabled = current === 0;
+    const isLast = current >= steps.length - 1;
+    $('wiz-next').textContent = isLast ? 'Finish & Create Search Plan' : 'Next Question';
+    goBtnRow.style.display = isLast ? 'flex' : 'none';
+  }
+
+  $('wiz-prev').onclick = () => {
+    if (current > 0) {
+      current--;
+      if (steps[current]?.el.id === 'dementia-home-box' && $('cat')?.value !== 'dementia' && current > 0) current--;
+      renderStep();
+    }
+  };
+
+  $('wiz-next').onclick = () => {
+    if (current < steps.length - 1) {
+      current++;
+      renderStep();
+    } else {
+      $('go')?.click();
+    }
+  };
+
+  $('wiz-toggle-all').onclick = () => {
+    showAll = !showAll;
+    if (!showAll) {
+      // Move elements back out of stage before re-rendering
+      steps.forEach(st => { if (st.el.parentElement !== formGrid) formGrid.appendChild(st.el); });
+      $('wiz-toggle-all').textContent = 'Show All Fields';
+    } else {
+      steps.forEach(st => formGrid.appendChild(st.el));
+      $('wiz-toggle-all').textContent = 'One Question at a Time';
+    }
+    renderStep();
+  };
+
+  renderStep();
 })();
 
 </script>
