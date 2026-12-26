@@ -1368,120 +1368,159 @@ renderLog();
 /* One-Question-at-a-Time Wizard for Search Planner Case Parameters */
 (function initPlannerWizard() {
   const plannerSection = $('tab-planner');
-  const formGrid = plannerSection?.querySelector('.form-grid');
+  if (!plannerSection) return;
+  const riskCard = $('planner-risk-card');
+  const grid2 = plannerSection.querySelector('.grid-2');
+  const formGrid = plannerSection.querySelector('.form-grid');
+  const formCard = formGrid ? formGrid.closest('.card') : null;
+  const mapCol = grid2 ? grid2.children[1] : null;
   const goBtnRow = $('go')?.parentElement;
-  if (!formGrid || !goBtnRow) return;
+  if (!formGrid || !formCard || !mapCol || !goBtnRow) return;
 
   const cards = Array.from(formGrid.children);
   const steps = cards.map((el, idx) => {
     const lbl = el.querySelector('label');
-    const title = lbl ? lbl.textContent.trim() : `Step ${idx + 1}`;
-    return { el, title, optional: el.id === 'dementia-home-box' };
+    const title = lbl ? lbl.textContent.trim() : `Question ${idx + 1}`;
+    return { el, title, isDementia: el.id === 'dementia-home-box' };
   });
 
-  const shell = document.createElement('div');
-  shell.className = 'wizard-shell';
-  shell.innerHTML = `
-    <div class="wizard-header">
-      <div>
-        <h3 class="wizard-title" id="wiz-title">Step 1 of ${steps.length}</h3>
-        <div class="wizard-step-label" id="wiz-sub">Answer one question at a time before creating the search plan.</div>
-      </div>
-      <button type="button" class="btn btn-outline" id="wiz-toggle-all">Show All Fields</button>
-    </div>
-    <div class="wizard-prog-wrap"><div class="wizard-prog-fill" id="wiz-prog"></div></div>
-    <div class="wizard-pills" id="wiz-pills"></div>
-    <div class="wizard-stage" id="wiz-stage"></div>
-    <div class="wizard-nav">
-      <button type="button" class="btn btn-secondary" id="wiz-prev">Previous</button>
-      <button type="button" class="btn" id="wiz-next">Next Question</button>
-    </div>
-  `;
-
-  formGrid.parentNode.insertBefore(shell, formGrid);
+  // Hide map, risk card, original form grid, and create button until confirmed
+  if (riskCard) riskCard.style.display = 'none';
+  mapCol.style.display = 'none';
   formGrid.style.display = 'none';
   goBtnRow.style.display = 'none';
 
+  // Hide card header/subtitle while in wizard mode
+  const formCardH2 = formCard.querySelector('h2');
+  const formCardSub = formCard.querySelector('p.subtitle');
+  if (formCardH2) formCardH2.style.display = 'none';
+  if (formCardSub) formCardSub.style.display = 'none';
+
+  // Make grid-2 single column centered while in wizard mode
+  grid2.style.gridTemplateColumns = '1fr';
+  grid2.style.maxWidth = '640px';
+  grid2.style.margin = '0 auto';
+
+  const shell = document.createElement('div');
+  shell.id = 'wiz-shell';
+  shell.innerHTML = `
+    <div id="wiz-stage" class="wizard-single-field"></div>
+    <div class="wizard-nav" id="wiz-nav">
+      <button type="button" class="btn btn-secondary" id="wiz-prev">Back</button>
+      <button type="button" class="btn" id="wiz-next">Next</button>
+    </div>
+  `;
+  formGrid.parentNode.insertBefore(shell, formGrid);
+
   let current = 0;
-  let showAll = false;
+  let mode = 'ask'; // 'ask' | 'review' | 'done'
   const stage = $('wiz-stage');
-  const pills = $('wiz-pills');
+  const prevBtn = $('wiz-prev');
+  const nextBtn = $('wiz-next');
 
-  function renderStep() {
-    if (showAll) {
-      shell.style.display = 'none';
-      formGrid.style.display = 'grid';
-      goBtnRow.style.display = 'flex';
-      return;
-    }
-    shell.style.display = 'block';
-    formGrid.style.display = 'none';
-
-    // Skip dementia home box if not dementia
-    if (steps[current]?.el.id === 'dementia-home-box' && $('cat')?.value !== 'dementia') {
-      current = Math.min(steps.length - 1, current + 1);
-    }
-
-    const s = steps[current];
-    $('wiz-title').textContent = `Question ${current + 1} of ${steps.length}: ${s.title}`;
-    $('wiz-prog').style.width = `${Math.round(((current + 1) / steps.length) * 100)}%`;
-
-    stage.innerHTML = '';
-    const wrap = document.createElement('div');
-    wrap.className = 'wizard-single-field';
-    s.el.style.display = '';
-    wrap.appendChild(s.el);
-    stage.appendChild(wrap);
-
-    pills.innerHTML = '';
-    steps.forEach((st, idx) => {
-      if (st.el.id === 'dementia-home-box' && $('cat')?.value !== 'dementia') return;
-      const p = document.createElement('button');
-      p.type = 'button';
-      p.className = 'wizard-pill' + (idx === current ? ' active' : '');
-      p.textContent = `${idx + 1}`;
-      p.title = st.title;
-      p.onclick = () => { current = idx; renderStep(); };
-      pills.appendChild(p);
-    });
-
-    $('wiz-prev').disabled = current === 0;
-    const isLast = current >= steps.length - 1;
-    $('wiz-next').textContent = isLast ? 'Finish & Create Search Plan' : 'Next Question';
-    goBtnRow.style.display = isLast ? 'flex' : 'none';
+  function activeSteps() {
+    const isDem = $('cat')?.value === 'dementia';
+    return steps.filter(s => !s.isDementia || isDem);
   }
 
-  $('wiz-prev').onclick = () => {
-    if (current > 0) {
+  function getFieldValue(el) {
+    const inp = el.querySelector('select, input:not([type="hidden"]), textarea');
+    if (!inp) return '—';
+    if (inp.tagName === 'SELECT') return inp.options[inp.selectedIndex]?.text || inp.value || '—';
+    return inp.value || 'Not set';
+  }
+
+  function returnFieldsToGrid() {
+    steps.forEach(s => {
+      if (s.el.parentElement !== formGrid) formGrid.appendChild(s.el);
+    });
+  }
+
+  function renderAsk() {
+    mode = 'ask';
+    const list = activeSteps();
+    if (current >= list.length) current = list.length - 1;
+    if (current < 0) current = 0;
+
+    returnFieldsToGrid();
+    stage.innerHTML = '';
+    const s = list[current];
+    s.el.style.display = '';
+    stage.appendChild(s.el);
+
+    prevBtn.style.display = '';
+    prevBtn.disabled = current === 0;
+    nextBtn.textContent = (current === list.length - 1) ? 'Review Answers' : 'Next';
+  }
+
+  function renderReview() {
+    mode = 'review';
+    returnFieldsToGrid();
+    const list = activeSteps();
+    stage.innerHTML = '<h2 style="margin:0 0 6px;">Review Your Answers</h2><p class="subtitle">Check your details below. Go back to edit any answer, or confirm to generate the search plan and map.</p>';
+    const rGrid = document.createElement('div');
+    rGrid.className = 'wizard-review-grid';
+    list.forEach((s, idx) => {
+      const card = document.createElement('div');
+      card.className = 'wizard-review-card';
+      card.innerHTML = `<strong>${escHtml(s.title)}</strong><div>${escHtml(getFieldValue(s.el))}</div>`;
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'wizard-edit-link';
+      edit.textContent = 'Edit';
+      edit.onclick = () => { current = idx; renderAsk(); };
+      card.appendChild(edit);
+      rGrid.appendChild(card);
+    });
+    stage.appendChild(rGrid);
+
+    prevBtn.style.display = '';
+    prevBtn.disabled = false;
+    nextBtn.textContent = 'Confirm & Create Search Plan';
+  }
+
+  function confirmPlan() {
+    mode = 'done';
+    returnFieldsToGrid();
+    shell.style.display = 'none';
+    if (riskCard) riskCard.style.display = '';
+    formGrid.style.display = '';
+    goBtnRow.style.display = '';
+    mapCol.style.display = '';
+    if (formCardH2) formCardH2.style.display = '';
+    if (formCardSub) formCardSub.style.display = '';
+    grid2.style.gridTemplateColumns = '';
+    grid2.style.maxWidth = '';
+    grid2.style.margin = '';
+    if (typeof map !== 'undefined' && map) setTimeout(() => map.invalidateSize(), 120);
+    $('go')?.click();
+  }
+
+  prevBtn.onclick = () => {
+    if (mode === 'review') {
+      current = activeSteps().length - 1;
+      renderAsk();
+    } else if (current > 0) {
       current--;
-      if (steps[current]?.el.id === 'dementia-home-box' && $('cat')?.value !== 'dementia' && current > 0) current--;
-      renderStep();
+      renderAsk();
     }
   };
 
-  $('wiz-next').onclick = () => {
-    if (current < steps.length - 1) {
-      current++;
-      renderStep();
-    } else {
-      $('go')?.click();
+  nextBtn.onclick = () => {
+    if (mode === 'ask') {
+      const list = activeSteps();
+      if (current < list.length - 1) {
+        current++;
+        renderAsk();
+      } else {
+        renderReview();
+      }
+    } else if (mode === 'review') {
+      confirmPlan();
     }
   };
 
-  $('wiz-toggle-all').onclick = () => {
-    showAll = !showAll;
-    if (!showAll) {
-      // Move elements back out of stage before re-rendering
-      steps.forEach(st => { if (st.el.parentElement !== formGrid) formGrid.appendChild(st.el); });
-      $('wiz-toggle-all').textContent = 'Show All Fields';
-    } else {
-      steps.forEach(st => formGrid.appendChild(st.el));
-      $('wiz-toggle-all').textContent = 'One Question at a Time';
-    }
-    renderStep();
-  };
-
-  renderStep();
+  renderAsk();
 })();
 
 </script>
