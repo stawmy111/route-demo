@@ -841,6 +841,97 @@ body.night-mode .vuln-stat-pill { background: #172554; border-color: #1d4ed8; co
 .v9-modal-grid { display:grid; gap:10px; margin-top:8px; }
 .v9-gov-note { font-size:12px; color:var(--muted); margin-top:8px; }
 
+
+/* --- v10: MODEL TOGGLE SWITCH & COMBINED RING + WATERSHED METHOD --- */
+.model-toggle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+.model-toggle-group {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 4px;
+}
+.model-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.model-toggle-btn:hover { color: var(--text); }
+.model-toggle-btn.active {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+}
+.watershed-panel {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #38bdf8;
+  background: var(--surface-alt);
+  font-size: 13px;
+}
+.watershed-panel h3 {
+  margin: 0 0 6px !important;
+  color: var(--text) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 14.5px !important;
+}
+.ws-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ws-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  margin-left: 6px;
+}
+body.night-mode .ws-badge {
+  background: #0c4a6e;
+  color: #bae6fd;
+}
+.ws-sector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.ws-sector-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+.ws-sector-card strong { display: block; margin-bottom: 2px; }
+
 </style>
 </head>
 <body>
@@ -4312,6 +4403,300 @@ renderHouseChecklist();
       renderEvalSightings();
     }
   } catch {}
+})();
+</script>
+
+
+<script>
+/* --- v10: COMBINED RING & WATERSHED METHOD WITH LIVE A/B TOGGLE --- */
+(function initWatershedModule() {
+  let activeModel = 'ring'; // 'ring' (Standard) | 'watershed' (Combined Ring + Watershed)
+  let watershedLayer = (window.L && typeof map !== 'undefined' && map) ? L.layerGroup().addTo(map) : null;
+  let lastWsData = null;
+
+  // 1. Inject Toggle Switch into the Search Planner (above #map card & also accessible when finalised)
+  const mapEl = document.getElementById('map');
+  const mapCard = mapEl ? mapEl.closest('.card') : null;
+  if (!mapCard || document.getElementById('v10-model-toggle')) return;
+
+  const toggleBar = document.createElement('div');
+  toggleBar.id = 'v10-model-toggle';
+  toggleBar.className = 'model-toggle-bar';
+  toggleBar.innerHTML = `
+    <div>
+      <strong style="font-size:13.5px;">Search Planning Model:</strong>
+      <span id="v10-model-desc" class="status-inline" style="margin-left:6px;">Standard Grampian Rings (2011)</span>
+    </div>
+    <div class="model-toggle-group" role="group" aria-label="Swap search planning model">
+      <button type="button" class="model-toggle-btn active" data-model="ring">Standard Rings</button>
+      <button type="button" class="model-toggle-btn" data-model="watershed">Combined Ring + Watershed</button>
+    </div>
+  `;
+  mapCard.insertBefore(toggleBar, mapCard.querySelector('#map'));
+
+  // Info panel rendered underneath map legend when Watershed is active
+  const wsPanel = document.createElement('div');
+  wsPanel.id = 'v10-watershed-panel';
+  wsPanel.className = 'watershed-panel';
+  wsPanel.style.display = 'none';
+  const weatherStrip = document.getElementById('weather-strip');
+  if (weatherStrip) weatherStrip.after(wsPanel);
+  else mapCard.appendChild(wsPanel);
+
+  function setModel(mode) {
+    activeModel = mode;
+    window._activeSearchModel = mode;
+    toggleBar.querySelectorAll('.model-toggle-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.model === mode);
+    });
+    const desc = document.getElementById('v10-model-desc');
+    if (desc) {
+      desc.textContent = mode === 'watershed'
+        ? 'Combined Grampian Rings + Elevation/Watershed Catchment Basins'
+        : 'Standard Grampian Rings (2011)';
+    }
+
+    if (mode === 'ring') {
+      if (watershedLayer) watershedLayer.clearLayers();
+      wsPanel.style.display = 'none';
+      // Hide watershed badges in POI list if any
+      document.querySelectorAll('.ws-badge').forEach(el => el.style.display = 'none');
+    } else {
+      wsPanel.style.display = 'block';
+      document.querySelectorAll('.ws-badge').forEach(el => el.style.display = 'inline-block');
+      runWatershedModel();
+    }
+  }
+
+  toggleBar.querySelectorAll('.model-toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => setModel(btn.dataset.model));
+  });
+
+  // Helper: batch-sample elevations via Open-Meteo Elevation API (free, no key)
+  async function fetchElevations(points) {
+    const lats = points.map(p => p.lat.toFixed(5)).join(',');
+    const lons = points.map(p => p.lon.toFixed(5)).join(',');
+    const url = `https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lons}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Elevation API unavailable');
+    const data = await res.json();
+    return data.elevation || [];
+  }
+
+  // Generate compass-ring sample grid around LKP
+  function buildSampleGrid(lat, lon, maxRadiusKm) {
+    const ringsKm = [0.25, 0.5, 0.75, 1.0].map(f => f * maxRadiusKm);
+    const bearings = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]; // 12 radials
+    const pts = [{ lat, lon, rKm: 0, brg: 0, isCenter: true }];
+    for (const rKm of ringsKm) {
+      for (const brg of bearings) {
+        const rad = brg * Math.PI / 180;
+        const pLat = lat + (rKm / 111.32) * Math.cos(rad);
+        const pLon = lon + (rKm / (111.32 * Math.cos(lat * Math.PI / 180))) * Math.sin(rad);
+        pts.push({ lat: pLat, lon: pLon, rKm, brg, isCenter: false });
+      }
+    }
+    return { pts, ringsKm, bearings };
+  }
+
+  function bearingLabel(brg) {
+    const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+    return dirs[Math.round(brg / 22.5) % 16];
+  }
+
+  async function runWatershedModel() {
+    if (!watershedLayer) return;
+    const lat = parseFloat(document.getElementById('lat')?.value);
+    const lon = parseFloat(document.getElementById('lon')?.value);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      wsPanel.innerHTML = `<h3>Combined Ring + Watershed Catchment Analysis</h3><p class="subtitle" style="margin:0;">Set a Last Known Point (LKP) on the map or search an address to compute elevation gradients, downhill drainage sectors, and catchment polygons.</p>`;
+      return;
+    }
+
+    const cat = document.getElementById('cat')?.value || 'adult';
+    const land = document.getElementById('land')?.value || 'urban';
+    const sex = document.getElementById('sex')?.value || 'm';
+    const gRings = typeof rings === 'function' ? rings(cat, land, sex) : [[50, 1.0], [70, 2.5], [90, 5.0]];
+    const innerKm = gRings[0][1];
+    const midKm = gRings[1][1];
+    const searchRadiusKm = Math.min(midKm, 3.0);
+
+    wsPanel.innerHTML = `<h3>Combined Ring + Watershed Catchment Analysis</h3><p class="subtitle" style="margin:0;">Sampling elevation terrain around LKP (${lat.toFixed(4)}, ${lon.toFixed(4)}) up to ${searchRadiusKm.toFixed(2)} km via Open-Meteo Elevation API...</p>`;
+
+    const { pts, ringsKm, bearings } = buildSampleGrid(lat, lon, searchRadiusKm);
+    let elevs;
+    try {
+      elevs = await fetchElevations(pts);
+    } catch {
+      wsPanel.innerHTML = `<h3>Combined Ring + Watershed Catchment Analysis</h3><p class="subtitle" style="margin:0;color:var(--risk-high-text);">Could not reach elevation API right now. Standard Grampian rings remain visible on the map.</p>`;
+      return;
+    }
+
+    if (!elevs || elevs.length !== pts.length) return;
+    pts.forEach((p, i) => { p.elev = elevs[i]; });
+    const lkpElev = pts[0].elev;
+
+    // Group into 4 catchment quadrants / 12 radial spokes and compute downhill vs ridge slopes
+    const sectorScores = bearings.map(brg => {
+      const spoke = pts.filter(p => !p.isCenter && p.brg === brg).sort((a, b) => a.rKm - b.rKm);
+      const avgElev = spoke.reduce((sum, s) => sum + s.elev, 0) / spoke.length;
+      const endElev = spoke[spoke.length - 1].elev;
+      const dropM = lkpElev - endElev; // positive = downhill drainage basin
+      const slopeDeg = Math.atan2(Math.abs(dropM), searchRadiusKm * 1000) * (180 / Math.PI);
+      const isDownhill = dropM >= 4;
+      const isRidge = dropM <= -4;
+
+      // Combined weight: base Grampian proximity + watershed drainage bonus
+      // Research basis: lost/dementia/despondent subjects often follow path of least resistance downhill & into valleys/linear water edges
+      let weight = 1.0;
+      if (isDownhill) weight += Math.min(dropM / 25, 0.85);
+      else if (isRidge) weight -= Math.min(Math.abs(dropM) / 40, 0.35);
+
+      return { brg, dir: bearingLabel(brg), spoke, avgElev, endElev, dropM, slopeDeg, isDownhill, isRidge, weight };
+    });
+
+    const maxWeight = Math.max(...sectorScores.map(s => s.weight));
+    const minWeight = Math.min(...sectorScores.map(s => s.weight));
+    const sumWeight = sectorScores.reduce((a, s) => a + s.weight, 0);
+
+    sectorScores.forEach(s => {
+      s.normSharePct = Math.round((s.weight / sumWeight) * 100);
+      // Watershed-adjusted outer boundary radius inside the Grampian ring
+      s.adjustedKm = Math.max(innerKm * 0.55, searchRadiusKm * (0.65 + 0.55 * ((s.weight - minWeight) / Math.max(0.01, maxWeight - minWeight))));
+    });
+
+    // Clear and draw Watershed Catchment Overlay
+    watershedLayer.clearLayers();
+
+    // 1. Draw the Combined Ring + Watershed Polygon (warped Grampian ring following drainage)
+    const polyPts = sectorScores.map(s => {
+      const rad = s.brg * Math.PI / 180;
+      return [
+        lat + (s.adjustedKm / 111.32) * Math.cos(rad),
+        lon + (s.adjustedKm / (111.32 * Math.cos(lat * Math.PI / 180))) * Math.sin(rad)
+      ];
+    });
+    L.polygon(polyPts, {
+      color: '#0284c7',
+      weight: 3,
+      fillColor: '#0ea5e9',
+      fillOpacity: 0.14
+    }).bindTooltip('Combined Ring + Watershed Priority Envelope (warped downhill)').addTo(watershedLayer);
+
+    // 2. Draw individual Catchment Wedge Sectors colored by drainage bias
+    sectorScores.forEach((s, idx) => {
+      const next = sectorScores[(idx + 1) % sectorScores.length];
+      const rad1 = (s.brg - 15) * Math.PI / 180;
+      const rad2 = (s.brg + 15) * Math.PI / 180;
+      const p1 = [lat + (s.adjustedKm / 111.32) * Math.cos(rad1), lon + (s.adjustedKm / (111.32 * Math.cos(lat * Math.PI / 180))) * Math.sin(rad1)];
+      const p2 = [lat + (s.adjustedKm / 111.32) * Math.cos(rad2), lon + (s.adjustedKm / (111.32 * Math.cos(lat * Math.PI / 180))) * Math.sin(rad2)];
+
+      const fillCol = s.isDownhill ? '#0284c7' : (s.isRidge ? '#64748b' : '#f59e0b');
+      const flowLabel = s.isDownhill ? `Downhill drainage (−${s.dropM.toFixed(0)}m)` : (s.isRidge ? `Uphill ridge (+${Math.abs(s.dropM).toFixed(0)}m)` : `Level terrain (${s.dropM >= 0 ? '−' : '+'}${Math.abs(s.dropM).toFixed(0)}m)`);
+
+      L.polygon([[lat, lon], p1, p2], {
+        color: fillCol,
+        weight: 1,
+        opacity: 0.55,
+        fillColor: fillCol,
+        fillOpacity: s.isDownhill ? 0.22 : (s.isRidge ? 0.06 : 0.10)
+      }).bindPopup(
+        `<strong>Watershed Sector: ${s.dir} (${s.brg}°)</strong><br>` +
+        `${flowLabel}<br>` +
+        `Est. slope: ${s.slopeDeg.toFixed(1)}°<br>` +
+        `Combined Ring+Watershed share: <strong>${s.normSharePct}%</strong><br>` +
+        `Adjusted reach: ${s.adjustedKm.toFixed(2)} km`
+      ).addTo(watershedLayer);
+
+      // Draw downhill flow arrow marker along valley spokes
+      if (s.isDownhill) {
+        const midPt = s.spoke[Math.floor(s.spoke.length / 2)];
+        L.circleMarker([midPt.lat, midPt.lon], {
+          radius: 4,
+          color: '#0369a1',
+          fillColor: '#38bdf8',
+          fillOpacity: 0.95
+        }).bindTooltip(`Downhill flow ${s.dir}: −${s.dropM.toFixed(0)}m drop`).addTo(watershedLayer);
+      }
+    });
+
+    // Save for POI scoring overlay
+    lastWsData = { lkpElev, sectorScores, searchRadiusKm };
+
+    // Sort top 3 drainage catchment corridors for summary panel
+    const topDownhill = [...sectorScores].sort((a, b) => b.dropM - a.dropM).slice(0, 3);
+    const highestRidge = [...sectorScores].sort((a, b) => a.dropM - b.dropM)[0];
+
+    wsPanel.innerHTML = `
+      <h3>Combined Ring + Watershed Catchment Analysis <span class="ws-badge">Active Model</span></h3>
+      <div><strong>LKP Elevation:</strong> ${lkpElev.toFixed(0)} m &middot; <strong>Base Grampian Ring:</strong> ${searchRadiusKm.toFixed(2)} km (mid-ring, capped at 3 km for sampling)</div>
+      <div class="ws-sector-grid">
+        ${topDownhill.map((s, i) => `
+          <div class="ws-sector-card">
+            <strong>#${i + 1} ${s.dir} Catchment (${s.brg}°)</strong>
+            <span>${s.isDownhill ? 'Downhill −' + s.dropM.toFixed(0) + 'm' : 'Relative low (' + (s.dropM >= 0 ? '−' : '+') + Math.abs(s.dropM).toFixed(0) + 'm)'} &middot; Share <strong>${s.normSharePct}%</strong></span><br>
+            <span style="color:var(--muted);">Adjusted reach: ${s.adjustedKm.toFixed(2)} km</span>
+          </div>
+        `).join('')}
+        <div class="ws-sector-card" style="border-style:dashed;">
+          <strong>Highest Ridge: ${highestRidge.dir} (${highestRidge.brg}°)</strong>
+          <span>${highestRidge.dropM < 0 ? 'Uphill +' + Math.abs(highestRidge.dropM).toFixed(0) + 'm' : 'Flatter'} &middot; Share <strong>${highestRidge.normSharePct}%</strong></span><br>
+          <span style="color:var(--muted);">Reduced reach: ${highestRidge.adjustedKm.toFixed(2)} km</span>
+        </div>
+      </div>
+      <div class="ws-legend">
+        <span><i class="dot" style="background:#0284c7"></i>Downhill drainage basin (higher priority)</span>
+        <span><i class="dot" style="background:#f59e0b"></i>Level terrain</span>
+        <span><i class="dot" style="background:#64748b"></i>Uphill ridge (lower weight)</span>
+      </div>
+    `;
+
+    // Annotate any existing POI rows with watershed adjustment badge
+    annotatePoiRowsWithWatershed(lat, lon);
+  }
+
+  function annotatePoiRowsWithWatershed(lkpLat, lkpLon) {
+    if (!lastWsData || activeModel !== 'watershed') return;
+    const rows = document.querySelectorAll('#out .poi-row');
+    rows.forEach(row => {
+      const link = row.querySelector('a');
+      if (!link) return;
+      const m = link.href.match(/q=([-\d.]+),([-\d.]+)/);
+      if (!m) return;
+      const pLat = parseFloat(m[1]), pLon = parseFloat(m[2]);
+      const dLat = pLat - lkpLat;
+      const dLon = (pLon - lkpLon) * Math.cos(lkpLat * Math.PI / 180);
+      let brg = Math.atan2(dLon, dLat) * (180 / Math.PI);
+      if (brg < 0) brg += 360;
+      const nearest = lastWsData.sectorScores.reduce((best, s) => {
+        const diff = Math.min(Math.abs(s.brg - brg), 360 - Math.abs(s.brg - brg));
+        return diff < best.diff ? { s, diff } : best;
+      }, { s: lastWsData.sectorScores[0], diff: 999 }).s;
+
+      let badge = row.querySelector('.ws-badge');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'ws-badge';
+        const poa = row.querySelector('.poi-poa-badge');
+        if (poa) poa.after(badge);
+        else link.after(badge);
+      }
+      badge.style.display = 'inline-block';
+      badge.textContent = nearest.isDownhill
+        ? `WS ↓ ${nearest.dir} (${nearest.normSharePct}%)`
+        : (nearest.isRidge ? `WS ↑ ${nearest.dir} (${nearest.normSharePct}%)` : `WS → ${nearest.dir}`);
+    });
+  }
+
+  // Re-run watershed automatically when user clicks "Create Search Plan" while in Watershed mode
+  const goBtn = document.getElementById('go');
+  if (goBtn) {
+    goBtn.addEventListener('click', () => {
+      if (activeModel === 'watershed') {
+        setTimeout(() => runWatershedModel(), 1200);
+      }
+    });
+  }
 })();
 </script>
 
