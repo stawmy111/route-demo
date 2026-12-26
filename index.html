@@ -6,101 +6,252 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MP Planner">
 <meta name="theme-color" content="#0f172a">
-<title>Missing Person Search &amp; Risk Planner (v2)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMGYxNzJhIi8+CiAgPHBhdGggZD0iTTI1NiA3NiBMNDAyIDEyNiBWMjY2IEM0MDIgMzU4IDMzOCA0MTggMjU2IDQ0NiBDMTc0IDQxOCAxMTAgMzU4IDExMCAyNjYgVjEyNiBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMjU2IDExMiBMMzQ4IDMzMiBMMjU2IDI2OCBMMTY0IDMzMiBaIiBmaWxsPSIjMjU2M2ViIi8+CiAgPHBhdGggZD0iTTI1NiAxMTIgTDM0OCAzMzIgTDI1NiAyNjggWiIgZmlsbD0iIzNiODJmNiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjU2LDI5OCAyNzgsMzMyIDI1NiwzNzQgMjM0LDMzMiIgZmlsbD0iI2Y1OWUwYiIvPgo8L3N2Zz4=">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMGYxNzJhIi8+CiAgPHBhdGggZD0iTTI1NiA3NiBMNDAyIDEyNiBWMjY2IEM0MDIgMzU4IDMzOCA0MTggMjU2IDQ0NiBDMTc0IDQxOCAxMTAgMzU4IDExMCAyNjYgVjEyNiBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMjU2IDExMiBMMzQ4IDMzMiBMMjU2IDI2OCBMMTY0IDMzMiBaIiBmaWxsPSIjMjU2M2ViIi8+CiAgPHBhdGggZD0iTTI1NiAxMTIgTDM0OCAzMzIgTDI1NiAyNjggWiIgZmlsbD0iIzNiODJmNiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjU2LDI5OCAyNzgsMzMyIDI1NiwzNzQgMjM0LDMzMiIgZmlsbD0iI2Y1OWUwYiIvPgo8L3N2Zz4=">
+<title>Missing Person Search &amp; Risk Planner (v3)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root {
-  --bg: #f1f5f9; --surface: #ffffff; --surface-alt: #f8fafc; --navy: #0f172a;
-  --primary: #2563eb; --primary-hover: #1d4ed8; --text: #0f172a; --muted: #64748b;
-  --border: #e2e8f0; --radius: 12px; --shadow: 0 1px 3px rgba(15,23,42,0.08);
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --navy: #0f172a;
+  --navy-light: #1e293b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(15,23,42,0.08), 0 1px 2px rgba(15,23,42,0.04);
   --risk-high-bg: #fef2f2; --risk-high-text: #991b1b; --risk-high-border: #fca5a5;
-  --risk-med-bg: #fffbeb; --risk-med-text: #92400e; --risk-med-border: #fcd34d;
-  --risk-low-bg: #f0fdf4; --risk-low-text: #166534; --risk-low-border: #86efac;
+  --risk-med-bg: #fffbeb;  --risk-med-text: #92400e;  --risk-med-border: #fcd34d;
+  --risk-low-bg: #f0fdf4;  --risk-low-text: #166534;  --risk-low-border: #86efac;
 }
 body.night-mode {
-  --bg: #020617; --surface: #0f172a; --surface-alt: #1e293b; --text: #f1f5f9;
-  --muted: #94a3b8; --border: #334155; --primary: #3b82f6; --primary-hover: #60a5fa;
+  --bg: #020617;
+  --surface: #0f172a;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --risk-high-bg: #450a0a; --risk-high-text: #fecaca; --risk-high-border: #991b1b;
+  --risk-med-bg: #451a03;  --risk-med-text: #fde68a;  --risk-med-border: #b45309;
+  --risk-low-bg: #052e16;  --risk-low-text: #bbf7d0;  --risk-low-border: #15803d;
 }
 * { box-sizing: border-box; }
-html, body { max-width: 100%; overflow-x: hidden; }
-body { margin: 0; font: 15px/1.5 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
-header { background: var(--navy); color: #fff; padding: 14px 18px 0; position: sticky; top: 0; z-index: 1000; width: 100%; max-width: 100vw; overflow-x: clip; }
-.header-inner { max-width: 1220px; margin: 0 auto; min-width: 0; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+header { background: var(--navy); color: #fff; padding: 14px 18px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.18); position: sticky; top: 0; z-index: 1000; }
+.header-inner { max-width: 1220px; margin: 0 auto; }
 .brand { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .brand h1 { margin: 0; font-size: 19px; font-weight: 600; }
+.brand-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .badge-proto { font-size: 11px; font-weight: 600; text-transform: uppercase; background: rgba(251,191,36,0.2); color: #fde68a; border: 1px solid rgba(251,191,36,0.4); padding: 3px 8px; border-radius: 999px; }
 .mode-btn { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-nav.tabs { display: flex; gap: 4px; overflow-x: auto; }
-.tab-btn { background: transparent; color: #cbd5e1; border: none; border-bottom: 3px solid transparent; padding: 11px 14px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
-.tab-btn.active { color: #fff; border-bottom-color: #60a5fa; }
-.tab-count { margin-left: 6px; padding: 1px 7px; font-size: 11px; border-radius: 999px; background: rgba(96,165,250,0.25); color: #bfdbfe; }
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+.tab-btn { background: transparent; color: #cbd5e1; border: none; border-bottom: 3px solid transparent; padding: 11px 14px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; border-radius: 6px 6px 0 0; }
+.tab-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+.tab-btn.active { color: #fff; border-bottom-color: #60a5fa; background: rgba(255,255,255,0.08); }
+.tab-count { display: inline-block; margin-left: 6px; padding: 1px 7px; font-size: 11px; border-radius: 999px; background: rgba(96,165,250,0.25); color: #bfdbfe; }
 main { max-width: 1220px; margin: 18px auto; padding: 0 16px 48px; }
 .warn-banner { background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 16px; }
+body.night-mode .warn-banner { background: #451a03; border-color: #b45309; color: #fde68a; }
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.card h2 { margin: 0 0 6px; font-size: 17px; }
+.card h3 { margin: 14px 0 6px; font-size: 13.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
 .subtitle { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
-.grid-2 { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 18px; align-items: start; }
-.grid-2 > *, .form-grid > *, .card { min-width: 0; }
-.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-2 { display: grid; grid-template-columns: 390px 1fr; gap: 18px; align-items: start; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .full-width { grid-column: 1 / -1; }
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
 label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
-select, input[type="number"], input[type="text"], input[type="datetime-local"], textarea { width: 100%; max-width: 100%; min-width: 0; min-height: 40px; padding: 9px 11px; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-@media (max-width: 820px) {
-  .grid-2 { grid-template-columns: minmax(0, 1fr); }
-  #map { height: 320px; }
+select, input[type="number"], input[type="text"], input[type="datetime-local"], textarea {
+  width: 100%; min-height: 40px; padding: 9px 11px; font-size: 14px; font-family: inherit;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
 }
-@media (max-width: 480px) {
-  .form-grid { grid-template-columns: minmax(0, 1fr); }
-  .card { padding: 14px; }
-}
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--primary); color: #fff; border: none; min-height: 40px; padding: 9px 14px; font-size: 13.5px; font-weight: 600; border-radius: 8px; cursor: pointer; }
+textarea { resize: vertical; min-height: 70px; }
+.input-group { display: flex; gap: 8px; }
+.input-group input { flex: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--primary); color: #fff; border: none; min-height: 42px; padding: 10px 15px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--primary-hover); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
-.btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); min-height: 34px; padding: 6px 10px; font-size: 12.5px; }
+.btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); min-height: 36px; padding: 7px 11px; font-size: 12.5px; }
 .btn-outline.armed { border-color: #16a34a; background: #f0fdf4; color: #166534; }
-.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.dementia-box { background: var(--surface-alt); border: 1px solid #93c5fd; border-radius: 10px; padding: 14px; }
+.eta-box { margin-top: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid #93c5fd; border-radius: 8px; font-size: 13.5px; }
+.eta-box a { color: var(--primary); font-weight: 600; text-decoration: none; }
+.weather-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 13px; }
+.weather-pill { font-weight: 600; }
 #map { height: 460px; border-radius: 10px; border: 1px solid var(--border); background: #e2e8f0; }
+.ring-swatch { display: inline-block; width: 16px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; }
+.ring-swatch.dashed { border-top-style: dashed; }
+.map-legend-dynamic { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--text); }
+.map-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
 .ring-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
 .ring-badge { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid; }
 .ring-0 { background: #f0fdf4; color: #166534; border-color: #86efac; }
 .ring-1 { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
 .ring-2 { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
-.reach-box { margin-top: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #93c5fd; background: var(--surface-alt); }
-.reach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
+.poi-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); margin-bottom: 6px; font-size: 13.5px; cursor: pointer; }
+.poi-row a { color: var(--primary); font-weight: 500; text-decoration: none; }
+.poi-row.status-cleared { border-color: #86efac; background: var(--risk-low-bg); }
+.poi-row.status-progress { border-color: #fcd34d; background: var(--risk-med-bg); }
+.poi-why { display: block; font-size: 12px; color: var(--muted); margin: 0 0 8px 2px; padding-left: 8px; border-left: 2px solid var(--border); }
+.poi-status { width: auto; min-height: 32px; padding: 4px 8px; font-size: 12px; }
+.poi-poa-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #dbeafe; color: #1e40af; margin-left: 6px; white-space: nowrap; }
+.bus-grid, .vuln-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+.bus-card, .vuln-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--surface-alt); }
+.bus-card h3, .vuln-card h3 { margin: 0 0 6px; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.vuln-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #dbeafe; color: #1e40af; margin-bottom: 8px; }
+.route-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.route-pill { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #dbeafe; color: #1e40af; }
+.bus-links { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+.bus-links a { color: var(--primary); font-weight: 600; text-decoration: none; }
+.bus-live-box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 12.5px; }
+.bus-live-box code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; background: var(--surface-alt); padding: 1px 5px; border-radius: 4px; }
+.risk-check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin: 12px 0; }
+.risk-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); cursor: pointer; }
+.risk-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+.risk-item-text strong { display: block; font-size: 13.5px; }
+.risk-item-text span { display: block; font-size: 12px; color: var(--muted); }
+.risk-result { padding: 18px; border-radius: var(--radius); border: 2px solid var(--border); margin-top: 16px; }
+.risk-result.low { background: var(--risk-low-bg); border-color: var(--risk-low-border); color: var(--risk-low-text); }
+.risk-result.medium { background: var(--risk-med-bg); border-color: var(--risk-med-border); color: var(--risk-med-text); }
+.risk-result.high { background: var(--risk-high-bg); border-color: var(--risk-high-border); color: var(--risk-high-text); }
+.risk-result h3 { margin: 0 0 6px; font-size: 20px; color: inherit; text-transform: none; }
+.q-block { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.q-block:last-child { border-bottom: none; }
+.q-prompt { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.q-hint { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+.status-inline { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.toast { font-size: 13px; color: #16a34a; font-weight: 600; align-self: center; }
+table.log-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; }
+table.log-table th, table.log-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+table.log-table th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+.hs-progress-wrap { margin: 10px 0 14px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.hs-bar-bg { width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.hs-bar-fill { height: 100%; width: 0%; background: #16a34a; transition: width 0.2s ease; }
+.hs-row { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); margin-bottom: 8px; }
+.hs-row.status-found { border-color: #86efac; background: var(--risk-low-bg); }
+.hs-row.status-notfound { border-color: #fca5a5; background: var(--risk-high-bg); }
+.hs-row.status-na { border-color: #cbd5e1; opacity: 0.85; }
+.hs-meta strong { display: block; font-size: 14px; }
+.hs-meta span { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+.hs-note { width: 100%; min-height: 38px !important; padding: 7px 10px !important; font-size: 13.5px !important; }
+.hs-locations { margin: 6px 0 8px; padding: 7px 10px; border-radius: 7px; background: var(--surface); border: 1px dashed var(--border); font-size: 12.5px; }
+.hs-locations ul { margin: 3px 0 0; padding-left: 18px; }
+.hs-locations li { margin-bottom: 3px; }
+.hs-status-group { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.hs-st-btn { padding: 5px 11px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.hs-st-btn.active-found { background: #16a34a; color: #fff; border-color: #16a34a; }
+.hs-st-btn.active-notfound { background: #dc2626; color: #fff; border-color: #dc2626; }
+.hs-st-btn.active-na { background: #64748b; color: #fff; border-color: #64748b; }
+.hs-st-btn.active-unchecked { background: var(--surface-alt); border-color: var(--primary); color: var(--primary); }
+.reach-box { margin-top: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #93c5fd; background: var(--surface-alt); font-size: 13.5px; }
+.reach-box h3 { margin: 0 0 8px !important; color: var(--text) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 14.5px !important; }
+.reach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 8px; }
 .reach-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
-.reach-dist { font-size: 16px; font-weight: 700; color: var(--primary); }
+.reach-item strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.reach-item .reach-dist { font-size: 16px; font-weight: 700; color: var(--primary); }
+.reach-item .reach-meta { font-size: 12px; color: var(--muted); }
+.wizard-shell { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.wizard-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.wizard-title { margin: 0; font-size: 16px; font-weight: 600; }
+.wizard-step-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.wizard-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.wizard-pill { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.wizard-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.wizard-pill.done { border-color: #86efac; color: #166534; background: var(--risk-low-bg); }
+.wizard-stage { max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.wizard-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.wizard-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 10px 0 12px; }
+.wizard-review-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--surface-alt); font-size: 13px; }
+.wizard-review-card strong { display: block; margin-bottom: 4px; }
+.wizard-edit-link { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--primary); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; }
+.wizard-confirm-banner { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: var(--risk-low-bg); border: 1px solid #86efac; color: var(--risk-low-text); font-size: 13px; font-weight: 600; }
+.wizard-error { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: var(--risk-high-bg); border: 1px solid var(--risk-high-border); color: var(--risk-high-text); font-size: 13px; font-weight: 600; }
+.wizard-prog-wrap { width: 100%; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+.wizard-prog-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s ease; }
+.seg-group { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.seg-btn { flex: 1 1 80px; min-height: 44px; padding: 10px 14px; font-size: 14px; font-weight: 600; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); cursor: pointer; }
+.seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.poi-summary-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 13px; font-weight: 600; }
+.poi-pill-unchecked { color: var(--muted); }
+.poi-pill-progress { color: #92400e; }
+.poi-pill-cleared { color: #166534; }
+.cache-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; margin-left: 6px; }
+.risk-sync-banner { padding: 10px 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; font-size: 13px; margin-bottom: 12px; }
+.grid-2.finalised-view { grid-template-columns: 1fr !important; display: block !important; }
+.autocomplete-wrap { position: relative; width: 100%; }
+.autocomplete-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 1200; background: var(--surface); border: 1px solid var(--primary); border-top: none; border-radius: 0 0 8px 8px; box-shadow: 0 8px 20px rgba(15,23,42,0.14); max-height: 240px; overflow-y: auto; display: none; }
+.autocomplete-item { padding: 9px 12px; font-size: 13.5px; cursor: pointer; border-bottom: 1px solid var(--border); color: var(--text); }
+.autocomplete-item:hover { background: var(--surface-alt); color: var(--primary); }
+.autocomplete-item strong { display: block; font-size: 13.5px; }
+.autocomplete-item span { display: block; font-size: 11.5px; color: var(--muted); }
+.vuln-card-clickable { cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease; }
+.vuln-card-clickable:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 4px 12px rgba(37,99,235,0.12); }
+.vuln-detail-panel { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; background: var(--surface); box-shadow: var(--shadow); }
+.vuln-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+.vuln-detail-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.vuln-detail-box h4 { margin: 0 0 8px; font-size: 14px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.03em; }
+.vuln-detail-box ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.vuln-stat-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.vuln-stat-pill { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+.clinical-urgency-banner { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: var(--risk-high-bg); border: 2px solid var(--risk-high-border); color: var(--risk-high-text); font-size: 13.5px; }
 .med-picker-box { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); }
 .med-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .med-chip { padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
 .med-chip.active { background: #dc2626; color: #fff; border-color: #dc2626; }
-.clinical-urgency-banner { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: var(--risk-high-bg); border: 2px solid var(--risk-high-border); color: var(--risk-high-text); font-size: 13.5px; }
-.poi-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); margin-bottom: 6px; font-size: 13.5px; }
-.poi-row a { color: var(--primary); font-weight: 500; text-decoration: none; }
-.poi-row.status-cleared { border-color: #86efac; background: var(--risk-low-bg); }
-.poi-row.status-progress { border-color: #fcd34d; background: var(--risk-med-bg); }
-.bus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-.bus-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--surface-alt); }
-.toast { font-size: 13px; color: #16a34a; font-weight: 600; align-self: center; }
-.isochrone-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
-.model-toggle-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 14px; margin-bottom: 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); }
-.model-toggle-group { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 4px; }
-.model-toggle-btn { border: none; background: transparent; color: var(--muted); padding: 7px 14px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; }
-.model-toggle-btn.active { background: var(--primary); color: #fff; }
-.watershed-panel { margin-top: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #38bdf8; background: var(--surface-alt); font-size: 13px; }
-.ws-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; margin-left: 6px; }
-.ws-sector-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
-.ws-sector-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
 .sighting-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); align-items: center; }
+.anchor-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.anchor-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 7px; background: var(--surface); border: 1px solid #93c5fd; font-size: 12.5px; }
+.review-timer-box { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.review-timer-box.due { background: var(--risk-high-bg); border-color: var(--risk-high-border); color: var(--risk-high-text); }
+.isochrone-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+.surv-box { margin-top: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: var(--surface-alt); font-size: 13px; }
+.surv-box.warn { border-color: #f59e0b; background: var(--risk-med-bg); color: var(--risk-med-text); }
+.surv-box.crit { border-color: #ef4444; background: var(--risk-high-bg); color: var(--risk-high-text); }
+.surv-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-weight:700; margin-bottom:6px; }
+.surv-pill { font-size:11.5px; padding:2px 9px; border-radius:999px; border:1px solid currentColor; }
 .sighting-eval-card { margin-top: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 12.5px; }
+.sighting-eval-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; }
+.sighting-badges { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
 .s-badge { font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:#e2e8f0; color:#0f172a; }
 .s-badge.confirmed { background:#dcfce7; color:#166534; }
 .s-badge.corroborated { background:#dbeafe; color:#1e40af; }
 .s-badge.unverified { background:#fef3c7; color:#92400e; }
 .s-badge.ruled-out { background:#fee2e2; color:#991b1b; }
+.s-badge.hyp { background:#f3e8ff; color:#6b21a8; }
+.sighting-controls { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:6px; margin-top:8px; }
+.sighting-controls select, .sighting-controls input { min-height:32px; padding:4px 8px; font-size:12px; }
 .v9-modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:2000; display:none; align-items:center; justify-content:center; padding:16px; }
 .v9-modal-backdrop.open { display:flex; }
 .v9-modal { width:100%; max-width:460px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:18px; box-shadow:0 16px 40px rgba(0,0,0,0.3); }
+.v9-modal h3 { margin:0 0 8px; font-size:16px; text-transform:none; letter-spacing:0; }
 .v9-modal-grid { display:grid; gap:10px; margin-top:8px; }
+.v9-gov-note { font-size:12px; color:var(--muted); margin-top:8px; }
+.model-toggle-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 14px; margin-bottom: 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); }
+.model-toggle-group { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 4px; }
+.model-toggle-btn { border: none; background: transparent; color: var(--muted); padding: 7px 14px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+.model-toggle-btn.active { background: var(--primary); color: #fff; }
+.watershed-panel { margin-top: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #38bdf8; background: var(--surface-alt); font-size: 13px; }
+.watershed-panel h3 { margin: 0 0 6px !important; color: var(--text) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 14.5px !important; }
+.ws-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.ws-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; margin-left: 6px; }
+.ws-sector-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+.ws-sector-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+.ws-sector-card strong { display: block; margin-bottom: 2px; }
+@media print { header, .warn-banner, #map, .btn-row, .mode-btn { display: none !important; } body { background: #fff; color: #000; } .card { box-shadow: none; border: 1px solid #ccc; } }
+
 .sim-panel { margin-top: 14px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
 .sim-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
 .sim-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -111,129 +262,307 @@ select, input[type="number"], input[type="text"], input[type="datetime-local"], 
 .sim-stat span { font-size: 16px; font-weight: 700; color: var(--primary); }
 .sim-canvas-wrap { position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-alt); }
 #sim-canvas { display: block; width: 100%; height: 240px; }
+.sim-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+
 .sim-map-wrap { margin-top: 12px; }
 #sim-map { height: 280px; border-radius: 10px; border: 1px solid var(--border); background: #e2e8f0; }
-.sim-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
 </style>
 </head>
 <body>
 <header>
   <div class="header-inner">
     <div class="brand">
-      <h1>Missing Person Search &amp; Risk Planner</h1>
-      <div>
-        <span class="badge-proto">Prototype v2 &bull; Not for live cases</span>
-        <button id="night-toggle" class="mode-btn" type="button">Night Mode</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <h1>Missing Person Search &amp; Risk Planner</h1>
+      </div>
+      <div class="brand-right">
+        <span class="badge-proto">Prototype v3 &bull; England &amp; Wales / Avon &amp; Somerset (Not for live cases)</span>
+        <button id="night-toggle" class="mode-btn" type="button" aria-pressed="false">Night Mode</button>
       </div>
     </div>
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" role="tab" data-tab="planner">Search Planner</button>
-      <button class="tab-btn" role="tab" data-tab="bus" id="bus-tab-btn" style="display:none;">Bus Routes <span id="bus-count" class="tab-count">0</span></button>
-      <button class="tab-btn" role="tab" data-tab="sim" id="sim-tab-btn">Simulation</button>
-      <button class="tab-btn" role="tab" data-tab="log">Case Log <span id="log-count" class="tab-count">0</span></button>
+    <nav class="tabs" role="tablist" aria-label="App sections">
+      <button class="tab-btn active" role="tab" data-tab="planner" aria-selected="true">Search Planner</button>
+      <button class="tab-btn" id="bus-tab-btn" role="tab" data-tab="bus" aria-selected="false" style="display:none;">Bus Routes <span id="bus-count" class="tab-count">0</span></button>
+      <button class="tab-btn" role="tab" data-tab="vulnerabilities" aria-selected="false">Vulnerabilities Guide</button>
+      <button class="tab-btn" role="tab" data-tab="powers" aria-selected="false">Police Powers</button>
+      <button class="tab-btn" role="tab" data-tab="house" aria-selected="false">House Search <span id="hs-tab-count" class="tab-count">0/20</span></button>
+      <button class="tab-btn" role="tab" data-tab="interview" aria-selected="false">Prevention Interview</button>
+      <button class="tab-btn" role="tab" data-tab="sim" aria-selected="false">Simulation</button>
+      <button class="tab-btn" role="tab" data-tab="log" aria-selected="false">Case Log <span id="log-count" class="tab-count">0</span></button>
     </nav>
   </div>
 </header>
 
 <main>
   <div class="warn-banner">
-    <strong>Prototype only.</strong> Supervisor reviews 999/risk grading. Share links encode a plan snapshot in the URL hash (no live cross-device database yet).
+    <strong>Prototype only — do not enter real personal or operational data.</strong> Data is kept locally in your browser only. Map, routing, elevation, and weather lookups use public OpenStreetMap / OSRM / Open-Meteo APIs.
   </div>
 
   <section id="tab-planner" class="tab-panel active">
-    <div id="planner-risk-card" class="card">
+    <div id="planner-risk-card" class="card" style="margin-bottom:14px;">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
         <div>
-          <h2 style="margin:0 0 2px;">Indicative Risk Estimate</h2>
-          <div id="planner-risk-sub" class="subtitle" style="margin:0;">Updates from Search Planner answers (supervisor reviews 999 call).</div>
+          <h2 style="margin:0 0 2px;">Indicative Risk Rating</h2>
+          <div id="planner-risk-sub" class="subtitle" style="margin:0;">Updates as you answer risk questions on the Search Planner.</div>
         </div>
-        <span id="planner-risk-badge" class="ring-badge ring-0">LOW (Indicative)</span>
+        <span id="planner-risk-badge" class="ring-badge ring-0" style="font-size:14px;padding:7px 14px;">LOW (Pending)</span>
       </div>
-      <div id="planner-risk-triggers" class="subtitle" style="margin-top:8px;"></div>
+      <div id="planner-risk-triggers" class="status-inline" style="margin-top:8px;"></div>
     </div>
 
     <div class="grid-2">
       <div class="card">
         <h2>Case Parameters</h2>
+        <p class="subtitle">Distance rings based on the UK Missing Person Behaviour Study (2011).</p>
         <div class="form-grid">
           <div class="full-width">
-            <label for="cat">Vulnerability / Category</label>
+            <label for="cat">Missing Person Category</label>
             <select id="cat">
-              <option value="child">Missing Children (1–16)</option>
+              <option value="child">Missing Children (1–16, incl. care/foster)</option>
               <option value="dementia">Dementia / Alzheimer's</option>
               <option value="despondent">Suicide / Despondent</option>
               <option value="psych">Psychosis / Schizophrenia</option>
-              <option value="bipolar">Bipolar Disorder</option>
+              <option value="bipolar">Bipolar Disorder (Manic / Depressive)</option>
               <option value="add">ADD / ADHD</option>
               <option value="learning">Learning Disability</option>
               <option value="autism">Autism / Neurodivergence</option>
               <option value="adult">Adult, Lone Walker</option>
             </select>
           </div>
-          <div><label for="age">Age</label><input id="age" type="number" min="1" max="115" placeholder="e.g. 76"></div>
-          <div><label for="sex">Sex</label><select id="sex"><option value="m">Male</option><option value="f">Female</option></select></div>
-          <div><label for="land">Setting</label><select id="land"><option value="urban">Town or city</option><option value="rural">Farmland or countryside</option></select></div>
-          <div class="full-width"><label for="left-time">Exact Date &amp; Time Last Seen</label><input id="left-time" type="datetime-local"></div>
-          <div><label for="car">Access to a car?</label><select id="car"><option>No</option><option>Yes</option><option>Unknown</option></select></div>
-          <div><label for="bus">Bus pass / public transport?</label><select id="bus"><option>No</option><option>Yes</option><option>Unknown</option></select></div>
-          <div><label for="phone">Has a phone?</label><select id="phone"><option>Unknown</option><option>Yes</option><option>No</option></select></div>
-          <div><label for="money">Money / bank card?</label><select id="money"><option>Unknown</option><option>Yes</option><option>No</option></select></div>
+          <div>
+            <label for="age">Age</label>
+            <input id="age" type="number" min="1" max="110" inputmode="numeric" placeholder="e.g. 76">
+          </div>
+          <div>
+            <label for="sex">Sex</label>
+            <select id="sex"><option value="m">Male</option><option value="f">Female</option></select>
+          </div>
+          <div>
+            <label for="land">Setting Last Seen</label>
+            <select id="land"><option value="urban">Town or city</option><option value="rural">Farmland or countryside</option></select>
+          </div>
+          <div class="full-width">
+            <label for="left-time">Exact Date &amp; Time Left / Last Seen</label>
+            <input id="left-time" type="datetime-local" required>
+            <div id="left-time-status" class="status-inline"></div>
+          </div>
+          <div>
+            <label for="car">Access to a car?</label>
+            <select id="car"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="money">Money / bank card?</label>
+            <select id="money"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="bus">Bus pass / public transport?</label>
+            <select id="bus"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="phone">Has a phone?</label>
+            <select id="phone"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
           <div class="full-width">
             <label for="meds">Needs medication?</label>
-            <select id="meds"><option>No</option><option>Yes</option><option>Unknown</option></select>
-            <div id="med-picker" class="med-picker-box" style="display:none;"></div>
+            <select id="meds"><option>Yes</option><option>No</option><option>Unknown</option></select>
           </div>
-          <div><label for="weather-exp">Severe weather / poor clothing?</label><select id="weather-exp"><option>No</option><option>Yes</option><option>Unknown</option></select></div>
-          <div><label for="out-of-char">Out of character?</label><select id="out-of-char"><option>No</option><option>Yes</option><option>Unknown</option></select></div>
-          <div><label for="exploit-risk">Exploitation / third-party threat?</label><select id="exploit-risk"><option>No</option><option>Yes</option><option>Unknown</option></select></div>
-          <div><label for="substance-risk">Alcohol / drugs?</label><select id="substance-risk"><option>No</option><option>Yes</option><option>Unknown</option></select></div>
-          <div><label for="lat">Latitude (LKP)</label><input id="lat" type="text" value="51.4545"></div>
-          <div><label for="lon">Longitude (LKP)</label><input id="lon" type="text" value="-2.5879"></div>
+          <div>
+            <label for="weather-exp">Severe weather / poor clothing?</label>
+            <select id="weather-exp"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="out-of-char">Out of character / sudden?</label>
+            <select id="out-of-char"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="exploit-risk">Exploitation / third-party threat?</label>
+            <select id="exploit-risk"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+          <div>
+            <label for="substance-risk">Alcohol / drugs / intoxication?</label>
+            <select id="substance-risk"><option>Yes</option><option>No</option><option>Unknown</option></select>
+          </div>
+
+          <div id="dementia-home-box" class="dementia-box full-width" style="display:none;">
+            <h3>Dementia: Home Address &amp; Pedestrian Route</h3>
+            <label for="home-query">Home address or postcode</label>
+            <div class="input-group">
+              <div class="autocomplete-wrap"><input id="home-query" type="text" autocomplete="off" placeholder="Start typing home address or postcode"><div id="home-suggestions" class="autocomplete-list"></div></div>
+              <button type="button" class="btn btn-outline" id="find-home-btn">Find</button>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-outline" id="pick-home-map-btn">Pick Home on Map</button>
+              <button type="button" class="btn btn-outline" id="clear-home-btn">Clear Home</button>
+            </div>
+            <input id="home-lat" type="hidden">
+            <input id="home-lon" type="hidden">
+            <div id="home-status" class="status-inline"></div>
+            <div id="home-eta" class="eta-box" style="display:none;"></div>
+          </div>
+
+          <div class="full-width">
+            <label for="lkp-query">Search Last Known Location (address, street, postcode)</label>
+            <div class="input-group">
+              <div class="autocomplete-wrap"><input id="lkp-query" type="text" autocomplete="off" placeholder="Start typing address or postcode (e.g. BS1 5TR)"><div id="lkp-suggestions" class="autocomplete-list"></div></div>
+              <button type="button" class="btn btn-outline" id="find-lkp-btn">Search</button>
+            </div>
+            <div id="lkp-status" class="status-inline"></div>
+          </div>
+          <div>
+            <label for="lat">Latitude (LKP)</label>
+            <input id="lat" type="text" inputmode="decimal" placeholder="Tap map or search">
+          </div>
+          <div>
+            <label for="lon">Longitude (west negative)</label>
+            <input id="lon" type="text" placeholder="Tap map or search">
+          </div>
         </div>
         <div class="btn-row">
-          <button id="go" class="btn" style="flex:1">Create Search Plan</button>
-          <button id="share-plan" class="btn btn-secondary" type="button">Share Plan Link</button>
+          <button id="go" class="btn" style="width:100%">Create Search Plan</button>
         </div>
-        <div id="share-toast" class="toast" style="margin-top:6px;"></div>
       </div>
 
       <div>
         <div class="card">
-          <h2>LKP Map</h2>
-          <div id="map"></div>
-          <div class="btn-row">
-            <button id="iso-btn" class="btn btn-outline isochrone-btn" type="button">Show Terrain-Aware Reach</button>
+          <h2>Last Known Point (LKP) Map &amp; Conditions</h2>
+          <p class="subtitle">Search a place above, or tap the map to set the LKP. Live weather &amp; daylight context loads automatically.</p>
+          <div id="map" role="application" aria-label="Interactive search map"></div>
+          <div class="map-legend">
+            <span><i class="dot" style="background:#dc2626"></i>Last Known Point</span>
+            <span><i class="dot" style="background:#16a34a"></i>Home (Dementia)</span>
+            <span><i class="dot" style="background:#d97706"></i>Detected Bus Stop</span>
+            <span><i class="dot" style="background:#2563eb"></i>Other POI</span>
+            <span><i class="ring-swatch" style="border-color:#16a34a"></i>Solid = Grampian rings</span>
+            <span><i class="ring-swatch dashed" style="border-color:#2563eb"></i>Dashed = Travel reach</span>
           </div>
+          <div id="map-ring-key" class="map-legend-dynamic" style="display:none;"></div>
+          <div id="weather-strip" class="weather-strip" style="display:none;"></div>
         </div>
-        <div id="out"></div>
+        <div id="out" aria-live="polite"></div>
       </div>
     </div>
   </section>
 
   <section id="tab-bus" class="tab-panel">
     <div class="card">
-      <h2>Detected Bus Stops</h2>
-      <p class="subtitle" id="bus-summary">Create a search plan to view bus stops.</p>
+      <h2>Detected Bus Stops, Route Relations &amp; Schedules</h2>
+      <p class="subtitle" id="bus-summary">Run a search in <strong>Search Planner</strong> to detect bus stops and nearby OSM route relations.</p>
       <div id="bus-grid" class="bus-grid"></div>
     </div>
   </section>
 
-  <section id="tab-sim" class="tab-panel"></section>
+  <section id="tab-vulnerabilities" class="tab-panel">
+    <div class="card">
+      <h2>Mental Health &amp; Vulnerability Reference (Grampian Study — Gibb &amp; Woolnough, 2007)</h2>
+      <p class="subtitle">Tap any vulnerability card below to open an in-depth profile covering typical behaviour, likely trace locations, transport patterns, risks, and police response considerations.</p>
+      <div class="vuln-grid" id="vuln-container"></div>
+      <div id="vuln-detail" style="display:none; margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <section id="tab-powers" class="tab-panel">
+    <div class="card">
+      <h2>UK Police Powers for Missing Persons</h2>
+      <p class="subtitle">Quick-reference guide to statutory and common-law powers for England &amp; Wales (Bristol / Avon &amp; Somerset context), aligned with the revised College of Policing Missing Persons APP (July 2026).</p>
+      <div style="margin:12px 0 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <label for="powers-filter" style="margin:0; font-weight:600;">Filter by Category:</label>
+        <select id="powers-filter" style="width:auto; min-width:240px;">
+          <option value="all">All Powers</option>
+          <option value="entry">Entry &amp; Saving Life / Limb (PACE s.17)</option>
+          <option value="mental">Mental Health &amp; Crisis (MHA s.135 / s.136)</option>
+          <option value="child">Children &amp; Safeguarding (Children Act s.46)</option>
+          <option value="dementia">Dementia / Vulnerable Adults</option>
+          <option value="comms">Urgent Comms, Location &amp; Digital Enquiries</option>
+        </select>
+      </div>
+      <div class="vuln-grid" id="powers-grid">
+        <div class="vuln-card" data-power-cat="entry mental dementia child"><span class="vuln-tag">PACE 1984 &bull; s.17(1)(e)</span><h3>Entry to Save Life or Limb</h3><p>Enter and search premises without a warrant where immediately necessary to save life or limb.</p></div>
+        <div class="vuln-card" data-power-cat="mental"><span class="vuln-tag">Mental Health Act 1983 &bull; s.136</span><h3>Detention in a Public Place</h3><p>Remove to a Place of Safety from a public place (max 24h) where mental disorder and immediate care/control needs appear present.</p></div>
+        <div class="vuln-card" data-power-cat="mental dementia"><span class="vuln-tag">Mental Health Act 1983 &bull; s.135</span><h3>Warrant to Enter Private Premises</h3><p>Magistrate's warrant for assessment or AWOL patient return.</p></div>
+        <div class="vuln-card" data-power-cat="child"><span class="vuln-tag">Children Act 1989 &bull; s.46</span><h3>Police Protection</h3><p>Emergency safeguarding removal/retention (max 72h) where reasonable cause of significant harm exists.</p></div>
+        <div class="vuln-card" data-power-cat="child"><span class="vuln-tag">Children Act 1989 &bull; s.48 / s.50</span><h3>Recovery Order</h3><p>Court order to locate and return a child missing from care or under protection.</p></div>
+        <div class="vuln-card" data-power-cat="dementia mental entry"><span class="vuln-tag">MCA 2005</span><h3>Mental Capacity &amp; Best Interests</h3><p>Proportionate actions in best interests where capacity is lacking.</p></div>
+        <div class="vuln-card" data-power-cat="comms entry mental child dementia"><span class="vuln-tag">IPA 2016</span><h3>Urgent Communications Data</h3><p>Life-at-risk requests via SPoC / force urgent authority.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-house" class="tab-panel">
+    <div class="card">
+      <h2>Home / Premises Search Checklist</h2>
+      <p class="subtitle">Structured UK police initial house-search prompts. Mark status and record notes locally.</p>
+      <div class="hs-progress-wrap">
+        <strong id="hs-progress-text">0 of 20 items searched</strong>
+        <div class="hs-bar-bg"><div id="hs-bar-fill" class="hs-bar-fill"></div></div>
+      </div>
+      <div id="house-container"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="copy-house">Copy House Search Summary</button>
+        <button type="button" class="btn btn-secondary" id="print-house">Print Checklist</button>
+        <button type="button" class="btn btn-secondary" id="clear-house">Reset Checklist</button>
+        <span id="hs-toast" class="toast"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-risk" class="tab-panel" style="display:none !important;" aria-hidden="true">
+    <div class="card">
+      <h2>Missing Person Risk Assessment Generator</h2>
+      <div id="risk-sync-banner" class="risk-sync-banner" style="display:none;"></div>
+      <h3>Immediate &amp; Life-Safety Factors (High-Risk Triggers)</h3>
+      <div class="risk-check-list" id="risk-high-list"></div>
+      <h3>Vulnerability &amp; Contextual Factors</h3>
+      <div class="risk-check-list" id="risk-mod-list"></div>
+      <div class="full-width" style="margin-top:12px;">
+        <label for="risk-reviewer">Reviewer / Supervisor Rationale Note (optional)</label>
+        <input id="risk-reviewer" type="text" placeholder="e.g. Training ID / Sgt review note (no real names)">
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="calc-risk">Generate Risk Rating &amp; Audit Log</button>
+        <button type="button" class="btn btn-secondary" id="reset-risk">Reset Factors</button>
+      </div>
+      <div id="risk-output"></div>
+    </div>
+  </section>
+
+  <section id="tab-interview" class="tab-panel">
+    <div class="card">
+      <h2>Prevention / Return Home Interview (Repeat Missing)</h2>
+      <div id="interview-container"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="copy-interview">Copy Summary to Clipboard</button>
+        <button type="button" class="btn btn-secondary" id="clear-interview">Clear Form</button>
+        <span id="copy-toast" class="toast"></span>
+      </div>
+    </div>
+  </section>
 
   <section id="tab-log" class="tab-panel">
     <div class="card">
-      <h2>Shared / Local Plan Snapshots</h2>
-      <p class="subtitle" id="log-status">Paste or open a shared plan link to merge sector check statuses across tabs.</p>
-      <div id="log-snapshots"></div>
+      <h2>Synthetic / Local Repeat-Missing Case Log</h2>
+      <div class="form-grid">
+        <div><label for="log-ref">Demo Subject Ref</label><input id="log-ref" type="text" placeholder="e.g. DEMO-001"></div>
+        <div><label for="log-area">LKP Area / Suburb</label><input id="log-area" type="text" placeholder="e.g. City Centre"></div>
+        <div><label for="log-risk">Risk Tier</label><select id="log-risk"><option>High</option><option>Medium</option><option>Low</option></select></div>
+        <div><label for="log-rhi">RHI Completed?</label><select id="log-rhi"><option>Yes</option><option>No</option><option>Pending</option></select></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="add-log-btn">Add Episode</button>
+        <button type="button" class="btn btn-secondary" id="clear-log-btn">Clear Local Log</button>
+      </div>
+      <div id="log-stats" class="status-inline" style="margin-top:12px;"></div>
+      <table class="log-table"><thead><tr><th>Timestamp</th><th>Ref</th><th>Area</th><th>Risk</th><th>RHI</th></tr></thead><tbody id="log-tbody"></tbody></table>
     </div>
   </section>
+<section id="tab-sim" class="tab-panel"></section>
 </main>
 
 <div id="v9-sighting-modal" class="v9-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="v9-sm-title">
   <div class="v9-modal">
     <h3 id="v9-sm-title">Evaluate &amp; Log Sighting / Found Item</h3>
-    <div id="v9-sm-coords" class="subtitle"></div>
+    <div id="v9-sm-coords" class="status-inline"></div>
     <div class="v9-modal-grid">
       <div><label for="v9-sm-note">Description / Source</label><input id="v9-sm-note" type="text" placeholder="e.g. Ring doorbell hit, discarded coat"></div>
       <div><label for="v9-sm-status">Corroboration Status</label><select id="v9-sm-status"><option value="unverified">Unverified</option><option value="corroborated">Corroborated</option><option value="confirmed">Confirmed</option><option value="ruled-out">Ruled Out</option></select></div>
@@ -251,112 +580,13 @@ select, input[type="number"], input[type="text"], input[type="datetime-local"], 
 <script>
 const $ = id => document.getElementById(id);
 const escHtml = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
 function add(parent, tag, text, cls) {
   const e = document.createElement(tag);
   if (text !== undefined && text !== null) e.textContent = text;
   if (cls) e.className = cls;
   parent.appendChild(e);
   return e;
-}
-function km(a, b, c, d) {
-  const r = Math.PI / 180;
-  const x = (d - b) * r * Math.cos((a + c) * r / 2);
-  const y = (c - a) * r;
-  return Math.hypot(x, y) * 6371;
-}
-
-const PLAN_CHANNEL = 'BroadcastChannel' in window ? new BroadcastChannel('mp_shared_plan_v1') : null;
-let sharedPlanId = new URLSearchParams(location.search).get('plan') || crypto.randomUUID().slice(0, 8);
-let sectorStatuses = {};
-let isoLayer = null;
-
-const MEDS_BY_VULN = {
-  child: [
-    { id: 'inhaler', label: 'Asthma Inhaler', warn: 'Bronchospasm risk during exertion/cold.' },
-    { id: 'epipen', label: 'Adrenaline (EpiPen)', warn: 'Anaphylaxis risk if exposed to allergens.' },
-    { id: 'insulin', label: 'Insulin (T1D)', warn: 'DKA or hypoglycaemia risk without monitoring.' },
-    { id: 'adhd_child', label: 'ADHD Meds', warn: 'Rebound impulsivity and wandering.' }
-  ],
-  dementia: [
-    { id: 'donepezil', label: 'Donepezil / Rivastigmine', warn: 'Worsening confusion and disorientation.' },
-    { id: 'memantine', label: 'Memantine', warn: 'Agitation and spatial drift.' },
-    { id: 'anticoag', label: 'Blood Thinners', warn: 'Severe bleeding risk after falls.' }
-  ],
-  despondent: [
-    { id: 'ssri', label: 'SSRIs / SNRIs', warn: 'Discontinuation symptoms and acute mood drop.' },
-    { id: 'tca', label: 'Tricyclics / Overdose Watch', warn: 'High toxicity if carried in excess.' },
-    { id: 'benzo', label: 'Anxiolytics / Sedatives', warn: 'Rebound panic or withdrawal.' }
-  ],
-  psych: [
-    { id: 'clozapine', label: 'Clozapine', warn: '>48h missed requires medical re-titration.' },
-    { id: 'antipsych', label: 'Oral / Depot Antipsychotic', warn: 'Relapse, paranoia, or flight from uniforms.' }
-  ],
-  bipolar: [
-    { id: 'lithium', label: 'Lithium', warn: 'Relapse if stopped; dehydration triggers toxicity.' },
-    { id: 'lamotrigine', label: 'Lamotrigine', warn: 'Missed 5+ days needs cautious re-titration.' },
-    { id: 'valproate', label: 'Valproate', warn: 'Mood instability and seizure risk.' }
-  ],
-  add: [
-    { id: 'stimulant', label: 'Stimulants (Methylphenidate/Elvanse)', warn: 'Rebound restlessness and impulsivity.' },
-    { id: 'guanfacine', label: 'Guanfacine / Clonidine', warn: 'Abrupt stop risks rebound blood pressure.' }
-  ],
-  learning: [
-    { id: 'antiepileptic', label: 'Anti-Epileptics / Midazolam', warn: 'Breakthrough or prolonged seizures.' },
-    { id: 'risperidone', label: 'Behavioural / Sleep Meds', warn: 'Sensory distress and escalation.' }
-  ],
-  autism: [
-    { id: 'melatonin', label: 'Melatonin', warn: 'Sleep loss and sensory overload.' },
-    { id: 'ssri_aut', label: 'SSRIs / Co-occurring Meds', warn: 'Heightened anxiety and flight response.' }
-  ],
-  adult: [
-    { id: 'cardio', label: 'BP / Cardiac Meds', warn: 'Cardiac/stroke risk during exertion.' },
-    { id: 'insulin_a', label: 'Diabetes Meds', warn: 'Hypoglycaemia or DKA risk.' },
-    { id: 'inhaler_a', label: 'Inhaler', warn: 'Respiratory distress in cold/humidity.' }
-  ]
-};
-let selectedMeds = new Set();
-
-function renderMedPicker() {
-  const cat = $('cat').value;
-  const medsEl = $('meds');
-  const box = $('med-picker');
-  if (medsEl.value !== 'Yes') {
-    box.style.display = 'none';
-    selectedMeds.clear();
-    renderUrgencyBanner();
-    return;
-  }
-  box.style.display = 'block';
-  const list = MEDS_BY_VULN[cat] || MEDS_BY_VULN.adult;
-  box.innerHTML = `<strong style="font-size:12.5px;">Medications for ${$('cat').selectedOptions[0].text}:</strong><div class="med-chip-grid"></div>`;
-  const grid = box.querySelector('.med-chip-grid');
-  list.forEach(m => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'med-chip' + (selectedMeds.has(m.id) ? ' active' : '');
-    btn.textContent = m.label;
-    btn.onclick = () => {
-      if (selectedMeds.has(m.id)) selectedMeds.delete(m.id);
-      else selectedMeds.add(m.id);
-      renderMedPicker();
-      renderUrgencyBanner();
-    };
-    grid.appendChild(btn);
-  });
-}
-
-function renderUrgencyBanner() {
-  let banner = $('clinical-urgency-banner');
-  const cat = $('cat').value;
-  const list = (MEDS_BY_VULN[cat] || []).filter(m => selectedMeds.has(m.id));
-  if (!list.length) { if (banner) banner.remove(); return; }
-  if (!banner) {
-    banner = document.createElement('div');
-    banner.id = 'clinical-urgency-banner';
-    banner.className = 'clinical-urgency-banner';
-    $('planner-risk-card').after(banner);
-  }
-  banner.innerHTML = `<strong>Medication Urgency (${$('cat').selectedOptions[0].text})</strong><ul>${list.map(m => `<li><strong>${m.label}:</strong> ${m.warn}</li>`).join('')}</ul>`;
 }
 
 function rings(cat, land, sex) {
@@ -369,152 +599,333 @@ function rings(cat, land, sex) {
   return sex === 'f' ? [[25, 1], [50, 1.1], [75, 3]] : [[50, 3], [80, 6.1], [90, 9.5]];
 }
 
-function updateRiskEstimate() {
-  const cat = $('cat').value;
-  const age = +$('age').value;
-  const high = [
-    cat === 'despondent', cat === 'dementia', age > 0 && age <= 10,
-    $('meds').value === 'Yes', $('weather-exp').value === 'Yes', $('exploit-risk').value === 'Yes'
-  ].filter(Boolean).length;
-  const mod = [cat === 'psych', $('out-of-char').value === 'Yes', $('substance-risk').value === 'Yes'].filter(Boolean).length;
-  const badge = $('planner-risk-badge');
-  if (high > 0 || mod >= 3) { badge.className = 'ring-badge ring-2'; badge.textContent = 'HIGH (Indicative)'; }
-  else if (mod > 0) { badge.className = 'ring-badge ring-1'; badge.textContent = 'MEDIUM (Indicative)'; }
-  else { badge.className = 'ring-badge ring-0'; badge.textContent = 'LOW (Indicative)'; }
+function km(a, b, c, d) {
+  const r = Math.PI / 180;
+  const x = (d - b) * r * Math.cos((a + c) * r / 2);
+  const y = (c - a) * r;
+  return Math.hypot(x, y) * 6371;
 }
 
-const map = L.map('map').setView([51.4545, -2.5879], 13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
-const layer = L.layerGroup().addTo(map);
-isoLayer = L.layerGroup().addTo(map);
+function evaluateRisk(highCount, modCount) {
+  if (highCount > 0 || modCount >= 4) return { level: 'high', title: 'HIGH RISK (Indicative)', desc: 'Serious harm is very likely; immediate proactive response required.' };
+  if (modCount >= 1) return { level: 'medium', title: 'MEDIUM RISK (Indicative)', desc: 'Significant harm possible; active and measured response required.' };
+  return { level: 'low', title: 'LOW RISK (Indicative)', desc: 'No apparent immediate threat to life or severe harm based on selected triggers.' };
+}
+
+function formatMins(mins) {
+  if (mins < 60) return `${Math.round(mins)} min`;
+  return `${Math.floor(mins / 60)}h ${Math.round(mins % 60)}m`;
+}
+
+function getElapsedHours() {
+  const lt = $('left-time')?.value;
+  if (!lt) return 0;
+  const ms = new Date(lt).getTime();
+  if (!Number.isFinite(ms)) return 0;
+  return Math.max(0, (Date.now() - ms) / 3600000);
+}
+
+$('night-toggle').onclick = () => {
+  const on = document.body.classList.toggle('night-mode');
+  $('night-toggle').setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('night-toggle').textContent = on ? 'Day Mode' : 'Night Mode';
+};
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + btn.dataset.tab));
-    if (btn.dataset.tab === 'planner') setTimeout(() => map.invalidateSize(), 100);
-  };
-});
-$('night-toggle').onclick = () => document.body.classList.toggle('night-mode');
-$('cat').onchange = () => { selectedMeds.clear(); renderMedPicker(); updateRiskEstimate(); };
-$('meds').onchange = () => { renderMedPicker(); updateRiskEstimate(); };
-['age', 'weather-exp', 'out-of-char', 'exploit-risk', 'substance-risk'].forEach(id => $(id).addEventListener('change', updateRiskEstimate));
-
-function broadcastPlanState() {
-  const payload = { planId: sharedPlanId, statuses: sectorStatuses, ts: Date.now() };
-  localStorage.setItem('mp_plan_' + sharedPlanId, JSON.stringify(payload));
-  if (PLAN_CHANNEL) PLAN_CHANNEL.postMessage(payload);
-}
-
-if (PLAN_CHANNEL) {
-  PLAN_CHANNEL.onmessage = e => {
-    if (e.data?.planId === sharedPlanId) {
-      sectorStatuses = { ...sectorStatuses, ...e.data.statuses };
-      syncSectorSelects();
-    }
-  };
-}
-
-function syncSectorSelects() {
-  document.querySelectorAll('select[data-sector-key]').forEach(sel => {
-    const k = sel.dataset.sectorKey;
-    if (sectorStatuses[k]) sel.value = sectorStatuses[k];
-    const row = sel.closest('.poi-row');
-    row.classList.toggle('status-cleared', sel.value === 'Cleared');
-    row.classList.toggle('status-progress', sel.value === 'In progress');
-  });
-}
-
-$('share-plan').onclick = async () => {
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({
-    cat: $('cat').value, lat: $('lat').value, lon: $('lon').value,
-    car: $('car').value, bus: $('bus').value, statuses: sectorStatuses
-  }))));
-  const url = `${location.origin}${location.pathname}?plan=${encodeURIComponent(sharedPlanId)}#${encoded}`;
-  try { await navigator.clipboard.writeText(url); $('share-toast').textContent = 'Shared plan link copied.'; }
-  catch { $('share-toast').textContent = url; }
-};
-
-$('go').onclick = () => {
-  const lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-  const cat = $('cat').value, land = $('land').value, sex = $('sex').value;
-  const hasCar = $('car').value === 'Yes';
-  const hasBus = $('bus').value === 'Yes';
-  const r = rings(cat, land, sex);
-
-  $('bus-tab-btn').style.display = 'inline-block';
-  $('bus-count').textContent = '3';
-  $('bus-grid').innerHTML = ['Stop A (0.3 km)', 'Stop B (0.8 km)', 'Stop C (1.2 km)']
-    .map(s => `<div class="bus-card"><strong>${s}</strong><div class="subtitle">Check live operator feed</div></div>`).join('');
-
-  layer.clearLayers();
-  isoLayer.clearLayers();
-  const cols = ['#16a34a', '#d97706', '#dc2626'];
-  r.forEach(([p, d], i) => L.circle([lat, lon], { radius: d * 1000, color: cols[i], weight: 2, fillOpacity: 0.04 }).addTo(layer));
-
-  const leftVal = $('left-time').value;
-  const hrs = leftVal ? Math.max(0, (Date.now() - new Date(leftVal).getTime()) / 3600000) : 0;
-  const walkSpeed = cat === 'dementia' ? 3.2 : (cat === 'child' ? 3.5 : 4.8);
-  const modes = [{ id: 'walk', label: 'Walking', km: hrs * walkSpeed, color: '#2563eb' }];
-  if (hasBus) modes.push({ id: 'bus', label: 'Bus', km: hrs * 20, color: '#d97706' });
-  if (hasCar) modes.push({ id: 'car', label: 'Car', km: hrs * 50, color: '#7c3aed' });
-  modes.forEach(m => {
-    if (hrs > 0) L.circle([lat, lon], { radius: Math.min(m.km, 250) * 1000, color: m.color, weight: 2.5, dashArray: '8,6', fillOpacity: 0 }).addTo(layer);
-  });
-
-  const out = $('out');
-  out.innerHTML = `<div class="card"><h2>Plan (${sharedPlanId})</h2><div class="ring-badges">${r.map(([p, d], i) => `<span class="ring-badge ring-${i}">${p}% &le; ${d} km</span>`).join('')}</div><div class="reach-box"><strong>Travel Reach</strong><div class="reach-grid">${modes.map(m => `<div class="reach-item"><strong>${m.label}</strong><div class="reach-dist">~${m.km.toFixed(1)} km</div></div>`).join('')}</div></div><h3>Shared Sector Checklist</h3><div id="sector-list"></div></div>`;
-
-  const sectorList = $('sector-list');
-  ['North Path / Footpath', 'Water Hazard Edge', 'Public Hub / Shelter'].forEach((name, idx) => {
-    const key = `s_${idx}`;
-    const row = document.createElement('div');
-    row.className = 'poi-row';
-    const sel = document.createElement('select');
-    sel.dataset.sectorKey = key;
-    ['Unchecked', 'In progress', 'Cleared'].forEach(st => {
-      const o = document.createElement('option'); o.value = st; o.textContent = st; sel.appendChild(o);
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
     });
-    sel.value = sectorStatuses[key] || 'Unchecked';
-    sel.onchange = () => {
-      sectorStatuses[key] = sel.value;
-      syncSectorSelects();
-      broadcastPlanState();
-    };
-    row.innerHTML = `<a href="https://maps.apple.com/?ll=${lat},${lon}" target="_blank" rel="noopener">${name}</a>`;
-    row.appendChild(sel);
-    sectorList.appendChild(row);
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + target));
+    if (target === 'planner' && typeof map !== 'undefined' && map) setTimeout(() => map.invalidateSize(), 100);
   });
-  syncSectorSelects();
-  updateRiskEstimate();
-};
+});
 
-$('iso-btn').onclick = () => {
-  const btn = $('iso-btn');
-  if (isoLayer.getLayers().length) { isoLayer.clearLayers(); btn.classList.remove('active'); return; }
-  const lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
-  const pts = [0, 60, 120, 180, 240, 300].map(brg => {
-    const rad = brg * Math.PI / 180;
-    return [lat + (1.2 / 111.32) * Math.cos(rad), lon + (1.2 / (111.32 * Math.cos(lat * Math.PI / 180))) * Math.sin(rad)];
+let map, lkpMarker, homeMarker, homeLine, layer;
+let pickingHome = false;
+
+if (window.L) {
+  map = L.map('map').setView([51.4545, -2.5879], 13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+  map.on('click', e => {
+    if (pickingHome) {
+      pickingHome = false;
+      $('pick-home-map-btn').classList.remove('armed');
+      $('pick-home-map-btn').textContent = 'Pick Home on Map';
+      placeHome(e.latlng.lat, e.latlng.lng, 'Home (picked on map)');
+    } else {
+      placeLKP(e.latlng.lat, e.latlng.lng);
+    }
   });
-  L.polygon(pts, { color: '#0284c7', weight: 2.5, fillColor: '#38bdf8', fillOpacity: 0.16 }).addTo(isoLayer);
-  btn.classList.add('active');
-};
-
-if (location.hash.length > 1) {
-  try {
-    const snap = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
-    if (snap.cat) $('cat').value = snap.cat;
-    if (snap.lat) $('lat').value = snap.lat;
-    if (snap.lon) $('lon').value = snap.lon;
-    if (snap.car) $('car').value = snap.car;
-    if (snap.bus) $('bus').value = snap.bus;
-    if (snap.statuses) sectorStatuses = snap.statuses;
-  } catch {}
 }
-renderMedPicker();
-updateRiskEstimate();
+
+function placeLKP(lat, lon) {
+  $('lat').value = lat.toFixed(5);
+  $('lon').value = lon.toFixed(5);
+  if (lkpMarker) lkpMarker.remove();
+  if (map) lkpMarker = L.circleMarker([lat, lon], { radius: 8, color: '#dc2626', fillColor: '#ef4444', fillOpacity: 0.95 }).bindTooltip('Last Known Point').addTo(map);
+  fetchWeather(lat, lon);
+}
+
+function placeHome(lat, lon, label) {
+  $('home-lat').value = lat.toFixed(5);
+  $('home-lon').value = lon.toFixed(5);
+  if (homeMarker) homeMarker.remove();
+  if (map) homeMarker = L.circleMarker([lat, lon], { radius: 8, color: '#15803d', fillColor: '#16a34a', fillOpacity: 0.95 }).bindTooltip(label || 'Home').addTo(map);
+}
+
+function clearHome() {
+  $('home-lat').value = ''; $('home-lon').value = ''; $('home-query').value = '';
+  if (homeMarker) { homeMarker.remove(); homeMarker = null; }
+  if (homeLine) { homeLine.remove(); homeLine = null; }
+}
+
+async function fetchWeather(lat, lon) {
+  const strip = $('weather-strip');
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=temperature_2m,precipitation,wind_speed_10m,is_day&daily=sunrise,sunset&timezone=Europe%2FLondon&forecast_days=1`;
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const data = await res.json();
+    const cur = data.current || {};
+    const d = data.daily || {};
+    strip.style.display = 'flex';
+    strip.innerHTML = `<span class="weather-pill">${cur.is_day === 1 ? 'Daylight' : 'Dark / Night'}</span><span>Temp: <strong>${cur.temperature_2m ?? '?'}°C</strong></span><span>Wind: <strong>${cur.wind_speed_10m ?? '?'} km/h</strong></span><span>Rain: <strong>${cur.precipitation ?? 0} mm</strong></span><span>Sunrise: <strong>${d.sunrise?.[0]?.split('T')[1] || '--:--'}</strong> / Sunset: <strong>${d.sunset?.[0]?.split('T')[1] || '--:--'}</strong></span>`;
+  } catch { strip.style.display = 'none'; }
+}
+
+async function geocode(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gb&q=${encodeURIComponent(query)}`;
+  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!res.ok) throw new Error('Geocoder error');
+  const data = await res.json();
+  return data.length ? { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), name: data[0].display_name } : null;
+}
+
+$('find-lkp-btn').onclick = async () => {
+  const q = $('lkp-query').value.trim(); if (!q) return;
+  $('lkp-status').textContent = 'Searching location...';
+  try {
+    const hit = await geocode(q);
+    if (!hit) { $('lkp-status').textContent = 'No UK match found.'; return; }
+    placeLKP(hit.lat, hit.lon);
+    if (map) map.setView([hit.lat, hit.lon], 14);
+    $('lkp-status').textContent = `Set LKP: ${hit.name}`;
+  } catch { $('lkp-status').textContent = 'Location lookup failed.'; }
+};
+
+$('find-home-btn').onclick = async () => {
+  const q = $('home-query').value.trim(); if (!q) return;
+  try {
+    const hit = await geocode(q);
+    if (hit) { placeHome(hit.lat, hit.lon, 'Home'); $('home-status').textContent = `Set Home: ${hit.name}`; }
+  } catch {}
+};
+
+$('cat').addEventListener('change', () => {
+  $('dementia-home-box').style.display = $('cat').value === 'dementia' ? 'block' : 'none';
+});
+$('pick-home-map-btn').onclick = () => {
+  pickingHome = !pickingHome;
+  $('pick-home-map-btn').classList.toggle('armed', pickingHome);
+};
+$('clear-home-btn').onclick = clearHome;
+
+const OVERPASS_ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const overpassCache = new Map();
+const kinds = {
+  building: { name: 'Buildings open to the public & hubs', q: ['["amenity"~"^(pub|cafe|fast_food|library|place_of_worship|hospital|shelter|pharmacy)$"]'] },
+  travel: { name: 'Transport points & paths', q: ['["highway"="bus_stop"]', '["railway"="station"]'] },
+  water: { name: 'Water hazards', q: ['["natural"="water"]', '["waterway"~"^(river|canal|stream)$"]'] },
+  trees: { name: 'Woodland & scrub', q: ['["natural"~"^(wood|scrub)$"]'] },
+  open: { name: 'Parks & open ground', q: ['["leisure"~"^(park|common|recreation_ground)$"]'] },
+  linear: { name: 'Linear edges & barriers', q: ['["waterway"~"^(ditch|stream)$"]'] }
+};
+const order = {
+  child: ['open', 'building', 'travel', 'water'],
+  dementia: ['travel', 'linear', 'building', 'open'],
+  despondent: ['water', 'trees', 'building', 'travel'],
+  adult: ['open', 'travel', 'building']
+};
+
+window.currentBriefingItems = [];
+
+$('go').onclick = async () => {
+  const out = $('out'), lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
+  out.textContent = '';
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    add(out, 'div', 'Tap the map or search a location first.', 'warn-banner');
+    return;
+  }
+  const cat = $('cat').value;
+  const r = rings(cat, $('land').value, $('sex').value);
+  const summaryCard = add(out, 'div', '', 'card');
+  add(summaryCard, 'h2', 'Distance from Last Known Point');
+  const badgeWrap = add(summaryCard, 'div', '', 'ring-badges');
+  r.forEach(([p, d], i) => add(badgeWrap, 'span', `${p}% within ${d} km`, `ring-badge ring-${i}`));
+
+  if (map) {
+    placeLKP(lat, lon);
+    layer.clearLayers();
+    const cols = ['#16a34a', '#d97706', '#dc2626'];
+    const circles = r.map(([p, d], i) => L.circle([lat, lon], { radius: d * 1000, color: cols[i], weight: 2, fillOpacity: 0.04 }).bindTooltip(`Grampian ${p}% ring: ${d} km`).addTo(layer));
+    map.fitBounds(circles[1].getBounds(), { padding: [24, 24] });
+  }
+
+  const placesCard = add(out, 'div', '', 'card');
+  add(placesCard, 'h2', 'Sectorised Search Tasking');
+  const status = add(placesCard, 'p', 'Querying Overpass mirrors...', 'subtitle');
+  const activeOrder = order[cat] || order.adult;
+  const radius = Math.round(Math.min(r[1][1], 1.5) * 1000);
+  const parts = activeOrder.flatMap(k => kinds[k].q.map(q => `nwr${q}(around:${radius},${lat},${lon});`)).join('');
+  const query = `[out:json][timeout:25];(${parts});out center 400;`;
+  const cacheKey = `${cat}|${radius}|${lat.toFixed(3)}|${lon.toFixed(3)}`;
+
+  window.currentBriefingItems = [];
+  try {
+    let els = overpassCache.get(cacheKey);
+    if (!els) {
+      for (const ep of OVERPASS_ENDPOINTS) {
+        try {
+          const res = await fetch(ep, { method: 'POST', body: new URLSearchParams({ data: query }) });
+          if (res.ok) { const j = await res.json(); els = j.elements || []; overpassCache.set(cacheKey, els); break; }
+        } catch {}
+      }
+      els = els || [];
+    }
+    status.textContent = `Points of interest within ${radius / 1000} km.`;
+    activeOrder.forEach((k, idx) => {
+      const found = els.filter(e => kinds[k].q.some(q => {
+        const m = q.match(/\["(\w+)"(?:(=|~)"([^"]*)")?\]/);
+        if (!m) return false;
+        const v = (e.tags || {})[m[1]];
+        return v !== undefined && (!m[2] || (m[2] === '=' ? v === m[3] : new RegExp(m[3]).test(v)));
+      })).map(e => {
+        const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
+        return la != null && lo != null ? { la, lo, n: e.tags?.name || 'Unnamed', d: km(lat, lon, la, lo) } : null;
+      }).filter(Boolean).sort((a, b) => a.d - b.d).slice(0, 5);
+      if (!found.length) return;
+      add(placesCard, 'h3', kinds[k].name);
+      found.forEach((f, i) => {
+        const row = add(placesCard, 'div', '', 'poi-row');
+        const link = add(row, 'a', `${f.n} — ${f.d.toFixed(2)} km`);
+        link.href = `https://maps.apple.com/?q=${f.la},${f.lo}`;
+        link.target = '_blank'; link.rel = 'noopener';
+        const poa = add(row, 'span', `POA ${Math.max(8, Math.round(90 / Math.pow(idx * 5 + i + 1, 0.5)))}%`, 'poi-poa-badge');
+        const sel = document.createElement('select');
+        sel.className = 'poi-status';
+        ['Unchecked', 'In progress', 'Cleared'].forEach(st => { const o = document.createElement('option'); o.value = st; o.textContent = st; sel.appendChild(o); });
+        row.appendChild(sel);
+        const item = { sector: kinds[k].name, name: f.n, dist: f.d.toFixed(2), status: 'Unchecked' };
+        sel.onchange = () => {
+          item.status = sel.value;
+          row.classList.toggle('status-cleared', sel.value === 'Cleared');
+          row.classList.toggle('status-progress', sel.value === 'In progress');
+        };
+        window.currentBriefingItems.push(item);
+        if (map) L.circleMarker([f.la, f.lo], { radius: 5, color: '#2563eb', fillOpacity: 0.85 }).bindTooltip(f.n).addTo(layer);
+      });
+    });
+  } catch {
+    status.textContent = 'Overpass lookup unavailable; distance rings still apply.';
+  }
+};
+
+/* Vulnerabilities Guide (title-only cards, expandable) */
+const vulnProfiles = [
+  { id: 'child', title: 'Missing Children (1–16, incl. care/foster)', overview: 'Developmental and safeguarding needs differ sharply between early childhood, primary age, and adolescence.' },
+  { id: 'dementia', title: "Dementia / Alzheimer's", overview: 'Disorientation, linear edge-following, and goal-directed movement toward former homes or workplaces.' },
+  { id: 'despondent', title: 'Suicide / Despondent', overview: 'Acute distress; may avoid detection. Prioritise water, secluded woodland, elevated sites, and rail corridors.' },
+  { id: 'psych', title: 'Psychosis / Schizophrenia', overview: 'Persecutory beliefs and sensory distress can cause flight from sirens or uniforms.' },
+  { id: 'bipolar', title: 'Bipolar Disorder', overview: 'Manic vs depressive phases strongly alter travel distance and immediate risk.' },
+  { id: 'add', title: 'ADD / ADHD', overview: 'Impulsive departure and extended travel distance without planning.' },
+  { id: 'learning', title: 'Learning Disability', overview: 'Routine-driven routes and elevated exploitation risk.' },
+  { id: 'autism', title: 'Autism / Neurodivergence', overview: 'Sensory overload, water attraction, and non-response to name.' },
+  { id: 'adult', title: 'Adult, Lone Walker', overview: 'Terrain, weather exposure, and undisclosed stressors.' }
+];
+const vGrid = $('vuln-container'), vDetail = $('vuln-detail');
+vulnProfiles.forEach(p => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'vuln-card vuln-card-clickable';
+  b.style.cssText = 'text-align:left;width:100%;padding:18px 16px;font-family:inherit;color:var(--text);';
+  b.innerHTML = `<h3 style="margin:0;font-size:16px;font-weight:600;">${escHtml(p.title)}</h3>`;
+  b.onclick = () => {
+    vGrid.style.display = 'none';
+    vDetail.style.display = 'block';
+    vDetail.innerHTML = `<div class="vuln-detail-panel"><button type="button" class="btn btn-outline" id="v-back">&larr; Back</button><h3 style="margin-top:10px;">${escHtml(p.title)}</h3><p>${escHtml(p.overview)}</p></div>`;
+    $('v-back').onclick = () => { vDetail.style.display = 'none'; vGrid.style.display = 'grid'; };
+  };
+  vGrid.appendChild(b);
+});
+
+/* House Search Checklist */
+const hsItems = [
+  'All main rooms & living spaces', 'Loft / attic & cellar', 'Garden, sheds & outbuildings', 'Passport & ID documents',
+  'House & car keys', 'Packed bags & missing clothing', 'Bank cards & travel passes', 'Prescription medication',
+  'Glasses, hearing aids & aids', 'Alcohol / drugs / self-harm cues', 'Mobile phone & charger', 'Laptop / tablet / consoles',
+  'Visible messages / location sharing', 'Farewell notes & diaries', 'Bank statements & letters', 'Rubbish bins & receipts',
+  'Preserve bedroom & bedding', 'Preserve DNA reference items', 'Recent clear photograph', 'Exits, locks & CCTV / doorbell'
+];
+const HS_KEY = 'mp_planner_hs_v3';
+function loadHS() { try { return JSON.parse(localStorage.getItem(HS_KEY) || '{}'); } catch { return {}; } }
+function saveHS(s) { localStorage.setItem(HS_KEY, JSON.stringify(s)); }
+function renderHS() {
+  const st = loadHS();
+  const wrap = $('house-container'); wrap.textContent = '';
+  let done = 0;
+  hsItems.forEach((label, idx) => {
+    const id = 'hs_' + idx;
+    const cur = st[id] || { status: 'unchecked', note: '' };
+    if (cur.status !== 'unchecked') done++;
+    const row = add(wrap, 'div', '', `hs-row status-${cur.status}`);
+    const meta = add(row, 'div', '', 'hs-meta');
+    add(meta, 'strong', label);
+    const grp = add(meta, 'div', '', 'hs-status-group');
+    [['found','Found'],['notfound','Not Found'],['na','N/A'],['unchecked','Unchecked']].forEach(([val, txt]) => {
+      const btn = add(grp, 'button', txt, 'hs-st-btn' + (cur.status === val ? ' active-' + val : ''));
+      btn.type = 'button';
+      btn.onclick = () => { const next = loadHS(); next[id] = { status: val, note: ta.value }; saveHS(next); renderHS(); };
+    });
+    const ta = document.createElement('textarea');
+    ta.className = 'hs-note'; ta.value = cur.note || ''; ta.placeholder = 'Notes...';
+    ta.oninput = () => { const next = loadHS(); next[id] = { status: (next[id]?.status || cur.status), note: ta.value }; saveHS(next); };
+    meta.appendChild(ta);
+  });
+  $('hs-tab-count').textContent = `${done}/${hsItems.length}`;
+  $('hs-progress-text').textContent = `${done} of ${hsItems.length} items checked`;
+  $('hs-bar-fill').style.width = `${Math.round((done / hsItems.length) * 100)}%`;
+}
+$('clear-house').onclick = () => { localStorage.removeItem(HS_KEY); renderHS(); };
+renderHS();
+
+/* Prevention Interview */
+const intQs = ['How are you feeling right now?', 'Did anything happen while you were away that frightened you?', 'What was happening just before you left?', 'Where did you stay and how did you get there?', 'Who were you with?', 'What would help you feel safer next time?'];
+intQs.forEach((q, i) => {
+  const b = add($('interview-container'), 'div', '', 'q-block');
+  add(b, 'div', q, 'q-prompt');
+  const ta = document.createElement('textarea'); ta.id = 'iq_' + i; b.appendChild(ta);
+});
+$('clear-interview').onclick = () => document.querySelectorAll('#interview-container textarea').forEach(t => t.value = '');
+
+/* Case Log */
+const LOG_KEY = 'mp_planner_log_v3';
+function renderLog() {
+  let items = []; try { items = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch {}
+  $('log-count').textContent = String(items.length);
+  $('log-tbody').innerHTML = items.map(it => `<tr><td>${escHtml(it.ts)}</td><td>${escHtml(it.ref)}</td><td>${escHtml(it.area)}</td><td>${escHtml(it.risk)}</td><td>${escHtml(it.rhi)}</td></tr>`).join('');
+}
+$('add-log-btn').onclick = () => {
+  let items = []; try { items = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch {}
+  items.unshift({ ts: new Date().toLocaleString('en-GB'), ref: $('log-ref').value || 'DEMO-001', area: $('log-area').value || 'Unspecified', risk: $('log-risk').value, rhi: $('log-rhi').value });
+  localStorage.setItem(LOG_KEY, JSON.stringify(items));
+  renderLog();
+};
+$('clear-log-btn').onclick = () => { localStorage.removeItem(LOG_KEY); renderLog(); };
+renderLog();
 
 /* Combined Ring + Watershed Toggle */
 (function initWatershedToggle() {
@@ -950,6 +1361,8 @@ updateRiskEstimate();
   initParticles();
   renderCanvas(getLkp(), 5, []);
 })();
+
+
 </script>
 </body>
 </html>
